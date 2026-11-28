@@ -1,6 +1,7 @@
 @props([
     'page' => null,
     'preview' => false,
+    'blocks' => null,
 ])
 
 <!DOCTYPE html>
@@ -13,6 +14,7 @@
         {{-- Tytuł, opis, canonical, robots i Open Graph.
              W podglądzie szkicu robots wymusza noindex. --}}
         <x-seo :page="$page" :preview="$preview" />
+        <x-schema :page="$page" :blocks="$blocks" />
     @endif
 
     @vite(['resources/scss/app.scss', 'resources/js/app.js'])

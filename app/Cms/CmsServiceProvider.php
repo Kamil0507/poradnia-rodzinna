@@ -13,6 +13,7 @@ use App\Cms\Media\MediaResolver;
 use App\Cms\Media\StoreImageDimensions;
 use App\Cms\Menus\MenuNav;
 use App\Cms\Menus\MenuService;
+use App\Cms\Seo\SchemaOrg;
 use App\Cms\Seo\SeoMeta;
 use App\Cms\Settings\SettingsRepository;
 use App\Cms\Support\CmsCache;
@@ -67,6 +68,7 @@ final class CmsServiceProvider extends ServiceProvider
         // przyszedł przez kontener, a nie był wołany z widoku.
         Blade::component('seo', SeoMeta::class);
         Blade::component('nav', MenuNav::class);
+        Blade::component('schema', SchemaOrg::class);
 
         // Layout dostaje ustawienia globalne jako $site, zamiast sięgać
         // po repozytorium z poziomu widoku.

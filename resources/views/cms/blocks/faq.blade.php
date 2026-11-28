@@ -1,0 +1,29 @@
+{{--
+    Widok CORE bloku FAQ (cms::blocks.faq).
+
+    Rozwijanie na <details>/<summary>, bez linijki JavaScriptu: działa
+    z klawiatury i czytnikiem ekranu od razu, bez atrybutów ARIA,
+    które i tak trzeba by utrzymywać.
+
+    Zmienne z FaqBlock::data():
+      $heading (string), $items (Collection), $level (string)
+--}}
+<section class="faq">
+    <div class="container faq__inner">
+        <x-ui.heading :level="$level" class="faq__heading">{{ $heading }}</x-ui.heading>
+
+        @if ($items->isNotEmpty())
+            <div class="faq__list">
+                @foreach ($items as $item)
+                    <details class="faq__item">
+                        <summary class="faq__question">{{ $item['question'] }}</summary>
+
+                        @if ($item['answer'])
+                            <div class="faq__answer prose">{{ $item['answer'] }}</div>
+                        @endif
+                    </details>
+                @endforeach
+            </div>
+        @endif
+    </div>
+</section>

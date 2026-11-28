@@ -66,8 +66,11 @@ class ManageSettings extends Page
                             ->helperText('Używana w tytułach stron i w Open Graph.')
                             ->maxLength(120),
 
+                        ImageField::picker('logo_id', 'Logo firmy')
+                            ->helperText('Trafia do danych strukturalnych, czyli do panelu wiedzy Google.'),
+
                         ImageField::picker('default_og_image_id', 'Domyślny obraz udostępniania')
-                            ->helperText('Używany, gdy strona nie ma własnego. Zalecane 1200×630 px.'),
+                            ->helperText('Podgląd linku, gdy strona nie ma własnego. Zalecane 1200×630 px.'),
 
                         Textarea::make('footer_note')
                             ->label('Tekst w stopce')

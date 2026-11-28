@@ -115,7 +115,27 @@ class CmsPocSeeder extends Seeder
                         'image' => $this->image($workshopMedia),
                     ]),
 
-                    // 3. CTA — link do strony przez page_id, nie przez URL.
+                    // 3. FAQ — jedyny blok, który dokłada dane strukturalne.
+                    $this->block('faq', [
+                        'heading' => 'Najczęstsze pytania',
+                        'items' => [
+                            [
+                                'question' => 'Ile trwa wdrożenie strony?',
+                                'answer' => $this->paragraph(
+                                    'Zwykle od czterech do ośmiu tygodni, zależnie od ilości treści.'
+                                ),
+                            ],
+                            [
+                                'question' => 'Czy mogę sam edytować treść?',
+                                'answer' => $this->paragraph(
+                                    'Tak. Dostajesz panel z gotowymi blokami — dodajesz je, '
+                                    .'układasz kolejność i uzupełniasz treść.'
+                                ),
+                            ],
+                        ],
+                    ]),
+
+                    // 4. CTA — link do strony przez page_id, nie przez URL.
                     $this->block('cta', [
                         'heading' => 'Potrzebujesz nowej strony?',
                         'lead' => 'Zrobimy wycenę po krótkiej rozmowie.',
@@ -236,6 +256,22 @@ class CmsPocSeeder extends Seeder
             'media_id' => $item?->id,
             'alt_override' => $altOverride,
             'decorative' => $decorative,
+        ];
+    }
+
+    /**
+     * Pojedynczy akapit w formacie TipTap.
+     *
+     * @return array<string, mixed>
+     */
+    private function paragraph(string $text): array
+    {
+        return [
+            'type' => 'doc',
+            'content' => [[
+                'type' => 'paragraph',
+                'content' => [['type' => 'text', 'text' => $text]],
+            ]],
         ];
     }
 

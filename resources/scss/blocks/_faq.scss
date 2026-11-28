@@ -1,0 +1,37 @@
+.faq {
+    padding-block: var(--space-l);
+
+    &__inner {
+        max-width: 48rem;
+    }
+
+    &__list {
+        display: grid;
+        gap: 0.5rem;
+    }
+
+    &__item {
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius);
+        padding: var(--space-s) var(--space-m);
+
+        &[open] {
+            background: var(--color-surface);
+        }
+    }
+
+    &__question {
+        font-weight: 600;
+        cursor: pointer;
+
+        // Domyślny trójkąt zostaje — jest czytelnym sygnałem rozwijania
+        // i nie wymaga ikony, którą trzeba by opisywać dla czytników.
+        &::marker {
+            color: var(--color-accent);
+        }
+    }
+
+    &__answer {
+        margin-top: var(--space-s);
+    }
+}

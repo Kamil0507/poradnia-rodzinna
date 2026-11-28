@@ -129,6 +129,25 @@ final readonly class BlockData
     }
 
     /**
+     * Treść z RichEditora jako czysty tekst.
+     *
+     * Potrzebne tam, gdzie HTML nie ma sensu — na przykład w danych
+     * strukturalnych, gdzie odpowiedź FAQ musi być zwykłym tekstem.
+     */
+    public function richTextPlain(string $key): ?string
+    {
+        $value = data_get($this->data, $key);
+
+        if ((! is_array($value) && ! is_string($value)) || $value === [] || $value === '') {
+            return null;
+        }
+
+        $text = trim(RichContentRenderer::make($value)->toText());
+
+        return $text === '' ? null : $text;
+    }
+
+    /**
      * Powtarzalne wiersze (Repeater) jako kolekcja BlockData.
      *
      * @return Collection<int, self>

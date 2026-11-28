@@ -58,6 +58,7 @@ final class BlockRenderer
                     type: $definition->type(),
                     view: $this->resolveView($definition),
                     data: $definition->data($data, $context),
+                    schema: $definition->schemaOrg($data, $context),
                 );
             })
             ->values();

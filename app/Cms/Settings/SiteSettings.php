@@ -19,6 +19,7 @@ final readonly class SiteSettings
         public ?string $contactPhone,
         public ?string $address,
         public array $socials,
+        public ?int $logoId,
         public ?int $defaultOgImageId,
         public ?string $analyticsId,
         public ?string $footerNote,
@@ -33,9 +34,11 @@ final readonly class SiteSettings
             contactPhone: self::text($values, 'contact_phone'),
             address: self::text($values, 'address'),
             socials: self::socials($values['socials'] ?? []),
-            defaultOgImageId: is_numeric($values['default_og_image_id'] ?? null)
-                ? (int) $values['default_og_image_id']
-                : null,
+            // Logo firmy i obraz udostępniania to dwie różne rzeczy:
+            // logo bywa kwadratowe i trafia do danych strukturalnych,
+            // obraz OG ma 1200×630 i trafia do podglądu linku.
+            logoId: self::id($values, 'logo_id'),
+            defaultOgImageId: self::id($values, 'default_og_image_id'),
             analyticsId: self::analyticsId(self::text($values, 'analytics_id')),
             footerNote: self::text($values, 'footer_note'),
         );
@@ -92,6 +95,12 @@ final readonly class SiteSettings
         }
 
         return $resolved;
+    }
+
+    /** @param array<string, mixed> $values */
+    private static function id(array $values, string $key): ?int
+    {
+        return is_numeric($values[$key] ?? null) ? (int) $values[$key] : null;
     }
 
     /** @param array<string, mixed> $values */

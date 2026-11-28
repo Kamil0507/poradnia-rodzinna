@@ -25,6 +25,7 @@ return [
         App\Cms\Library\HeroBlock::class,
         App\Cms\Library\TextImageBlock::class,
         App\Cms\Library\CtaBlock::class,
+        App\Cms\Library\FaqBlock::class,
         App\Cms\Library\ContactFormBlock::class,
 
         // --- PROJEKT: bloki tej konkretnej realizacji ---

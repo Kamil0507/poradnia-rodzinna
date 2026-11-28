@@ -79,6 +79,20 @@ abstract class Block
     }
 
     /**
+     * Dane strukturalne bloku (Schema.org) albo null.
+     *
+     * Tylko blok wie, czym jest: FaqBlock to FAQPage, blok zespołu to lista
+     * osób, a Hero nie jest niczym. Dlatego JSON-LD powstaje tutaj, a nie
+     * w jednym wielkim budowniczym, który musiałby rozpoznawać typy bloków.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function schemaOrg(BlockData $data, BlockContext $context): ?array
+    {
+        return null;
+    }
+
+    /**
      * Zgodność wstecz starych danych. Musi być idempotentna.
      *
      * Zasada: pola tylko DODAJEMY. Jeżeli naprawdę trzeba zmienić nazwę,

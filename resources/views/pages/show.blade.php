@@ -1,4 +1,4 @@
-<x-layouts.app :page="$page" :preview="$preview ?? false">
+<x-layouts.app :page="$page" :preview="$preview ?? false" :blocks="$blocks">
     {{--
         Cały frontend CMS-a w trzech linijkach.
 

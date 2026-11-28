@@ -225,9 +225,31 @@ meta robots mówi `noindex`.
 bo miałby pierwszeństwo). Poza produkcją blokuje wszystko — staging
 zaindeksowany przez Google to klasyczny sposób na zduplikowaną treść.
 
-Czego nie ma: JSON-LD / Schema.org i przekierowania 301/302. Jedno i drugie
-dokłada się bez zmiany kształtu danych — JSON-LD najlepiej jako metoda na bloku
-(tylko blok wie, czy jest FAQ-iem, czy danymi firmy).
+### Dane strukturalne (JSON-LD)
+
+Jeden znacznik `<script type="application/ld+json">` z grafem `@graph`,
+a nie kilka niezależnych fragmentów. Węzły są połączone przez `@id`, więc
+wyszukiwarka wie, że `WebPage` należy do tego samego serwisu co `Organization`:
+
+- **Organization** — z ustawień globalnych: nazwa, logo, e-mail, telefon,
+  adres, profile społecznościowe jako `sameAs`
+- **WebSite** — z `publisher` wskazującym na Organization
+- **WebPage** — tytuł, opis, daty, `isPartOf` serwisu
+
+Węzły treści dostarczają **same bloki**, przez `Block::schemaOrg()`. Tylko blok
+wie, czym jest: `FaqBlock` zwraca `FAQPage`, Hero nie zwraca nic. Dzięki temu
+nie ma jednego budowniczego, który musiałby rozpoznawać typy bloków.
+Pusty FAQPage (pytania bez odpowiedzi) nie jest wystawiany — to sygnał błędu
+dla Google, nie neutralna informacja.
+
+Pola niewypełnione nie zostawiają pustych kluczy. **Logo firmy to osobne
+ustawienie niż obraz udostępniania** — `Organization.logo` trafia do panelu
+wiedzy Google, obraz OG do podglądu linku, i prawie nigdy nie jest to ten
+sam plik.
+
+JSON-LD to jedyne miejsce w szablonach, gdzie treść z panelu trafia do wnętrza
+`<script>`. Kodujemy ją z `JSON_HEX_TAG`, więc znak `<` zamienia się w `<`
+i nie da się stamtąd wyjść — jest na to test.
 
 ## Przekierowania 301/302
 
@@ -454,7 +476,7 @@ bibliotekę mediów (konwersje, wymiary, ALT, stary kształt danych) —
 
 ## Czego nadal nie ma
 
-JSON-LD i wielojęzyczność.
+Wielojęzyczność.
 
 Żadna z tych rzeczy nie wymaga już zmiany kształtu danych, więc można je
 dokładać w dowolnej kolejności, bez migracji JSON na żywych stronach.

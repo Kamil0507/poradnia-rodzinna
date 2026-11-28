@@ -72,10 +72,18 @@ final class SettingsTest extends TestCase
         $this->settings(['default_og_image_id' => $fallback->id]);
         $this->page(['og_image_id' => $own->id]);
 
-        $this->get('/o-nas')
-            ->assertOk()
-            ->assertSee($own->file()->getUrl(), escape: false)
-            ->assertDontSee($fallback->file()->getUrl(), escape: false);
+        $html = $this->get('/o-nas')->assertOk()->getContent();
+
+        // Asercja celowo zawężona do og:image: ten sam plik może legalnie
+        // pojawić się na stronie w innej roli (np. jako logo w JSON-LD).
+        $this->assertStringContainsString(
+            'property="og:image" content="'.$own->file()->getUrl().'"',
+            $html,
+        );
+        $this->assertStringNotContainsString(
+            'property="og:image" content="'.$fallback->file()->getUrl().'"',
+            $html,
+        );
     }
 
     public function test_profile_spolecznosciowe_wymagaja_https(): void
