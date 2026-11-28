@@ -1,0 +1,28 @@
+.cta {
+    margin-block: var(--space-l);
+
+    &__inner {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-m);
+        align-items: flex-start;
+        padding: var(--space-l);
+        background: var(--color-surface);
+        border-radius: var(--radius);
+    }
+
+    &__lead {
+        margin: 0;
+        color: var(--color-muted);
+        max-width: 48rem;
+    }
+
+    @media (min-width: 48rem) {
+        &__inner {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-l);
+        }
+    }
+}

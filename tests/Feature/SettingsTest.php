@@ -1,0 +1,186 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
+use App\Cms\Pages\Page;
+use App\Cms\Pages\PageStatus;
+use App\Cms\Settings\Setting;
+use App\Cms\Settings\SettingsRepository;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/**
+ * Ustawienia globalne serwisu.
+ */
+final class SettingsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_swieza_instalacja_dziala_bez_wiersza_ustawien(): void
+    {
+        $this->assertSame(0, Setting::query()->count());
+
+        $settings = app(SettingsRepository::class)->current();
+
+        // Brak ustawień nie może wywracać strony przed pierwszym
+        // wejściem do panelu.
+        $this->assertSame(config('app.name'), $settings->siteName);
+        $this->assertNull($settings->contactEmail);
+        $this->assertSame([], $settings->socials);
+        $this->assertFalse($settings->hasContactDetails());
+    }
+
+    public function test_ustawienia_trafiaja_na_strone(): void
+    {
+        $this->settings([
+            'site_name' => 'Klinika Rodzinna',
+            'contact_email' => 'biuro@klinika.example',
+            'contact_phone' => '+48 123 456 789',
+            'footer_note' => 'Przychodnia czynna od poniedziałku do piątku.',
+        ]);
+
+        $this->page();
+
+        $html = $this->get('/o-nas')->assertOk()->getContent();
+
+        $this->assertStringContainsString('Klinika Rodzinna', $html);
+        $this->assertStringContainsString('biuro@klinika.example', $html);
+        $this->assertStringContainsString('Przychodnia czynna', $html);
+        // Nazwa serwisu działa też jako dopisek w tytule.
+        $this->assertStringContainsString('<title>O nas — Klinika Rodzinna</title>', $html);
+    }
+
+    public function test_domyslny_obraz_udostepniania_uzupelnia_strone_bez_wlasnego(): void
+    {
+        $media = $this->mediaItem(alt: 'Logo');
+
+        $this->settings(['default_og_image_id' => $media->id]);
+        $this->page();
+
+        $this->get('/o-nas')
+            ->assertOk()
+            ->assertSee('property="og:image"', escape: false);
+    }
+
+    public function test_wlasny_obraz_strony_ma_pierwszenstwo(): void
+    {
+        $fallback = $this->mediaItem('Domyślny', 'Domyślny');
+        $own = $this->mediaItem('Własny', 'Własny');
+
+        $this->settings(['default_og_image_id' => $fallback->id]);
+        $this->page(['og_image_id' => $own->id]);
+
+        $this->get('/o-nas')
+            ->assertOk()
+            ->assertSee($own->file()->getUrl(), escape: false)
+            ->assertDontSee($fallback->file()->getUrl(), escape: false);
+    }
+
+    public function test_profile_spolecznosciowe_wymagaja_https(): void
+    {
+        $this->settings([
+            'socials' => [
+                ['platform' => 'Facebook', 'url' => 'https://facebook.com/creospace'],
+                ['platform' => 'Podejrzany', 'url' => 'javascript:alert(1)'],
+                ['platform' => 'Stary', 'url' => 'http://example.com/profil'],
+            ],
+        ]);
+
+        $socials = app(SettingsRepository::class)->current()->socials;
+
+        $this->assertCount(1, $socials);
+        $this->assertSame('Facebook', $socials[0]['platform']);
+    }
+
+    /**
+     * Administrator podaje identyfikator, a nie fragment kodu — próba
+     * przemycenia czegokolwiek innego kończy się brakiem skryptu.
+     */
+    public function test_analityka_przyjmuje_wylacznie_poprawny_identyfikator(): void
+    {
+        $this->page();
+
+        foreach (['<script>alert(1)</script>', 'G-"><script>', 'dowolny tekst'] as $value) {
+            $this->settings(['analytics_id' => $value]);
+
+            $this->assertNull(app(SettingsRepository::class)->current()->analyticsId);
+
+            $this->get('/o-nas')
+                ->assertOk()
+                ->assertDontSee('googletagmanager', escape: false);
+        }
+    }
+
+    public function test_poprawny_identyfikator_wstawia_skrypt(): void
+    {
+        $this->settings(['analytics_id' => 'G-ABC1234567']);
+        $this->page();
+
+        $this->get('/o-nas')
+            ->assertOk()
+            ->assertSee('googletagmanager.com/gtag/js?id=G-ABC1234567', escape: false);
+    }
+
+    public function test_podglad_szkicu_nie_zlicza_odwiedzin(): void
+    {
+        $this->settings(['analytics_id' => 'G-ABC1234567']);
+        $page = $this->page();
+
+        // W podglądzie pracuje redaktor, nie odwiedzający.
+        $this->get($page->previewUrl())
+            ->assertOk()
+            ->assertDontSee('googletagmanager', escape: false);
+    }
+
+    public function test_adresat_formularza_pochodzi_z_ustawien(): void
+    {
+        $this->settings(['contact_email' => 'biuro@klinika.example']);
+
+        $this->assertSame(
+            'biuro@klinika.example',
+            app(SettingsRepository::class)->current()->contactEmail,
+        );
+    }
+
+    public function test_zapis_ustawien_uniewaznia_cache(): void
+    {
+        $this->settings(['site_name' => 'Pierwsza nazwa']);
+        $this->page();
+
+        $this->get('/o-nas')->assertOk()->assertSee('Pierwsza nazwa');
+
+        $this->settings(['site_name' => 'Druga nazwa']);
+
+        $this->get('/o-nas')
+            ->assertOk()
+            ->assertSee('Druga nazwa')
+            ->assertDontSee('Pierwsza nazwa');
+    }
+
+    /** @param array<string, mixed> $values */
+    private function settings(array $values): void
+    {
+        app(SettingsRepository::class)->save($values);
+    }
+
+    /** @param array<string, mixed> $attributes */
+    private function page(array $attributes = []): Page
+    {
+        $content = [[
+            'type' => 'hero',
+            'data' => ['heading' => 'O nas', 'variant' => 'default'],
+        ]];
+
+        return Page::query()->create([
+            'title' => 'O nas',
+            'slug' => 'o-nas',
+            'status' => PageStatus::Published,
+            'published_at' => now()->subDay(),
+            'content' => $content,
+            'published_content' => $content,
+            ...$attributes,
+        ]);
+    }
+}

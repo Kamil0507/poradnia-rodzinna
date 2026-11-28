@@ -1,0 +1,59 @@
+// Blok Hero. Warianty to modyfikatory BEM — nazwy pochodzą
+// z enuma HeroVariant, więc zbiór jest skończony i znany z kodu.
+
+.hero {
+    padding-block: var(--space-xl);
+
+    &__inner {
+        display: grid;
+        gap: var(--space-l);
+        align-items: center;
+    }
+
+    &__lead {
+        margin: 0 0 var(--space-m);
+        font-size: 1.125rem;
+        color: var(--color-muted);
+        max-width: 42rem;
+    }
+
+    &__image {
+        border-radius: var(--radius);
+        width: 100%;
+    }
+
+    // --- Warianty ---
+
+    &--centered &__inner {
+        justify-items: center;
+        text-align: center;
+    }
+
+    &--centered &__lead {
+        margin-inline: auto;
+    }
+
+    &--fullscreen {
+        min-height: 70vh;
+        display: grid;
+        align-items: center;
+        background: var(--color-surface);
+    }
+
+    // Układy dwukolumnowe włączają się dopiero od tabletu w górę.
+    // Responsywność jest decyzją frontendu, nie polem w panelu.
+    @media (min-width: 48rem) {
+        &--default &__inner,
+        &--image-right &__inner {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        &--image-left &__inner {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        &--image-left &__media {
+            order: -1;
+        }
+    }
+}

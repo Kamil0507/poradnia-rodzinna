@@ -1,0 +1,195 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
+use App\Cms\Blocks\UnknownBlockException;
+use App\Cms\Pages\Page;
+use App\Cms\Pages\PageStatus;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/**
+ * Pełny przepływ: JSON w bazie → BlockRenderer → Blade → HTML.
+ */
+final class PageRenderingTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_renderuje_strone_z_trzema_blokami_w_kolejnosci(): void
+    {
+        $contact = $this->publish('kontakt', 'Kontakt', []);
+        $media = $this->mediaItem(alt: 'Biuro Creospace');
+
+        $this->publish('o-nas', 'O nas', [
+            $this->block('hero', [
+                'heading' => 'O nas',
+                'lead' => 'Mały zespół, duże strony.',
+                'variant' => 'image_right',
+                'image' => ['media_id' => $media->id],
+            ]),
+            $this->block('text-image', [
+                'heading' => 'Jak pracujemy',
+                'image_position' => 'left',
+                'text' => [
+                    'type' => 'doc',
+                    'content' => [[
+                        'type' => 'paragraph',
+                        'content' => [['type' => 'text', 'text' => 'Najpierw treść, potem wygląd.']],
+                    ]],
+                ],
+                'image' => ['media_id' => $media->id, 'alt_override' => 'Warsztat'],
+            ]),
+            $this->block('cta', [
+                'heading' => 'Porozmawiajmy',
+                'lead' => 'Wycena po rozmowie.',
+                'link' => [
+                    'type' => 'page',
+                    'page_id' => $contact->id,
+                    'label' => 'Umów rozmowę',
+                    'new_tab' => false,
+                ],
+            ]),
+        ]);
+
+        $response = $this->get('/o-nas');
+
+        $response->assertOk();
+
+        $html = $response->getContent();
+
+        // Kolejność bloków wynika z JSON, nie z kodu widoku.
+        $hero = strpos($html, 'class="hero');
+        $textImage = strpos($html, 'class="text-image');
+        $cta = strpos($html, 'class="cta');
+
+        $this->assertNotFalse($hero);
+        $this->assertNotFalse($textImage);
+        $this->assertNotFalse($cta);
+        $this->assertLessThan($textImage, $hero);
+        $this->assertLessThan($cta, $textImage);
+
+        // Warianty trafiają do HTML wyłącznie jako modyfikatory z enuma.
+        $this->assertStringContainsString('hero--image-right', $html);
+        $this->assertStringContainsString('text-image--left', $html);
+
+        // Link do strony rozwiązany z page_id, nie zapisany jako URL.
+        $this->assertStringContainsString('href="'.url('/kontakt').'"', $html);
+        $this->assertStringContainsString('Umów rozmowę', $html);
+
+        // Treść rich textu przeszła przez sanityzujący renderer.
+        $this->assertStringContainsString('Najpierw treść, potem wygląd.', $html);
+
+        // W obszarze treści nie ma ANI JEDNEGO skryptu. Jedyne <script>
+        // na stronie to bundle Vite w <head>, nad którym klient nie ma władzy.
+        $this->assertStringNotContainsString('<script', $this->mainContent($html));
+    }
+
+    public function test_pierwszy_blok_dostaje_h1_a_kolejne_h2(): void
+    {
+        $this->publish('o-nas', 'O nas', [
+            $this->block('hero', ['heading' => 'Nagłówek pierwszy', 'variant' => 'default']),
+            $this->block('cta', [
+                'heading' => 'Nagłówek drugi',
+                'link' => ['type' => 'url', 'url' => 'https://example.com', 'label' => 'Idź'],
+            ]),
+        ]);
+
+        $html = $this->get('/o-nas')->assertOk()->getContent();
+
+        // Semantyka wynika z pozycji bloku. Administrator nie ma tu nic do wyboru.
+        $this->assertStringContainsString('Nagłówek pierwszy</h1>', $html);
+        $this->assertStringContainsString('Nagłówek drugi</h2>', $html);
+        $this->assertSame(1, substr_count($html, '</h1>'));
+    }
+
+    public function test_obraz_dekoracyjny_ma_pusty_alt(): void
+    {
+        $media = $this->mediaItem(alt: 'To nie powinno trafić do HTML');
+
+        $this->publish('o-nas', 'O nas', [
+            $this->block('hero', [
+                'heading' => 'O nas',
+                'variant' => 'default',
+                // Biblioteka ma ALT, ale obraz jest oznaczony jako
+                // dekoracyjny: ImageData wymusza alt="", bo tak każe WCAG.
+                'image' => ['media_id' => $media->id, 'decorative' => true],
+            ]),
+        ]);
+
+        $html = $this->get('/o-nas')->assertOk()->getContent();
+
+        $this->assertStringContainsString('alt=""', $html);
+        $this->assertStringNotContainsString('To nie powinno trafić do HTML', $html);
+    }
+
+    public function test_szkic_nie_jest_dostepny_publicznie(): void
+    {
+        Page::query()->create([
+            'title' => 'Szkic',
+            'slug' => 'szkic',
+            'status' => PageStatus::Draft,
+            'content' => [],
+        ]);
+
+        $this->get('/szkic')->assertNotFound();
+    }
+
+    public function test_strona_z_data_publikacji_w_przyszlosci_jest_ukryta(): void
+    {
+        Page::query()->create([
+            'title' => 'Zaplanowana',
+            'slug' => 'zaplanowana',
+            'status' => PageStatus::Published,
+            'published_at' => now()->addDay(),
+            'content' => [],
+        ]);
+
+        $this->get('/zaplanowana')->assertNotFound();
+    }
+
+    public function test_nieznany_typ_bloku_krzyczy_lokalnie(): void
+    {
+        $this->publish('o-nas', 'O nas', [
+            $this->block('blok-ktorego-nie-ma', ['heading' => 'x']),
+        ]);
+
+        $this->expectException(UnknownBlockException::class);
+
+        $this->withoutExceptionHandling()->get('/o-nas');
+    }
+
+    /** Sama treść strony, bez layoutu (head, header, footer). */
+    private function mainContent(string $html): string
+    {
+        $start = strpos($html, '<main');
+        $end = strpos($html, '</main>');
+
+        $this->assertNotFalse($start);
+        $this->assertNotFalse($end);
+
+        return substr($html, $start, $end - $start);
+    }
+
+    /** @param array<int, array<string, mixed>> $content */
+    private function publish(string $slug, string $title, array $content): Page
+    {
+        return Page::query()->create([
+            'title' => $title,
+            'slug' => $slug,
+            'status' => PageStatus::Published,
+            'published_at' => now()->subDay(),
+            'content' => $content,
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function block(string $type, array $data): array
+    {
+        return ['type' => $type, 'data' => $data];
+    }
+}

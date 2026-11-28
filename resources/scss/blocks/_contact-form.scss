@@ -1,0 +1,86 @@
+.contact-form {
+    padding-block: var(--space-l);
+
+    &__inner {
+        max-width: 42rem;
+    }
+
+    &__lead {
+        margin: 0 0 var(--space-m);
+        color: var(--color-muted);
+    }
+
+    &__form {
+        display: grid;
+        gap: var(--space-m);
+    }
+
+    &__field {
+        display: grid;
+        gap: 0.375rem;
+
+        label {
+            font-weight: 600;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 0.625rem 0.75rem;
+            font: inherit;
+            color: inherit;
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius);
+        }
+
+        input[aria-invalid='true'],
+        textarea[aria-invalid='true'] {
+            border-color: #b3261e;
+        }
+    }
+
+    &__hint {
+        font-weight: 400;
+        color: var(--color-muted);
+    }
+
+    &__error {
+        margin: 0;
+        color: #b3261e;
+        font-size: 0.875rem;
+    }
+
+    &__errors {
+        margin-bottom: var(--space-m);
+        padding: var(--space-s) var(--space-m);
+        border-left: 4px solid #b3261e;
+        background: #fdecea;
+
+        p {
+            margin: 0 0 0.25rem;
+            font-weight: 600;
+        }
+
+        ul {
+            margin: 0;
+            padding-left: 1.25rem;
+        }
+    }
+
+    &__success {
+        padding: var(--space-m);
+        border-left: 4px solid #0f7a5a;
+        background: #e8f5f0;
+    }
+
+    // Pułapka na boty: niewidoczna, ale nie przez display:none —
+    // część botów pomija pola całkowicie ukryte.
+    &__trap {
+        position: absolute;
+        left: -9999px;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+    }
+}

@@ -1,0 +1,97 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Cms;
+
+use App\Cms\Blocks\Block;
+use App\Cms\Blocks\BlockRegistry;
+use App\Cms\Console\ClearCacheCommand;
+use App\Cms\Console\ListBlocksCommand;
+use App\Cms\Console\MigrateMediaCommand;
+use App\Cms\Media\MediaResolver;
+use App\Cms\Media\StoreImageDimensions;
+use App\Cms\Menus\MenuNav;
+use App\Cms\Menus\MenuService;
+use App\Cms\Seo\SeoMeta;
+use App\Cms\Settings\SettingsRepository;
+use App\Cms\Support\CmsCache;
+use App\Cms\Support\LinkResolver;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
+use Spatie\MediaLibrary\MediaCollections\Events\MediaHasBeenAddedEvent;
+
+/**
+ * Rdzeń CMS-a.
+ *
+ * Reguły trzymające ten katalog gotowym do wydzielenia jako creospace/cms:
+ *  1. app/Cms NIE zależy od niczego z App\ (poza App\Cms),
+ *  2. widoki core zawsze przez namespace 'cms::',
+ *  3. wszystko konfigurowalne przez config('cms.*'), zero hardkodu.
+ */
+final class CmsServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->singleton(BlockRegistry::class, function (Application $app): BlockRegistry {
+            $blocks = array_map(
+                static fn (string $class): Block => $app->make($class),
+                array_values(config('cms.blocks', [])),
+            );
+
+            return new BlockRegistry($blocks);
+        });
+
+        // scoped() => cache slugów, zasobów i menu żyje tylko w obrębie requestu.
+        $this->app->scoped(CmsCache::class);
+        $this->app->scoped(LinkResolver::class);
+        $this->app->scoped(MediaResolver::class);
+        $this->app->scoped(MenuService::class);
+    }
+
+    public function boot(): void
+    {
+        // Po wydzieleniu do paczki: __DIR__.'/../resources/views'
+        $this->loadViewsFrom(
+            resource_path('views/cms'),
+            (string) config('cms.views_namespace', 'cms'),
+        );
+
+        // <x-seo :page="$page" /> — komponent klasowy, żeby SeoBuilder
+        // przyszedł przez kontener, a nie był wołany z widoku.
+        Blade::component('seo', SeoMeta::class);
+        Blade::component('nav', MenuNav::class);
+
+        // Layout dostaje ustawienia globalne jako $site, zamiast sięgać
+        // po repozytorium z poziomu widoku.
+        View::composer('components.layouts.app', function ($view): void {
+            $view->with('site', app(SettingsRepository::class)->current());
+        });
+
+        // Limit zgłoszeń z jednego adresu IP. Strona firmowa dostaje
+        // kilka wiadomości dziennie — pięć na godzinę to zapas, a bot
+        // zatrzymuje się po pierwszej serii.
+        RateLimiter::for('cms-contact', fn (Request $request): Limit => Limit::perMinutes(
+            (int) config('cms.contact.throttle.minutes'),
+            (int) config('cms.contact.throttle.attempts'),
+        )->by((string) $request->ip()));
+
+        // Wymiary obrazu zapisujemy raz, przy wgraniu pliku — dzięki temu
+        // <img> ma width/height i strona nie skacze podczas ładowania.
+        Event::listen(MediaHasBeenAddedEvent::class, StoreImageDimensions::class);
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([
+                ClearCacheCommand::class,
+                ListBlocksCommand::class,
+                MigrateMediaCommand::class,
+            ]);
+        }
+    }
+}

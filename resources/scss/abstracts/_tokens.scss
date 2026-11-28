@@ -1,0 +1,24 @@
+// Tokeny designu konkretnej realizacji.
+// To pierwszy plik, który zmienia się między projektami.
+
+:root {
+    --color-text: #16181d;
+    --color-muted: #5b616e;
+    --color-bg: #ffffff;
+    --color-surface: #f4f5f7;
+    --color-accent: #1f5eff;
+    --color-accent-contrast: #ffffff;
+    --color-border: #e3e5ea;
+
+    --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+    --container: 72rem;
+    --gutter: 1.25rem;
+
+    --space-s: 0.75rem;
+    --space-m: 1.5rem;
+    --space-l: 3rem;
+    --space-xl: 5rem;
+
+    --radius: 0.5rem;
+}

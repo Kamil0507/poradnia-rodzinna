@@ -1,0 +1,214 @@
+// Atomy współdzielone przez bloki — odpowiedniki <x-ui.*>.
+
+.heading {
+    margin: 0 0 var(--space-s);
+    line-height: 1.15;
+    text-wrap: balance;
+}
+
+h1.heading {
+    font-size: clamp(2rem, 5vw, 3.25rem);
+}
+
+h2.heading {
+    font-size: clamp(1.5rem, 3.5vw, 2.25rem);
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--radius);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+
+    &--primary {
+        background: var(--color-accent);
+        color: var(--color-accent-contrast);
+
+        &:hover {
+            background: color-mix(in srgb, var(--color-accent) 85%, black);
+        }
+    }
+
+    &--secondary {
+        background: transparent;
+        color: var(--color-text);
+        border: 1px solid var(--color-border);
+
+        &:hover {
+            background: var(--color-surface);
+        }
+    }
+}
+
+// Treść z RichEditora. Lista dozwolonych tagów jest krótka,
+// bo toolbar w panelu jest krótki.
+.prose {
+    > * + * {
+        margin-top: var(--space-s);
+    }
+
+    p {
+        margin: 0;
+    }
+
+    a {
+        color: var(--color-accent);
+    }
+
+    ul,
+    ol {
+        margin: 0;
+        padding-left: 1.25rem;
+    }
+}
+
+// Pasek podglądu szkicu. Celowo krzykliwy — nikt nie ma pomylić
+// wersji roboczej z żywą stroną.
+.preview-bar {
+    margin: 0;
+    padding: var(--space-s) var(--gutter);
+    background: #ffd84d;
+    color: #2b2200;
+    text-align: center;
+    font-size: 0.9375rem;
+}
+
+// --- Szkielet strony ----------------------------------------------------
+
+.site-header {
+    border-bottom: 1px solid var(--color-border);
+
+    &__inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-m);
+        min-height: 4rem;
+    }
+
+    &__logo {
+        font-weight: 700;
+        text-decoration: none;
+        color: var(--color-text);
+    }
+}
+
+// Nawigacja. Dwa poziomy; podmenu rozwija się na hover i na focus,
+// żeby dało się przejść klawiaturą.
+.nav {
+    &__list,
+    &__sublist {
+        display: flex;
+        gap: var(--space-m);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__item {
+        position: relative;
+    }
+
+    &__link {
+        display: inline-block;
+        padding: 0.5rem 0;
+        text-decoration: none;
+        color: var(--color-text);
+
+        &:hover {
+            color: var(--color-accent);
+        }
+
+        &.is-current {
+            color: var(--color-accent);
+            font-weight: 600;
+        }
+    }
+
+    &__sublist {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        z-index: 5;
+        flex-direction: column;
+        gap: 0;
+        min-width: 12rem;
+        padding: var(--space-s);
+        background: var(--color-bg);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius);
+        box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
+    }
+
+    &__item--parent:hover &__sublist,
+    &__item--parent:focus-within &__sublist {
+        display: flex;
+    }
+
+    @media (max-width: 47.9375rem) {
+        &__list {
+            gap: var(--space-s);
+            flex-wrap: wrap;
+        }
+
+        // Na wąskich ekranach podmenu zawsze widoczne — prościej
+        // i dostępniej niż hamburger, którego POC nie potrzebuje.
+        &__sublist {
+            display: flex;
+            position: static;
+            padding: 0 0 0 var(--space-s);
+            border: 0;
+            box-shadow: none;
+            min-width: 0;
+        }
+    }
+}
+
+.site-footer {
+    margin-top: var(--space-xl);
+    padding-block: var(--space-l);
+    border-top: 1px solid var(--color-border);
+    color: var(--color-muted);
+
+    &__inner {
+        display: grid;
+        gap: var(--space-l);
+    }
+
+    &__name {
+        font-weight: 600;
+        color: var(--color-text);
+    }
+
+    p {
+        margin: 0 0 0.25rem;
+    }
+
+    &__contact {
+        font-style: normal;
+    }
+
+    &__socials {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-m);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    a {
+        color: inherit;
+    }
+
+    @media (min-width: 48rem) {
+        &__inner {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+}

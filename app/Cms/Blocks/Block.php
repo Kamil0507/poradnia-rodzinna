@@ -1,0 +1,114 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Cms\Blocks;
+
+use Filament\Forms\Components\Builder\Block as FilamentBlock;
+use Filament\Schemas\Components\Component;
+use Filament\Support\Icons\Heroicon;
+
+/**
+ * Pojedynczy blok treści — JEDNO źródło prawdy dla panelu i frontendu.
+ *
+ * Blok wie: czym jest (type), jak się nazywa (label), jakie ma pola (schema),
+ * jakiego widoku używa (view) i jak przygotować dane do renderowania (data).
+ * Blok NIE renderuje HTML, nie zna bazy danych i nie zna requestu.
+ */
+abstract class Block
+{
+    /**
+     * Identyfikator zapisywany w JSON.
+     *
+     * UWAGA: nigdy nie zmieniamy po wdrożeniu — to klucz w danych klienta.
+     */
+    abstract public function type(): string;
+
+    /** Etykieta w pickerze bloków. */
+    abstract public function label(): string;
+
+    /**
+     * Pola Filamenta tego bloku.
+     *
+     * @return array<int, Component>
+     */
+    abstract public function schema(): array;
+
+    /**
+     * Mapowanie surowego JSON na zmienne widoku Blade.
+     *
+     * To JEDYNY kontrakt między danymi a widokiem. Zmiana nazwy pola
+     * dotyka tylko tej metody, nie wszystkich widoków.
+     *
+     * @return array<string, mixed>
+     */
+    abstract public function data(BlockData $data, BlockContext $context): array;
+
+    /**
+     * Nazwa widoku frontendu.
+     *
+     * Renderer stosuje kaskadę: najpierw widok projektu ('blocks.hero'),
+     * a gdy go nie ma — widok core ('cms::blocks.hero').
+     */
+    public function view(): string
+    {
+        return 'blocks.'.$this->type();
+    }
+
+    /** Grupa w pickerze bloków. */
+    public function group(): string
+    {
+        return 'Treść';
+    }
+
+    public function icon(): string|Heroicon|null
+    {
+        return null;
+    }
+
+    /** Ile razy blok może wystąpić na jednej stronie (Hero → 1). */
+    public function maxItems(): ?int
+    {
+        return null;
+    }
+
+    /** Etykieta konkretnej instancji w zwiniętym bloku (np. treść nagłówka). */
+    public function itemLabel(array $state): ?string
+    {
+        return null;
+    }
+
+    /**
+     * Zgodność wstecz starych danych. Musi być idempotentna.
+     *
+     * Zasada: pola tylko DODAJEMY. Jeżeli naprawdę trzeba zmienić nazwę,
+     * przepisujemy ją tutaj i jednorazowo komendą cms:blocks --fix.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public function migrate(array $data): array
+    {
+        return $data;
+    }
+
+    /** Przełożenie definicji na blok Filamenta. */
+    final public function toFilamentBlock(): FilamentBlock
+    {
+        $block = FilamentBlock::make($this->type())
+            ->label(fn (?array $state): string => $state === null
+                ? $this->label()
+                : ($this->itemLabel($state) ?: $this->label()))
+            ->schema($this->schema());
+
+        if ($icon = $this->icon()) {
+            $block->icon($icon);
+        }
+
+        if ($maxItems = $this->maxItems()) {
+            $block->maxItems($maxItems);
+        }
+
+        return $block;
+    }
+}

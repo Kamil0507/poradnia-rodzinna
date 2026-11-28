@@ -1,0 +1,25 @@
+.text-image {
+    padding-block: var(--space-l);
+
+    &__inner {
+        display: grid;
+        gap: var(--space-l);
+        align-items: center;
+    }
+
+    &__image {
+        border-radius: var(--radius);
+        width: 100%;
+    }
+
+    @media (min-width: 48rem) {
+        &__inner {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        // Jedyna różnica między wariantami: po której stronie jest zdjęcie.
+        &--left &__media {
+            order: -1;
+        }
+    }
+}

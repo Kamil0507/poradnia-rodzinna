@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Database\Seeders;
+
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+
+/**
+ * UWAGA — celowo BEZ trait WithoutModelEvents.
+ *
+ * Domyślny DatabaseSeeder Laravela ma go włączonego, a on wyłącza zdarzenia
+ * modeli na czas seedowania. Spatie Media Library nadaje mediom uuid
+ * i order_column właśnie w obserwatorze modelu — bez zdarzeń pliki zapisują
+ * się z NULL-ami i Filament przestaje pokazywać miniatury, nie zgłaszając
+ * żadnego błędu.
+ */
+class DatabaseSeeder extends Seeder
+{
+    public function run(): void
+    {
+        // Konto developerskie. NIE używać poza środowiskiem lokalnym —
+        // hasło produkcyjne ustawiamy osobno, przez artisan.
+        User::query()->updateOrCreate(
+            ['email' => 'admin@creospace.test'],
+            [
+                'name' => 'Creospace Admin',
+                'password' => Hash::make('password'),
+                'email_verified_at' => now(),
+            ],
+        );
+
+        $this->call(CmsPocSeeder::class);
+    }
+}

@@ -1,0 +1,12 @@
+// Frontend realizacji. Responsywność i wygląd żyją TUTAJ,
+// nie w ustawieniach panelu. Administrator zarządza treścią.
+
+@use 'abstracts/tokens';
+@use 'base/base';
+@use 'components/components';
+
+// Jeden partial na blok — tak samo jak jeden widok Blade na blok.
+@use 'blocks/hero';
+@use 'blocks/text-image';
+@use 'blocks/cta';
+@use 'blocks/contact-form';

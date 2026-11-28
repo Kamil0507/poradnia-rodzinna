@@ -1,0 +1,42 @@
+@if ($items->isNotEmpty())
+    {{--
+        Dwa poziomy, bo tyle obsługuje model danych. Dostępność:
+        <nav> z etykietą, aria-current na bieżącej stronie, podmenu
+        jako zagnieżdżona lista — czytnik ekranu zapowie zależność.
+    --}}
+    <nav class="nav" aria-label="{{ $label }}">
+        <ul class="nav__list">
+            @foreach ($items as $item)
+                <li @class(['nav__item', 'nav__item--parent' => $item->hasChildren()])>
+                    <a
+                        href="{{ $item->href }}"
+                        @class(['nav__link', 'is-current' => $item->isCurrentTrail()])
+                        @if ($item->isActive) aria-current="page" @endif
+                        @if ($item->target())
+                            target="{{ $item->target() }}"
+                            rel="{{ $item->rel() }}"
+                        @endif
+                    >{{ $item->label }}</a>
+
+                    @if ($item->hasChildren())
+                        <ul class="nav__sublist">
+                            @foreach ($item->children as $child)
+                                <li class="nav__item">
+                                    <a
+                                        href="{{ $child->href }}"
+                                        @class(['nav__link', 'is-current' => $child->isActive])
+                                        @if ($child->isActive) aria-current="page" @endif
+                                        @if ($child->target())
+                                            target="{{ $child->target() }}"
+                                            rel="{{ $child->rel() }}"
+                                        @endif
+                                    >{{ $child->label }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </li>
+            @endforeach
+        </ul>
+    </nav>
+@endif
