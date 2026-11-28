@@ -37,6 +37,17 @@ class ManageSettings extends Page
     /** @var array<string, mixed> */
     public ?array $data = [];
 
+    /**
+     * Ustawienia to konfiguracja serwisu, nie treść — redaktor ich nie widzi.
+     *
+     * Blokujemy zarówno pozycję w menu, jak i wejście pod adres strony:
+     * ukrycie linku nie jest kontrolą dostępu.
+     */
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->isAdmin() ?? false;
+    }
+
     public function mount(SettingsRepository $settings): void
     {
         $this->form->fill($settings->values());

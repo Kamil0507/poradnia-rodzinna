@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Models\UserRole;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -29,6 +30,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Creospace Admin',
                 'password' => Hash::make('password'),
                 'email_verified_at' => now(),
+                'role' => UserRole::Admin,
             ],
         );
 

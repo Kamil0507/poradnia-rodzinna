@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -28,6 +29,17 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            // Profil jest potrzebny, żeby użytkownik mógł sam włączyć 2FA
+            // i wygenerować kody odzyskiwania.
+            ->profile(isSimple: false)
+            // Uwierzytelnianie dwuskładnikowe aplikacją (TOTP).
+            // Filament ogranicza też próby logowania — domyślnie pięć,
+            // więc osobnego throttlingu nie dokładamy.
+            ->multiFactorAuthentication(
+                AppAuthentication::make()
+                    ->recoverable()
+                    ->brandName(config('app.name')),
+            )
             ->colors([
                 'primary' => Color::Amber,
             ])

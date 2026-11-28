@@ -359,6 +359,48 @@ nie odwiedzający.
 Adresy profili społecznościowych muszą być `https://` — `javascript:` i `http://`
 są odrzucane przy odczycie, nie tylko w formularzu.
 
+## Role, uprawnienia i dostęp do panelu
+
+Dwie role, nie system uprawnień z checkboxami. Na stronie firmowej realne
+podziały są dokładnie dwa:
+
+| | Redaktor | Administrator |
+|---|---|---|
+| strony (tworzenie, edycja, publikacja) | ✓ | ✓ |
+| usuwanie stron | — | ✓ |
+| media | ✓ | ✓ |
+| pozycje menu | ✓ | ✓ |
+| zakładanie i usuwanie menu | — | ✓ |
+| zgłoszenia z formularza | ✓ | ✓ |
+| przekierowania | — | ✓ |
+| ustawienia globalne | — | ✓ |
+| konta użytkowników | — | ✓ |
+
+Uzasadnienia granic są w komentarzach policy. Skrótowo: redaktor nie usuwa
+stron (to natychmiastowe 404 dla każdego, kto ma link — od wycofania jest
+status „Szkic”), nie kasuje menu (identyfikator jest wpięty w szablon)
+i nie dotyka przekierowań (błędna reguła potrafi przejąć działający adres).
+
+**2FA** jest wbudowane w panel (Filament, TOTP przez aplikację
+uwierzytelniającą, z kodami odzyskiwania). Użytkownik włącza je sam
+w swoim profilu. Sekret i kody leżą w bazie **zaszyfrowane** — sam zrzut
+bazy nie wystarczy, żeby wygenerować kod logowania.
+
+**Limit prób logowania** jest wbudowany w Filamenta (pięć prób), więc nie
+dokładaliśmy własnego throttlingu.
+
+Dwa zabezpieczenia przed zamknięciem się na zewnątrz panelu: nie można usunąć
+samego siebie ani ostatniego administratora, a rola własnego konta jest
+w formularzu wyłączona.
+
+> **Dlaczego policies są w `app/Policies`, a nie przy modelach:** atrybut
+> `#[UsePolicy]` byłby krótszy, ale wprowadziłby zależność `app/Cms` →
+> `App\Policies`, a polityki dotyczą `App\Models\User`. Rdzeń CMS-a ma nie
+> wiedzieć nic o reszcie aplikacji, inaczej wydzielenie `creospace/cms`
+> przestanie być przeniesieniem katalogu. Rejestracja jest w `AppServiceProvider`
+> — automatyczne wykrywanie też by nie zadziałało, bo szuka policy tylko
+> dla modeli z `App\Models`.
+
 ## Zasady, które system wymusza strukturalnie
 
 - **Administrator nie wybiera poziomu nagłówka.** Pierwszy blok dostaje `h1`,
@@ -412,7 +454,7 @@ bibliotekę mediów (konwersje, wymiary, ALT, stary kształt danych) —
 
 ## Czego nadal nie ma
 
-JSON-LD, wielojęzyczność, role i uprawnienia ponad domyślne.
+JSON-LD i wielojęzyczność.
 
 Żadna z tych rzeczy nie wymaga już zmiany kształtu danych, więc można je
 dokładać w dowolnej kolejności, bez migracji JSON na żywych stronach.
