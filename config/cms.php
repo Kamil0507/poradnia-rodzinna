@@ -32,6 +32,9 @@ return [
         App\Blocks\InfoStripBlock::class,
         App\Blocks\ClinicsGridBlock::class,
         App\Blocks\LocationsBlock::class,
+        App\Blocks\CoordinatedCareBlock::class,
+        App\Blocks\LabBlock::class,
+        App\Blocks\ContactDetailsBlock::class,
 
         // --- OVERRIDE: Hero z dwoma przyciskami i linią telefonu.
         //     Ten sam type 'hero', więc podmienia blok z biblioteki core. ---

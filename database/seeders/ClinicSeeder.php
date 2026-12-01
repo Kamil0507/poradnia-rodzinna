@@ -35,6 +35,9 @@ class ClinicSeeder extends Seeder
             $this->infoStrip(),
             $this->clinics(),
             $this->locations(),
+            $this->coordinatedCare(),
+            $this->lab(),
+            $this->contact(),
         ];
 
         $home->update([
@@ -170,6 +173,62 @@ class ClinicSeeder extends Seeder
                     'map' => $this->urlLink('Jarczów – mapa dojazdu', 'https://maps.google.com/'),
                 ],
             ],
+        ]);
+    }
+
+    /** @return array<string, mixed> */
+    private function coordinatedCare(): array
+    {
+        $specialities = [
+            ['icon' => 'heart', 'name' => 'Kardiologia'],
+            ['icon' => 'lab', 'name' => 'Diabetologia'],
+            ['icon' => 'stethoscope', 'name' => 'Endokrynologia'],
+            ['icon' => 'stethoscope', 'name' => 'Pulmonologia'],
+            ['icon' => 'lab', 'name' => 'Nefrologia'],
+        ];
+
+        return $this->block('coordinated-care', [
+            'label' => 'Opieka koordynowana',
+            'heading' => 'Kompleksowa diagnostyka i leczenie chorób przewlekłych w jednym miejscu',
+            'lead' => 'Pod opieką lekarza rodzinnego i zespołu specjalistów, '
+                .'bez samodzielnego szukania poradni.',
+            'cta' => $this->urlLink('Opieka koordynowana – jak skorzystać', '#opieka'),
+            'items' => $specialities,
+        ]);
+    }
+
+    /** @return array<string, mixed> */
+    private function lab(): array
+    {
+        return $this->block('lab', [
+            'heading' => 'Laboratorium Vilab na miejscu',
+            'text' => 'Krew i inne próbki pobieramy w budynku poradni przy '
+                .'ul. Janusza Petera 3. Na badania podstawowe nie trzeba się zapisywać.',
+            'logo' => ['media_id' => null, 'alt_override' => null, 'decorative' => false],
+            'hours_label' => 'Godziny pobrań',
+            'hours' => '7:00–9:30',
+            'hours_note' => 'Sprawdź, czy Twoje badanie wymaga przyjścia na czczo.',
+            'links' => [
+                ['link' => $this->urlLink('Jak przygotować się do badań', '#laboratorium')],
+                ['link' => $this->urlLink('Badania i ceny', '#laboratorium')],
+            ],
+        ]);
+    }
+
+    /** @return array<string, mixed> */
+    private function contact(): array
+    {
+        return $this->block('contact-details', [
+            'heading' => 'Kontakt',
+            'address' => 'ul. Janusza Petera 3
+22-600 Tomaszów Lubelski',
+            'phone' => self::PHONE,
+            'email' => 'rejestracja@poradniarodzinna.eu',
+            'hours' => 'Rejestracja czynna od poniedziałku do piątku.',
+            'cta' => $this->phoneLink('Zadzwoń do rejestracji'),
+            'cta_secondary' => $this->urlLink('Napisz e-mail', 'mailto:rejestracja@poradniarodzinna.eu'),
+            'map' => ['media_id' => null, 'alt_override' => null, 'decorative' => true],
+            'map_link' => $this->urlLink('Wyznacz trasę w Mapach Google', 'https://maps.google.com/'),
         ]);
     }
 

@@ -1,0 +1,77 @@
+// Laboratorium partnera.
+
+.lab {
+    padding-block: var(--space-l);
+
+    &__card {
+        display: grid;
+        gap: var(--space-l);
+        padding: var(--space-l);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+    }
+
+    &__logo {
+        width: auto;
+        max-width: 9rem;
+        height: auto;
+        margin-bottom: var(--space-m);
+    }
+
+    &__text {
+        margin: 0 0 var(--space-m);
+        color: var(--color-muted);
+        max-width: 38rem;
+    }
+
+    &__links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-m);
+        margin: 0;
+    }
+
+    &__link {
+        font-weight: 600;
+        color: var(--color-accent);
+    }
+
+    &__hours {
+        padding: var(--space-m);
+        background: var(--color-surface);
+        border-radius: var(--radius);
+        text-align: center;
+    }
+
+    &__clock {
+        width: 1.75rem;
+        height: 1.75rem;
+        color: var(--color-muted);
+    }
+
+    &__hours-label {
+        margin: 0.5rem 0 0;
+        font-weight: 600;
+    }
+
+    &__hours-value {
+        margin: 0.25rem 0;
+        font-size: clamp(1.75rem, 4vw, 2.5rem);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+    }
+
+    &__hours-note {
+        margin: 0;
+        font-size: 0.875rem;
+        color: var(--color-muted);
+    }
+
+    @media (min-width: 64rem) {
+        &__card {
+            grid-template-columns: 1.6fr 1fr;
+            align-items: center;
+        }
+    }
+}
