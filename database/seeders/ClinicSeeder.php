@@ -39,6 +39,7 @@ class ClinicSeeder extends Seeder
             $this->locations(),
             $this->coordinatedCare(),
             $this->lab(),
+            $this->aboutDoctor(),
             $this->contact(),
         ];
 
@@ -275,6 +276,58 @@ ul. Janusza Petera 3
             'links' => [
                 ['link' => $this->urlLink('Jak przygotować się do badań', '#laboratorium')],
                 ['link' => $this->urlLink('Badania i ceny', '#laboratorium')],
+            ],
+        ]);
+    }
+
+    /**
+     * Sekcja „Twój lekarz rodzinny na każdym etapie życia".
+     *
+     * Korzysta z core'owego bloku text-image — makieta nie wymaga tu
+     * niczego, czego biblioteka nie ma, więc nie powstaje blok projektowy.
+     *
+     * @return array<string, mixed>
+     */
+    private function aboutDoctor(): array
+    {
+        return $this->block('text-image', [
+            'heading' => 'Twój lekarz rodzinny na każdym etapie życia',
+            'image_position' => 'right',
+            'image' => [
+                'media_id' => MediaItem::query()->value('id'),
+                'alt_override' => 'Logopeda podczas zajęć z dzieckiem',
+                'decorative' => false,
+            ],
+            'text' => [
+                'type' => 'doc',
+                'content' => [
+                    [
+                        'type' => 'paragraph',
+                        'content' => [[
+                            'type' => 'text',
+                            'text' => 'Od ponad 30 lat opiekujemy się pacjentami '
+                                .'z Tomaszowa Lubelskiego i okolic, jako pierwszy '
+                                .'punkt kontaktu w sprawach zdrowia całej rodziny.',
+                        ]],
+                    ],
+                    [
+                        'type' => 'bulletList',
+                        'content' => array_map(
+                            fn (string $item): array => [
+                                'type' => 'listItem',
+                                'content' => [[
+                                    'type' => 'paragraph',
+                                    'content' => [['type' => 'text', 'text' => $item]],
+                                ]],
+                            ],
+                            [
+                                'Dziewięć poradni specjalistycznych w jednym budynku',
+                                'Cztery przychodnie POZ: Tomaszów Lubelski, Podhorce, Krynice, Jarczów',
+                                'Laboratorium Vilab na miejscu',
+                            ],
+                        ),
+                    ],
+                ],
             ],
         ]);
     }
