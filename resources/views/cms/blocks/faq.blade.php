@@ -16,7 +16,13 @@
             <div class="faq__list">
                 @foreach ($items as $item)
                     <details class="faq__item">
-                        <summary class="faq__question">{{ $item['question'] }}</summary>
+                        {{-- Pytanie jest nagłówkiem wewnątrz <summary>:
+                             dzięki temu trafia do nawigacji czytnika ekranu
+                             po nagłówkach, a <details> nadal obsługuje
+                             Tab, Enter i Spację bez JavaScriptu. --}}
+                        <summary class="faq__question">
+                            <x-ui.heading :level="$questionLevel" class="faq__question-text">{{ $item['question'] }}</x-ui.heading>
+                        </summary>
 
                         @if ($item['answer'])
                             <div class="faq__answer prose">{{ $item['answer'] }}</div>

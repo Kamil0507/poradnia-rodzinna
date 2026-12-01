@@ -82,6 +82,7 @@ class FaqBlock extends Block
                 ->filter(fn (array $item): bool => $item['question'] !== '')
                 ->values(),
             'level' => $context->headingLevel(),
+            'questionLevel' => $context->subHeadingLevel(),
         ];
     }
 

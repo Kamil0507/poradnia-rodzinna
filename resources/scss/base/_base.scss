@@ -7,9 +7,11 @@
 body {
     margin: 0;
     font-family: var(--font-sans);
+    // Arkusz systemu projektu: tekst min. 18 px, interlinia 1,6.
+    font-size: var(--text-base);
+    line-height: var(--line-base);
     color: var(--color-text);
     background: var(--color-bg);
-    line-height: 1.6;
 }
 
 img {

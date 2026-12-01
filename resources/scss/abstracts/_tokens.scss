@@ -1,28 +1,49 @@
 // Tokeny designu realizacji „Poradnia Rodzinna".
-// To pierwszy plik, który zmienia się między projektami — biblioteka
-// bloków jest wspólna, wygląd nie.
 //
-// Wartości odczytane z makiet (Wariant A2 – po uwagach 11.11). Kolory
-// pobrane ze zrzutów, więc to przybliżenia do potwierdzenia z projektantem.
+// Wartości wprost z arkusza „Komponenty i bloki" (SYSTEM PROJEKTU · WCAG 2.1 AA),
+// razem ze współczynnikami kontrastu podanymi przez projektanta. Arkusz
+// oznacza paletę jako „Ustawione w kodzie" — czyli to jest jej źródło prawdy,
+// a redaktor nie wybiera kolorów bloków.
 
 :root {
-    // Granat: nagłówki, hero, stopka.
-    --color-navy: #16284a;
-    --color-navy-dark: #0f1d37;
-
-    // Czerwień: przyciski akcji, etykiety sekcji, linki.
-    --color-accent: #b01229;
-    --color-accent-dark: #8c0e21;
+    // Bordo marki — logo, przyciski CTA, wyróżnienia. Biały na bordo 11,2:1.
+    --color-accent: #761126;
+    --color-accent-dark: #5c0d1e;
     --color-accent-contrast: #ffffff;
 
-    --color-text: var(--color-navy);
-    --color-muted: #5a6475;
-    --color-bg: #ffffff;
-    --color-surface: #f5f6f8;
-    --color-surface-warm: #f1ece6;
-    --color-border: #e2e5ea;
+    // Granat tekstowy — teksty, nagłówki, ikony, pasek i stopka.
+    // Na ciepłej bieli 11,9:1.
+    --color-navy: #17324d;
+    --color-navy-dark: #0f2338;
 
-    --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    // Ciepła biel — główne tło (75–85% powierzchni razem z greige i błękitem).
+    --color-bg: #f7f3ee;
+
+    // Piaskowy greige — sekcje, karty, pola. Granat 9,9:1.
+    --color-surface: #e7ded4;
+
+    // Błękit mglisty — akcent medyczny, banery. Granat 10,5:1, bordo 8,9:1.
+    --color-accent-soft: #dce8ec;
+
+    --color-text: var(--color-navy);
+    --color-muted: #4a5b6e;
+    --color-border: #d8cec2;
+    --color-card: #ffffff;
+
+    // Manrope wg arkusza. UWAGA: pliki fontu nie są jeszcze hostowane
+    // lokalnie, więc do czasu ich wgrania działa fallback systemowy.
+    // Świadomie nie podpinamy Google Fonts — z tego samego powodu,
+    // dla którego mapa jest zrzutem, a nie ramką Google.
+    --font-sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+    // Skala typograficzna z arkusza: H1 66/800, H2 44/800, H3 23/800,
+    // wstęp 21/500, tekst 18 z interlinią 1,6.
+    --text-base: 1.125rem;
+    --line-base: 1.6;
+    --text-lead: 1.3125rem;
+    --text-h3: 1.4375rem;
+    --text-h2: clamp(2rem, 4vw, 2.75rem);
+    --text-h1: clamp(2.5rem, 6vw, 4.125rem);
 
     --container: 75rem;
     --gutter: 1.25rem;
@@ -36,5 +57,8 @@
     --radius-lg: 1.25rem;
     --radius-pill: 999px;
 
-    --shadow-card: 0 1px 2px rgb(16 40 74 / 6%), 0 8px 24px rgb(16 40 74 / 8%);
+    // Cel dotykowy min. 44 × 44 px, przyciski min. 54 px wysokości.
+    --control-height: 3.375rem;
+
+    --shadow-card: 0 1px 2px rgb(23 50 77 / 6%), 0 8px 24px rgb(23 50 77 / 8%);
 }

@@ -136,7 +136,13 @@ final class StructuredDataTest extends TestCase
 
         // <details> działa z klawiatury i czytnikiem bez JavaScriptu.
         $this->assertStringContainsString('<details class="faq__item">', $html);
-        $this->assertStringContainsString('Czy przyjmujecie dzieci?</summary>', $html);
+
+        // Arkusz systemu projektu: tytuł panelu jest nagłówkiem, żeby
+        // trafiał do nawigacji czytnika ekranu po nagłówkach.
+        $this->assertMatchesRegularExpression(
+            '#<summary[^>]*>\s*<h2[^>]*>Czy przyjmujecie dzieci\?</h2>\s*</summary>#',
+            $html,
+        );
     }
 
     /**

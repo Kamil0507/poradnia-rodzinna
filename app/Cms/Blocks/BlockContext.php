@@ -35,4 +35,13 @@ final readonly class BlockContext
     {
         return $this->isFirst() ? 'h1' : 'h2';
     }
+
+    /**
+     * Poziom dla nagłówków WEWNĄTRZ bloku — zawsze o jeden niżej niż jego
+     * własny, żeby lista pytań czy kart nie przerywała struktury dokumentu.
+     */
+    public function subHeadingLevel(): string
+    {
+        return $this->isFirst() ? 'h2' : 'h3';
+    }
 }

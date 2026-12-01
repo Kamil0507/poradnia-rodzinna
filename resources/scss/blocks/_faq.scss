@@ -21,8 +21,16 @@
     }
 
     &__question {
-        font-weight: 600;
         cursor: pointer;
+
+        // Nagłówek siedzi w <summary>, więc musi zachowywać się jak tekst
+        // obok znacznika rozwijania, a nie jak blok nad nim.
+        &-text {
+            display: inline;
+            margin: 0;
+            font-size: inherit;
+            font-weight: 700;
+        }
 
         // Domyślny trójkąt zostaje — jest czytelnym sygnałem rozwijania
         // i nie wymaga ikony, którą trzeba by opisywać dla czytników.
