@@ -50,31 +50,39 @@
             <div class="site-footer__col">
                 <p class="site-footer__name">{{ $site->siteName }}</p>
 
-                @if ($site->footerNote)
-                    <p>{{ $site->footerNote }}</p>
+                @if ($site->address)
+                    <address class="site-footer__address">{!! nl2br(e($site->address)) !!}</address>
                 @endif
-
-                <p>&copy; {{ now()->year }} {{ $site->siteName }}</p>
             </div>
 
-            @if ($site->hasContactDetails())
-                <address class="site-footer__col site-footer__contact">
-                    @if ($site->address)
-                        <p>{!! nl2br(e($site->address)) !!}</p>
-                    @endif
+            {{-- Kolumny linków prowadzi redakcja w panelu (Menu),
+                 więc dołożenie skrótu nie wymaga programisty. --}}
+            <div class="site-footer__col">
+                <x-nav handle="footer-skroty" label="Na skróty" variant="column" />
+            </div>
 
-                    @if ($site->contactEmail)
-                        <p><a href="mailto:{{ $site->contactEmail }}">{{ $site->contactEmail }}</a></p>
-                    @endif
+            <div class="site-footer__col">
+                <x-nav handle="footer-informacje" label="Informacje" variant="column" />
+            </div>
 
-                    @if ($site->contactPhone)
-                        <p><a href="tel:{{ preg_replace('/\s+/', '', $site->contactPhone) }}">{{ $site->contactPhone }}</a></p>
-                    @endif
-                </address>
-            @endif
+            <div class="site-footer__col">
+                <p class="site-footer__title">Rejestracja</p>
 
-            @if ($site->socials !== [])
-                <nav class="site-footer__col" aria-label="Profile społecznościowe">
+                @if ($site->contactPhone)
+                    <p class="site-footer__phone">
+                        <a href="tel:{{ preg_replace('/\s+/', '', $site->contactPhone) }}">{{ $site->contactPhone }}</a>
+                    </p>
+                @endif
+
+                @if ($site->contactEmail)
+                    <p><a href="mailto:{{ $site->contactEmail }}">{{ $site->contactEmail }}</a></p>
+                @endif
+
+                @if ($site->footerNote)
+                    <p class="site-footer__note">{{ $site->footerNote }}</p>
+                @endif
+
+                @if ($site->socials !== [])
                     <ul class="site-footer__socials">
                         @foreach ($site->socials as $social)
                             <li>
@@ -84,8 +92,12 @@
                             </li>
                         @endforeach
                     </ul>
-                </nav>
-            @endif
+                @endif
+            </div>
+        </div>
+
+        <div class="container site-footer__bottom">
+            <p>&copy; {{ now()->year }} {{ $site->siteName }}</p>
         </div>
     </footer>
 </body>

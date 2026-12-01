@@ -123,6 +123,24 @@ final class MenuTest extends TestCase
         $this->assertSame(1, substr_count($html, 'aria-current="page"'));
     }
 
+    public function test_stopka_renderuje_menu_jako_kolumne_linkow(): void
+    {
+        $about = $this->page('o-nas');
+
+        Menu::query()->create([
+            'name' => 'Na skróty',
+            'handle' => 'footer-skroty',
+            'items' => [['link' => $this->link('Poradnie', $about)]],
+        ]);
+
+        $html = $this->get('/o-nas')->assertOk()->getContent();
+
+        // Ten sam serwis menu, inny układ — bez duplikowania logiki.
+        $this->assertStringContainsString('class="nav-column"', $html);
+        $this->assertStringContainsString('class="nav-column__title">Na skróty<', $html);
+        $this->assertStringContainsString('>Poradnie</a>', $html);
+    }
+
     public function test_brak_menu_nie_renderuje_pustej_nawigacji(): void
     {
         $this->page('o-nas');

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Cms\Media\MediaItem;
+use App\Cms\Menus\Menu;
 use App\Cms\Pages\Page;
+use App\Cms\Settings\SettingsRepository;
 use Illuminate\Database\Seeder;
 
 /**
@@ -40,6 +42,9 @@ class ClinicSeeder extends Seeder
             $this->contact(),
         ];
 
+        $this->settings();
+        $this->menus();
+
         $home->update([
             'title' => 'Poradnia Rodzinna',
             'meta_title' => 'Poradnia Rodzinna w Tomaszowie Lubelskim',
@@ -48,6 +53,65 @@ class ClinicSeeder extends Seeder
             'content' => $content,
             'published_content' => $content,
         ]);
+    }
+
+    /** Dane firmy: stopka, SEO i adresat formularza biorą je stąd. */
+    private function settings(): void
+    {
+        app(SettingsRepository::class)->save([
+            'site_name' => 'Poradnia Rodzinna',
+            'contact_email' => 'rejestracja@poradniarodzinna.eu',
+            'contact_phone' => self::PHONE,
+            'address' => 'Poradnia Rodzinna
+ul. Janusza Petera 3
+22-600 Tomaszów Lubelski',
+            'footer_note' => 'Rejestracja prowadzona telefonicznie. Nie prowadzimy zapisów online.',
+        ]);
+    }
+
+    /** Menu nagłówka i dwie kolumny stopki. */
+    private function menus(): void
+    {
+        $this->menu('main', 'Menu główne', [
+            'Poradnie specjalistyczne' => '#poradnie',
+            'Poradnie POZ' => '#placowki',
+            'Opieka koordynowana' => '#opieka',
+            'Laboratorium' => '#laboratorium',
+            'Kontakt' => '#kontakt',
+        ]);
+
+        $this->menu('footer-skroty', 'Na skróty', [
+            'Poradnie specjalistyczne' => '#poradnie',
+            'Poradnie POZ' => '#placowki',
+            'Opieka koordynowana' => '#opieka',
+            'Laboratorium Vilab' => '#laboratorium',
+        ]);
+
+        $this->menu('footer-informacje', 'Informacje', [
+            'Deklaracje i dokumenty' => '#dokumenty',
+            'Dostępność placówek' => '#dostepnosc',
+            'Ochrona danych (RODO)' => '#rodo',
+            'Polityka prywatności' => '#prywatnosc',
+        ]);
+    }
+
+    /** @param array<string, string> $items etykieta => adres */
+    private function menu(string $handle, string $name, array $items): void
+    {
+        Menu::query()->updateOrCreate(
+            ['handle' => $handle],
+            [
+                'name' => $name,
+                'items' => array_values(array_map(
+                    fn (string $label, string $url): array => [
+                        'link' => $this->urlLink($label, $url),
+                        'children' => [],
+                    ],
+                    array_keys($items),
+                    $items,
+                )),
+            ],
+        );
     }
 
     /** @return array<string, mixed> */
