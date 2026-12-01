@@ -19,6 +19,10 @@ use Tests\TestCase;
  * To jest obietnica architektury — zmiana wyglądu bloku w konkretnej
  * realizacji ma kosztować JEDEN plik Blade, bez dotykania PHP, configu
  * ani biblioteki core.
+ *
+ * Testujemy na bloku text-image, a NIE na hero: ta realizacja nadpisuje
+ * hero na stałe własnym widokiem, więc test kaskady oparty na nim
+ * sprawdzałby wyłącznie to, że override istnieje.
  */
 final class BlockViewCascadeTest extends TestCase
 {
@@ -28,18 +32,18 @@ final class BlockViewCascadeTest extends TestCase
     {
         $blocks = $this->render();
 
-        $this->assertSame('cms::blocks.hero', $blocks->first()->view);
+        $this->assertSame('cms::blocks.text-image', $blocks->first()->view);
     }
 
     public function test_widok_projektu_nadpisuje_widok_core(): void
     {
-        // Jedyna zmiana: pojawia się plik resources/views/blocks/hero.blade.php
+        // Jedyna zmiana: pojawia się plik resources/views/blocks/text-image.blade.php
         // (tutaj podstawiony z katalogu fixtures).
         View::addLocation(base_path('tests/Fixtures/views'));
 
         $blocks = $this->render();
 
-        $this->assertSame('blocks.hero', $blocks->first()->view);
+        $this->assertSame('blocks.text-image', $blocks->first()->view);
     }
 
     public function test_strona_renderuje_sie_widokiem_projektu(): void
@@ -52,22 +56,22 @@ final class BlockViewCascadeTest extends TestCase
             'status' => PageStatus::Published,
             'published_at' => now()->subDay(),
             'content' => [[
-                'type' => 'hero',
-                'data' => ['heading' => 'O nas', 'variant' => 'default'],
+                'type' => 'text-image',
+                'data' => ['heading' => 'O nas', 'image_position' => 'right'],
             ]],
         ]);
 
         $this->get('/o-nas')
             ->assertOk()
-            ->assertSee('hero-projektu', escape: false);
+            ->assertSee('text-image-projektu', escape: false);
     }
 
     /** @return Collection<int, RenderedBlock> */
     private function render()
     {
         return app(BlockRenderer::class)->prepare([[
-            'type' => 'hero',
-            'data' => ['heading' => 'O nas', 'variant' => 'default'],
+            'type' => 'text-image',
+            'data' => ['heading' => 'O nas', 'image_position' => 'right'],
         ]]);
     }
 }

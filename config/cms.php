@@ -32,8 +32,9 @@ return [
         // App\Blocks\DoctorsBlock::class,
         // App\Blocks\PricelistBlock::class,
 
-        // --- OVERRIDE: własny Hero zamiast core (ten sam type: 'hero') ---
-        // App\Blocks\ProjectHeroBlock::class,
+        // --- OVERRIDE: Hero z dwoma przyciskami i linią telefonu.
+        //     Ten sam type 'hero', więc podmienia blok z biblioteki core. ---
+        App\Blocks\ClinicHeroBlock::class,
 
     ],
 
