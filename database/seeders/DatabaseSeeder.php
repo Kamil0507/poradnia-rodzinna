@@ -35,5 +35,9 @@ class DatabaseSeeder extends Seeder
         );
 
         $this->call(CmsPocSeeder::class);
+
+        // Nadpisuje stronę główną układem z makiet klienta. Reszta danych
+        // demonstracyjnych CMS-a (podstrony, media, menu) zostaje.
+        $this->call(ClinicSeeder::class);
     }
 }

@@ -1,0 +1,70 @@
+// Siatka poradni specjalistycznych — cały kafel jest linkiem.
+
+.clinics {
+    padding-block: var(--space-xl);
+
+    &__head {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-m);
+        align-items: start;
+        justify-content: space-between;
+        margin-bottom: var(--space-l);
+    }
+
+    &__lead {
+        margin: 0;
+        color: var(--color-muted);
+        max-width: 42rem;
+    }
+
+    &__list {
+        display: grid;
+        gap: var(--space-s);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__card {
+        display: flex;
+        align-items: center;
+        gap: var(--space-s);
+        height: 100%;
+        padding: var(--space-m);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius);
+        background: var(--color-bg);
+        text-decoration: none;
+        color: inherit;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+        &:hover {
+            border-color: var(--color-accent);
+            box-shadow: var(--shadow-card);
+        }
+    }
+
+    &__icon {
+        flex: 0 0 auto;
+        width: 1.5rem;
+        height: 1.5rem;
+        color: var(--color-accent);
+    }
+
+    &__name {
+        font-weight: 600;
+    }
+
+    @media (min-width: 48rem) {
+        &__list {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (min-width: 64rem) {
+        &__list {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+}

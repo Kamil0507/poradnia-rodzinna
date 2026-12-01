@@ -1,0 +1,202 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Database\Seeders;
+
+use App\Cms\Media\MediaItem;
+use App\Cms\Pages\Page;
+use Illuminate\Database\Seeder;
+
+/**
+ * Strona główna realizacji „Poradnia Rodzinna".
+ *
+ * Treść przepisana z makiet (Wariant A2 – po uwagach 11.11), żeby dało się
+ * obejrzeć układ bez ręcznego klikania w panelu. Docelowo redakcja
+ * prowadzi ją sama — to jest punkt startowy, nie źródło prawdy.
+ *
+ * Uruchamiany po CmsPocSeeder: nadpisuje stronę główną układem klienta,
+ * zostawiając resztę danych demonstracyjnych CMS-a.
+ */
+class ClinicSeeder extends Seeder
+{
+    private const PHONE = '84 664 22 49';
+
+    public function run(): void
+    {
+        $home = Page::query()->where('slug', (string) config('cms.home_slug'))->first();
+
+        if ($home === null) {
+            return;
+        }
+
+        $content = [
+            $this->hero(),
+            $this->infoStrip(),
+            $this->clinics(),
+            $this->locations(),
+        ];
+
+        $home->update([
+            'title' => 'Poradnia Rodzinna',
+            'meta_title' => 'Poradnia Rodzinna w Tomaszowie Lubelskim',
+            'meta_description' => 'Lekarz rodzinny, poradnie specjalistyczne i laboratorium '
+                .'w jednym budynku. Rejestracja telefoniczna '.self::PHONE.'.',
+            'content' => $content,
+            'published_content' => $content,
+        ]);
+    }
+
+    /** @return array<string, mixed> */
+    private function hero(): array
+    {
+        return $this->block('hero', [
+            'heading' => 'Opieka medyczna dla całej rodziny',
+            'lead' => 'Lekarz rodzinny, poradnie specjalistyczne i laboratorium '
+                .'w jednym budynku w Tomaszowie Lubelskim.',
+            'variant' => 'default',
+            'image' => [
+                'media_id' => MediaItem::query()->value('id'),
+                'alt_override' => null,
+                'decorative' => false,
+            ],
+            'cta' => $this->phoneLink('Zadzwoń do rejestracji'),
+            'cta_secondary' => $this->urlLink('Nasze poradnie', '#poradnie'),
+            'phone_note' => 'Rejestracja telefoniczna · '.self::PHONE,
+        ]);
+    }
+
+    /** @return array<string, mixed> */
+    private function infoStrip(): array
+    {
+        return $this->block('info-strip', [
+            'items' => [
+                [
+                    'icon' => 'phone',
+                    'title' => 'Rejestracja telefoniczna',
+                    'highlight' => self::PHONE,
+                    'text' => 'Tomaszów Lubelski. Numery do pozostałych placówek niżej na stronie.',
+                    'link' => $this->urlLink('Telefony do placówek POZ', '#placowki'),
+                ],
+                [
+                    'icon' => 'heart',
+                    'title' => 'Opieka koordynowana',
+                    'highlight' => '',
+                    'text' => 'Choroby przewlekłe prowadzone przez lekarza rodzinnego i specjalistów.',
+                    'link' => $this->urlLink('Jak działa opieka koordynowana', '#opieka'),
+                ],
+                [
+                    'icon' => 'lab',
+                    'title' => 'Laboratorium Vilab',
+                    'highlight' => '7:00–9:30',
+                    'text' => 'Pobrania w budynku poradni, bez wcześniejszych zapisów.',
+                    'link' => $this->urlLink('Przygotowanie do badań', '#laboratorium'),
+                ],
+                [
+                    'icon' => 'accessibility',
+                    'title' => 'Dostępność placówek',
+                    'highlight' => '',
+                    'text' => 'Podjazd, winda, toaleta dla osób z niepełnosprawnościami.',
+                    'link' => $this->urlLink('Szczegóły dostępności', '#dostepnosc'),
+                ],
+            ],
+        ]);
+    }
+
+    /** @return array<string, mixed> */
+    private function clinics(): array
+    {
+        $names = [
+            'Poradnia Kardiologiczna',
+            'Poradnia Chorób Metabolicznych',
+            'Poradnia Endokrynologiczna',
+            'Poradnia Neurologiczna',
+            'Poradnia Reumatologiczna',
+            'Poradnia Ginekologiczna',
+            'Poradnia Chorób Płuc i Pulmonologiczna',
+            'Poradnia Logopedyczna',
+            'Poradnia Medycyny Sportowej',
+        ];
+
+        return $this->block('clinics-grid', [
+            'heading' => 'Poradnie specjalistyczne',
+            'lead' => 'Wszystkie poradnie przyjmują w Tomaszowie Lubelskim, '
+                .'przy ul. Janusza Petera 3, w ramach NFZ.',
+            'all_link' => $this->urlLink('Wszystkie poradnie specjalistyczne', '#poradnie'),
+            'items' => array_map(
+                fn (string $name): array => [
+                    'icon' => 'stethoscope',
+                    'link' => $this->urlLink($name, '#poradnie'),
+                ],
+                $names,
+            ),
+        ]);
+    }
+
+    /** @return array<string, mixed> */
+    private function locations(): array
+    {
+        return $this->block('locations', [
+            'heading' => 'Poradnie POZ – lekarz rodzinny blisko domu',
+            'lead' => 'Lekarz rodzinny, pielęgniarka i położna w czterech miejscowościach. '
+                .'Zadzwoń do placówki, w której się leczysz.',
+            'items' => [
+                [
+                    'name' => 'Tomaszów Lubelski',
+                    'primary' => true,
+                    'address' => "ul. Janusza Petera 3\n22-600 Tomaszów Lubelski",
+                    'phone' => self::PHONE,
+                    'map' => $this->urlLink('Tomaszów Lubelski – mapa dojazdu', 'https://maps.google.com/'),
+                ],
+                [
+                    'name' => 'Podhorce',
+                    'primary' => false,
+                    'address' => "Podhorce 155\n22-600 Tomaszów Lubelski",
+                    'phone' => '84 666 46 81',
+                    'map' => $this->urlLink('Podhorce – mapa dojazdu', 'https://maps.google.com/'),
+                ],
+                [
+                    'name' => 'Krynice',
+                    'primary' => false,
+                    'address' => "Krynice 83\n22-610 Krynice",
+                    'phone' => '84 663 02 09',
+                    'map' => $this->urlLink('Krynice – mapa dojazdu', 'https://maps.google.com/'),
+                ],
+                [
+                    'name' => 'Jarczów',
+                    'primary' => false,
+                    'address' => "ul. Piłsudskiego 1\n22-640 Jarczów",
+                    'phone' => '84 663 45 29',
+                    'map' => $this->urlLink('Jarczów – mapa dojazdu', 'https://maps.google.com/'),
+                ],
+            ],
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function block(string $type, array $data): array
+    {
+        return ['type' => $type, 'data' => $data];
+    }
+
+    /** @return array<string, mixed> */
+    private function phoneLink(string $label): array
+    {
+        return $this->urlLink($label, 'tel:'.preg_replace('/\s+/', '', self::PHONE));
+    }
+
+    /** @return array<string, mixed> */
+    private function urlLink(string $label, string $url): array
+    {
+        return [
+            'type' => 'url',
+            'page_id' => null,
+            'url' => $url,
+            'label' => $label,
+            'new_tab' => false,
+        ];
+    }
+}

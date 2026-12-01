@@ -1,0 +1,98 @@
+// Karty placówek POZ.
+
+.locations {
+    padding-block: var(--space-l);
+
+    &__lead {
+        margin: 0 0 var(--space-l);
+        color: var(--color-muted);
+        max-width: 48rem;
+    }
+
+    &__list {
+        display: grid;
+        gap: var(--space-m);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__card {
+        padding: var(--space-m);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius);
+        background: var(--color-bg);
+    }
+
+    &__pin {
+        width: 1.25rem;
+        height: 1.25rem;
+        color: var(--color-muted);
+    }
+
+    &__name {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0.5rem 0;
+        font-size: 1.125rem;
+    }
+
+    &__badge {
+        padding: 0.125rem 0.5rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-pill);
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--color-muted);
+    }
+
+    &__address {
+        margin: 0 0 var(--space-s);
+        font-style: normal;
+        font-size: 0.9375rem;
+        color: var(--color-muted);
+    }
+
+    &__phone {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-pill);
+        font-weight: 700;
+        text-decoration: none;
+        color: inherit;
+
+        svg {
+            width: 1rem;
+            height: 1rem;
+            color: var(--color-accent);
+        }
+
+        &:hover {
+            border-color: var(--color-accent);
+        }
+    }
+
+    &__map {
+        display: block;
+        margin-top: var(--space-s);
+        font-size: 0.9375rem;
+        color: var(--color-accent);
+    }
+
+    @media (min-width: 48rem) {
+        &__list {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (min-width: 64rem) {
+        &__list {
+            grid-template-columns: repeat(4, 1fr);
+        }
+    }
+}

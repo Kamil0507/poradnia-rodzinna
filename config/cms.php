@@ -29,8 +29,9 @@ return [
         App\Cms\Library\ContactFormBlock::class,
 
         // --- PROJEKT: bloki tej konkretnej realizacji ---
-        // App\Blocks\DoctorsBlock::class,
-        // App\Blocks\PricelistBlock::class,
+        App\Blocks\InfoStripBlock::class,
+        App\Blocks\ClinicsGridBlock::class,
+        App\Blocks\LocationsBlock::class,
 
         // --- OVERRIDE: Hero z dwoma przyciskami i linią telefonu.
         //     Ten sam type 'hero', więc podmienia blok z biblioteki core. ---
