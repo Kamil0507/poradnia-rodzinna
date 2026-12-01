@@ -9,6 +9,7 @@ use App\Cms\Pages\Page;
 use App\Cms\Pages\PageStatus;
 use App\Cms\Support\CmsCache;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -142,6 +143,41 @@ final class CacheTest extends TestCase
         $this->assertGreaterThan(0, $this->countQueriesOn('pages', function (): void {
             $this->get('/o-nas')->assertOk();
         }));
+    }
+
+    /**
+     * Cache nie może przechowywać obiektów modeli.
+     *
+     * Zserializowany model wiąże zawartość cache'u z definicją klasy PHP:
+     * wystarczy wdrożenie zmieniające model i odczyt zwraca
+     * __PHP_Incomplete_Class, czyli pięćsetkę zamiast chybienia cache'u.
+     */
+    public function test_cache_strony_przechowuje_atrybuty_a_nie_obiekt(): void
+    {
+        $this->page('o-nas', 'Treść');
+        $this->get('/o-nas')->assertOk();
+
+        $cached = Cache::get($this->pageCacheKey('o-nas'));
+
+        $this->assertIsArray($cached);
+        $this->assertSame('o-nas', $cached['slug']);
+    }
+
+    public function test_uszkodzony_wpis_w_cache_nie_wywraca_strony(): void
+    {
+        $this->page('o-nas', 'Treść');
+        $this->get('/o-nas')->assertOk();
+
+        // Payload, którego nie da się odczytać — tak wygląda cache
+        // przeżywający zmianę definicji klasy.
+        Cache::put($this->pageCacheKey('o-nas'), 'nie-do-odczytania', 60);
+
+        $this->get('/o-nas')->assertOk()->assertSee('Treść');
+    }
+
+    private function pageCacheKey(string $slug): string
+    {
+        return 'cms:v'.app(CmsCache::class)->version().':page:'.$slug;
     }
 
     /** Ile zapytań do danej tabeli poszło podczas wykonania domknięcia. */

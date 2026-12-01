@@ -48,6 +48,12 @@ final class CmsCache
         );
     }
 
+    /** Usuwa pojedynczy wpis, nie ruszając reszty. */
+    public function forget(string $key): void
+    {
+        Cache::forget($this->qualify($key));
+    }
+
     /** Unieważnia całą zawartość cache'u CMS-a. */
     public function flush(): void
     {
