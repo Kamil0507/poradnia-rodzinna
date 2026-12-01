@@ -30,10 +30,7 @@
     --color-border: #d8cec2;
     --color-card: #ffffff;
 
-    // Manrope wg arkusza. UWAGA: pliki fontu nie są jeszcze hostowane
-    // lokalnie, więc do czasu ich wgrania działa fallback systemowy.
-    // Świadomie nie podpinamy Google Fonts — z tego samego powodu,
-    // dla którego mapa jest zrzutem, a nie ramką Google.
+    // Manrope wg arkusza, hostowany lokalnie — patrz base/_fonts.scss.
     --font-sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
     // Skala typograficzna z arkusza: H1 66/800, H2 44/800, H3 23/800,
