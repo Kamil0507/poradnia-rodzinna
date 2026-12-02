@@ -32,7 +32,7 @@ final class InfoStripBlock extends Block
 
     public function label(): string
     {
-        return 'Pasek informacyjny';
+        return 'Pasek czterech kafelków';
     }
 
     public function icon(): Heroicon
@@ -42,7 +42,7 @@ final class InfoStripBlock extends Block
 
     public function group(): string
     {
-        return 'Poradnia';
+        return 'Bloki Poradni';
     }
 
     public function maxItems(): ?int

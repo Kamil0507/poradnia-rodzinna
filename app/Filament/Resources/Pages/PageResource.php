@@ -24,6 +24,10 @@ class PageResource extends Resource
 
     protected static ?string $navigationLabel = 'Strony';
 
+    protected static \UnitEnum|string|null $navigationGroup = 'Treść strony';
+
+    protected static ?int $navigationSort = 1;
+
     protected static ?string $modelLabel = 'strona';
 
     protected static ?string $pluralModelLabel = 'Strony';

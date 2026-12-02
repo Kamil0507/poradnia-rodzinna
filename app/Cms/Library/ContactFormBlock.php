@@ -49,6 +49,11 @@ class ContactFormBlock extends Block
         return 1;
     }
 
+    public function group(): string
+    {
+        return 'Bloki uniwersalne';
+    }
+
     public function schema(): array
     {
         return [

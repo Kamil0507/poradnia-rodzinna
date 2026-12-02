@@ -29,11 +29,16 @@ class ManageSettings extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 
-    protected static ?string $navigationLabel = 'Ustawienia';
+    protected static ?string $navigationLabel = 'Dane kontaktowe i stopka';
 
-    protected static ?string $title = 'Ustawienia serwisu';
+    protected static \UnitEnum|string|null $navigationGroup = 'Ustawienia';
 
-    protected static ?int $navigationSort = 9;
+    protected static ?string $title = 'Dane kontaktowe i stopka';
+
+    protected ?string $subheading = 'Te dane pokazują się na każdej podstronie: w górnym pasku, '
+        .'w nagłówku i w stopce. Zmiana tutaj działa od razu na całej stronie.';
+
+    protected static ?int $navigationSort = 1;
 
     /** @var array<string, mixed> */
     public ?array $data = [];
@@ -64,7 +69,8 @@ class ManageSettings extends Page
                     ->schema([
                         TextInput::make('site_name')
                             ->label('Nazwa serwisu')
-                            ->helperText('Używana w tytułach stron, w logo i w Open Graph.')
+                            ->helperText('Napis obok znaku graficznego w nagłówku i w stopce. '
+                                .'Wchodzi też do tytułu karty w przeglądarce.')
                             ->maxLength(120),
 
                         TextInput::make('legal_name')
@@ -73,10 +79,11 @@ class ManageSettings extends Page
                             ->maxLength(200),
 
                         ImageField::picker('logo_id', 'Logo firmy')
-                            ->helperText('Trafia do danych strukturalnych, czyli do panelu wiedzy Google.'),
+                            ->helperText('Używane przez Google w wizytówce firmy. Najlepiej kwadratowe.'),
 
                         ImageField::picker('default_og_image_id', 'Domyślny obraz udostępniania')
-                            ->helperText('Podgląd linku, gdy strona nie ma własnego. Zalecane 1200×630 px.'),
+                            ->helperText('Obrazek, który pokaże się przy wysłaniu linku do tej witryny — '
+                                .'na Facebooku czy w wiadomości. Zalecany prostokąt 1200 na 630 pikseli.'),
 
                         Textarea::make('footer_note')
                             ->label('Tekst w stopce')
@@ -90,7 +97,7 @@ class ManageSettings extends Page
                     ->schema([
                         TextInput::make('contact_email')
                             ->label('E-mail')
-                            ->helperText('Tu trafiają wiadomości z formularza kontaktowego.')
+                            ->helperText('Na ten adres przychodzą wiadomości z formularza na stronie.')
                             ->email()
                             ->maxLength(180),
 
@@ -179,7 +186,9 @@ class ManageSettings extends Page
                             ->placeholder('G-XXXXXXXXXX')
                             // Identyfikator, nie fragment kodu: pole na dowolny
                             // skrypt byłoby wstrzyknięciem JS-a w każdą podstronę.
-                            ->helperText('Sam identyfikator GA4. Pola na wklejenie skryptu nie ma i nie będzie.')
+                            ->helperText('Sam identyfikator w postaci G-XXXXXXXXXX, nie cały kod. '
+                            .'Pola na wklejenie skryptu nie ma i nie będzie — to najkrótsza droga '
+                            .'do podstawienia obcego kodu na każdej podstronie.')
                             ->rule('regex:/^G-[A-Z0-9]{4,20}$/')
                             ->maxLength(30),
                     ]),

@@ -17,6 +17,8 @@ class MediaItemForm
         return $schema
             ->components([
                 Section::make('Plik')
+                    ->description('Przeciągnij zdjęcie na pole albo kliknij i wybierz je z dysku. '
+                        .'Nie trzeba go wcześniej zmniejszać — zrobimy to sami.')
                     ->schema([
                         SpatieMediaLibraryFileUpload::make('file')
                             ->hiddenLabel()
@@ -34,22 +36,30 @@ class MediaItemForm
                     ]),
 
                 Section::make('Opis')
+                    ->description('Dwa różne opisy: jeden dla Ciebie, żeby odnaleźć plik, '
+                        .'drugi dla osób, które zdjęcia nie zobaczą.')
                     ->columns(1)
                     ->schema([
                         TextInput::make('title')
-                            ->label('Nazwa w bibliotece')
-                            ->helperText('Po tym szukasz pliku. Nie trafia na stronę.')
+                            ->label('Nazwa dla Ciebie')
+                            ->helperText('Po tym będziesz szukać pliku na liście. '
+                                .'Na stronę nie trafia, więc może być robocza: '
+                                .'„Budynek Petera 3 – wiosna 2026".')
                             ->required()
                             ->maxLength(160),
 
                         TextInput::make('alt')
-                            ->label('Opis alternatywny (ALT)')
-                            ->helperText('Co widać na zdjęciu. Używany wszędzie tam, gdzie wstawisz ten plik.')
+                            ->label('Co widać na zdjęciu')
+                            ->helperText('Jedno zdanie dla osób niewidomych i dla Google. '
+                                .'Opisz treść, nie plik: „Rejestracja przychodni z ladą i poczekalnią", '
+                                .'a nie „zdjęcie 1". Ten opis idzie z plikiem wszędzie, '
+                                .'gdzie go wstawisz.')
                             ->required()
                             ->maxLength(180),
 
                         TextInput::make('caption')
-                            ->label('Podpis (opcjonalny)')
+                            ->label('Podpis pod zdjęciem (nieobowiązkowy)')
+                            ->helperText('Widoczny tekst pod fotografią, jeśli blok go pokazuje.')
                             ->maxLength(240),
                     ]),
             ]);

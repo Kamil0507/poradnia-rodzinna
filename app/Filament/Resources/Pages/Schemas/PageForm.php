@@ -25,6 +25,11 @@ use Illuminate\Support\Str;
  * ZASADA: w tym pliku nie ma ANI JEDNEGO pola należącego do bloku.
  * Lista bloków przychodzi z BlockRegistry, czyli z config/cms.php.
  * Dodanie bloku nie wymaga tknięcia tej klasy.
+ *
+ * Etykiety i podpowiedzi pisane są dla rejestracji przychodni, nie dla
+ * programisty: zamiast „slug" jest „adres strony", zamiast „SEO" jest
+ * „co widać w Google". Każda podpowiedź mówi, GDZIE na stronie dana
+ * rzecz się pokaże.
  */
 class PageForm
 {
@@ -32,11 +37,12 @@ class PageForm
     {
         return $schema
             ->components([
-                Section::make('Strona')
+                Section::make('Nazwa i adres')
                     ->columns(2)
                     ->schema([
                         TextInput::make('title')
-                            ->label('Tytuł')
+                            ->label('Tytuł strony')
+                            ->helperText('Widać go na karcie przeglądarki i w wynikach Google.')
                             ->required()
                             ->maxLength(160)
                             ->live(onBlur: true)
@@ -47,85 +53,56 @@ class PageForm
                             }),
 
                         TextInput::make('slug')
-                            ->label('Adres (slug)')
+                            ->label('Adres strony')
+                            // Prefiks pokazuje adres w całości, więc nie trzeba
+                            // sobie wyobrażać, co się z tego poskłada.
+                            ->prefix(rtrim((string) config('app.url'), '/').'/')
                             ->required()
                             ->maxLength(160)
                             ->unique(ignoreRecord: true)
                             ->rule('regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
-                            ->helperText('Tylko małe litery, cyfry i myślniki. Np. o-nas → /o-nas'),
+                            ->validationMessages([
+                                'regex' => 'Adres może mieć tylko małe litery bez polskich znaków, '
+                                    .'cyfry i myślniki. Na przykład: cennik-badan.',
+                                'unique' => 'Inna strona ma już taki adres. Wybierz inny.',
+                            ])
+                            // Zmiana adresu strony głównej zepsułaby całą witrynę,
+                            // więc tego pola po prostu nie da się tu ruszyć.
+                            ->disabled(fn (?Page $record): bool => self::isHome($record))
+                            ->dehydrated(fn (?Page $record): bool => ! self::isHome($record))
+                            ->helperText(fn (?Page $record): string => self::isHome($record)
+                                ? 'To jest strona główna — jej adresu nie zmieniamy.'
+                                : 'Po zmianie adresu stary odnośnik przestawiamy na nowy automatycznie, '
+                                    .'więc linki z Google i z wizytówek nadal działają.'),
 
                         ToggleButtons::make('status')
-                            ->label('Status')
+                            ->label('Kto widzi tę stronę')
                             ->options(PageStatus::class)
+                            ->helperText('Szkic widzisz tylko Ty w panelu. Opublikowana jest dostępna '
+                                .'dla wszystkich pod swoim adresem.')
                             ->default(PageStatus::Draft->value)
                             ->inline()
                             ->grouped()
                             ->required(),
 
                         DateTimePicker::make('published_at')
-                            ->label('Data publikacji')
+                            ->label('Pokaż dopiero od')
                             ->seconds(false)
-                            ->helperText('Puste = widoczna od razu po opublikowaniu. Data w przyszłości = strona pojawi się sama.'),
+                            ->helperText('Zostaw puste, żeby strona była widoczna od razu. '
+                                .'Data w przyszłości = strona pojawi się sama tego dnia.'),
                     ]),
 
-                Section::make('SEO')
-                    ->description('Wszystko opcjonalne — puste pola mają sensowne wartości domyślne.')
-                    ->collapsed()
-                    ->columns(2)
-                    ->schema([
-                        TextInput::make('meta_title')
-                            ->label('Tytuł w wyszukiwarce')
-                            ->placeholder(fn (?Page $record): string => $record?->title ?? 'Tytuł strony')
-                            ->helperText('Puste = tytuł strony. Najlepiej do 60 znaków.')
-                            ->maxLength(160),
-
-                        TextInput::make('canonical_url')
-                            ->label('Adres kanoniczny')
-                            ->placeholder(fn (?Page $record): string => $record?->url() ?? '')
-                            ->helperText('Puste = adres tej strony. Wypełnij tylko przy zduplikowanej treści.')
-                            ->url()
-                            ->maxLength(255),
-
-                        Textarea::make('meta_description')
-                            ->label('Opis w wyszukiwarce')
-                            ->helperText('Najlepiej 120–160 znaków.')
-                            ->rows(2)
-                            ->maxLength(320)
-                            ->columnSpanFull(),
-
-                        Toggle::make('robots_index')
-                            ->label('Pozwól indeksować')
-                            ->helperText('Wyłączone = noindex. Strona zniknie też z sitemap.xml.')
-                            ->default(true),
-
-                        Toggle::make('robots_follow')
-                            ->label('Pozwól podążać za linkami')
-                            ->default(true),
-
-                        TextInput::make('og_title')
-                            ->label('Tytuł przy udostępnianiu')
-                            ->helperText('Puste = tytuł w wyszukiwarce.')
-                            ->maxLength(160),
-
-                        ImageField::picker('og_image_id', 'Obraz przy udostępnianiu')
-                            ->helperText('Zalecane 1200×630 px.'),
-
-                        Textarea::make('og_description')
-                            ->label('Opis przy udostępnianiu')
-                            ->helperText('Puste = opis w wyszukiwarce.')
-                            ->rows(2)
-                            ->maxLength(320)
-                            ->columnSpanFull(),
-                    ]),
-
-                Section::make('Treść')
-                    ->description('Dodaj blok, wybierz układ, uzupełnij treść. Kolejność zmieniasz przeciąganiem. Zapis tworzy wersję roboczą — odwiedzający zobaczą ją dopiero po „Opublikuj zmiany".')
+                Section::make('Treść strony')
+                    ->description('Strona składa się z klocków. Dodaj klocek, wpisz tekst, '
+                        .'wybierz zdjęcie. Kolejność zmieniasz przeciągając za uchwyt po lewej. '
+                        .'Zapis nie zmienia jeszcze tego, co widzą odwiedzający — do tego służy '
+                        .'zielony przycisk „Opublikuj zmiany" na górze.')
                     ->schema([
                         Builder::make('content')
                             ->hiddenLabel()
                             // Jedyne źródło prawdy: config/cms.php → BlockRegistry.
                             ->blocks(app(BlockRegistry::class)->toFilamentBlocks())
-                            ->addActionLabel('Dodaj blok')
+                            ->addActionLabel('Dodaj klocek')
                             ->blockNumbers(false)
                             ->blockPickerColumns(2)
                             ->blockPickerWidth('xl')
@@ -137,6 +114,66 @@ class PageForm
                             ->reorderableWithDragAndDrop()
                             ->columnSpanFull(),
                     ]),
+
+                Section::make('Co widać w Google i na Facebooku')
+                    ->description('Wszystko tu jest opcjonalne. Puste pola uzupełniamy sami '
+                        .'na podstawie tytułu i treści strony — jeśli nie masz pewności, '
+                        .'nie wypełniaj.')
+                    ->collapsed()
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('meta_title')
+                            ->label('Nagłówek w wynikach Google')
+                            ->placeholder(fn (?Page $record): string => $record?->title ?? 'Tytuł strony')
+                            ->helperText('Puste = tytuł strony. Najlepiej zmieścić się w 60 znakach.')
+                            ->maxLength(160),
+
+                        Textarea::make('meta_description')
+                            ->label('Opis pod nagłówkiem w Google')
+                            ->helperText('Dwa–trzy zdania zachęty, najlepiej 120–160 znaków.')
+                            ->rows(2)
+                            ->maxLength(320),
+
+                        TextInput::make('og_title')
+                            ->label('Nagłówek przy wysłaniu linku')
+                            ->helperText('Co się pokaże, gdy ktoś wklei link na Facebooka '
+                                .'albo wyśle go w wiadomości. Puste = nagłówek z Google.')
+                            ->maxLength(160),
+
+                        ImageField::picker('og_image_id', 'Obrazek przy wysłaniu linku')
+                            ->helperText('Najlepszy kształt to prostokąt 1200 na 630 pikseli.'),
+
+                        Textarea::make('og_description')
+                            ->label('Opis przy wysłaniu linku')
+                            ->helperText('Puste = opis z Google.')
+                            ->rows(2)
+                            ->maxLength(320),
+
+                        TextInput::make('canonical_url')
+                            ->label('Adres oryginału tej treści')
+                            ->placeholder(fn (?Page $record): string => $record?->url() ?? '')
+                            ->helperText('Wypełnij tylko wtedy, gdy ta sama treść jest już '
+                                .'pod innym adresem i to tamten ma się liczyć w Google. '
+                                .'Zwykle zostaw puste.')
+                            ->url()
+                            ->maxLength(255),
+
+                        Toggle::make('robots_index')
+                            ->label('Pozwól Google pokazywać tę stronę')
+                            ->helperText('Wyłącz dla stron, które mają istnieć, ale nie mają się '
+                                .'wyświetlać w wyszukiwarce. Znikną też z mapy strony.')
+                            ->default(true),
+
+                        Toggle::make('robots_follow')
+                            ->label('Pozwól Google chodzić po odnośnikach z tej strony')
+                            ->helperText('Prawie zawsze zostaje włączone.')
+                            ->default(true),
+                    ]),
             ]);
+    }
+
+    private static function isHome(?Page $record): bool
+    {
+        return $record !== null && $record->slug === (string) config('cms.home_slug');
     }
 }

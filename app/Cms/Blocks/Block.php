@@ -106,13 +106,24 @@ abstract class Block
         return $data;
     }
 
-    /** Przełożenie definicji na blok Filamenta. */
+    /**
+     * Przełożenie definicji na blok Filamenta.
+     *
+     * Zwinięty blok pokazuje nazwę rodzaju ORAZ treść nagłówka
+     * („Baner powitalny · Opieka medyczna dla całej rodziny").
+     * Sam nagłówek nie wystarcza: redakcja widzi wtedy listę zdań
+     * i nie wie, który wiersz jest którym klockiem.
+     */
     final public function toFilamentBlock(): FilamentBlock
     {
         $block = FilamentBlock::make($this->type())
-            ->label(fn (?array $state): string => $state === null
-                ? $this->label()
-                : ($this->itemLabel($state) ?: $this->label()))
+            ->label(function (?array $state): string {
+                $item = $state === null ? null : $this->itemLabel($state);
+
+                return filled($item)
+                    ? $this->label().' · '.$item
+                    : $this->label();
+            })
             ->schema($this->schema());
 
         if ($icon = $this->icon()) {

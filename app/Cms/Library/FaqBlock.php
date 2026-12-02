@@ -27,12 +27,17 @@ class FaqBlock extends Block
 
     public function label(): string
     {
-        return 'FAQ';
+        return 'Pytania i odpowiedzi';
     }
 
     public function icon(): Heroicon
     {
         return Heroicon::OutlinedQuestionMarkCircle;
+    }
+
+    public function group(): string
+    {
+        return 'Bloki uniwersalne';
     }
 
     public function schema(): array

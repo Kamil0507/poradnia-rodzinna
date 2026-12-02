@@ -56,7 +56,14 @@ class EditPage extends EditRecord
                         ->send();
                 }),
 
-            DeleteAction::make(),
+            // Strony głównej nie da się skasować — witryna bez niej
+            // przestaje działać, a przycisk „Usuń" obok reszty wygląda
+            // jak każdy inny.
+            DeleteAction::make()
+                ->label('Usuń stronę')
+                ->visible(fn (): bool => $this->record->slug !== (string) config('cms.home_slug'))
+                ->modalDescription('Strona zniknie z witryny i z mapy strony. '
+                    .'Tego nie da się cofnąć.'),
         ];
     }
 

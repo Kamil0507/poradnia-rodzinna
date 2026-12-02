@@ -22,13 +22,15 @@ class RedirectResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'from_path';
 
-    protected static ?string $navigationLabel = 'Przekierowania';
+    protected static ?string $navigationLabel = 'Przekierowania adresów';
+
+    protected static \UnitEnum|string|null $navigationGroup = 'Ustawienia';
 
     protected static ?string $modelLabel = 'przekierowanie';
 
     protected static ?string $pluralModelLabel = 'Przekierowania';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 3;
 
     public static function form(Schema $schema): Schema
     {

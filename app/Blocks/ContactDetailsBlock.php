@@ -41,7 +41,7 @@ final class ContactDetailsBlock extends Block
 
     public function group(): string
     {
-        return 'Poradnia';
+        return 'Bloki Poradni';
     }
 
     public function maxItems(): ?int

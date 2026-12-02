@@ -2,17 +2,18 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Widgets\GettingStarted;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationGroup;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Widgets\AccountWidget;
-use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -43,15 +44,25 @@ class AdminPanelProvider extends PanelProvider
             ->colors([
                 'primary' => Color::Amber,
             ])
+            // Grupy w menu bocznym. Redakcja ma na wierzchu to, co zmienia
+            // co tydzień; rzeczy techniczne siedzą niżej, osobno.
+            ->navigationGroups([
+                NavigationGroup::make('Treść strony'),
+                NavigationGroup::make('Skrzynka'),
+                NavigationGroup::make('Ustawienia'),
+            ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
                 Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
+            // Zamiast domyślnego kafelka Filamenta z numerem wersji
+            // i linkami na GitHuba: krótka ściągawka dla osoby, która wchodzi
+            // tu raz na miesiąc zmienić numer telefonu.
             ->widgets([
+                GettingStarted::class,
                 AccountWidget::class,
-                FilamentInfoWidget::class,
             ])
             ->middleware([
                 EncryptCookies::class,

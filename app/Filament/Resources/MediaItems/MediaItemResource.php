@@ -22,7 +22,9 @@ class MediaItemResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'title';
 
-    protected static ?string $navigationLabel = 'Media';
+    protected static ?string $navigationLabel = 'Zdjęcia i pliki';
+
+    protected static \UnitEnum|string|null $navigationGroup = 'Treść strony';
 
     protected static ?string $modelLabel = 'plik';
 

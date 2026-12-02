@@ -46,7 +46,9 @@ final class ImageField
             ->columns(1)
             ->schema([
                 ModalTableSelect::make('media_id')
-                    ->label('Plik z biblioteki')
+                    ->label('Zdjęcie')
+                    ->helperText('Wybierasz z plików już wgranych w zakładce '
+                        .'„Zdjęcia i pliki". Nowe zdjęcie najpierw wgraj tam.')
                     ->tableConfiguration(MediaLibraryTable::class)
                     ->getSelectedRecordUsing(fn (mixed $state): ?MediaItem => self::find($state))
                     ->getOptionLabelUsing(fn (mixed $value): ?string => self::find($value)?->title)
@@ -54,13 +56,15 @@ final class ImageField
                     ->live(),
 
                 Toggle::make('decorative')
-                    ->label('Obraz dekoracyjny')
-                    ->helperText('Włącz, gdy obraz nie niesie treści — zostanie ukryty przed czytnikami ekranu.')
+                    ->label('To tylko ozdoba')
+                    ->helperText('Włącz, jeśli zdjęcie niczego nie mówi i służy samej urodzie '
+                        .'strony. Program czytający stronę osobie niewidomej je wtedy pominie, '
+                        .'zamiast opisywać obrazek bez znaczenia.')
                     ->default(false)
                     ->live(),
 
                 TextInput::make('alt_override')
-                    ->label('Inny opis alternatywny (opcjonalnie)')
+                    ->label('Inny opis niż w bibliotece')
                     ->helperText(fn (Get $get): string => self::altHint($get))
                     ->maxLength(180)
                     ->disabled(fn (Get $get): bool => (bool) $get('decorative')),
@@ -92,13 +96,13 @@ final class ImageField
     private static function altHint(Get $get): string
     {
         if ($get('decorative')) {
-            return 'Obraz dekoracyjny renderuje się z pustym ALT.';
+            return 'Zdjęcie oznaczone jako ozdoba nie potrzebuje opisu.';
         }
 
         $alt = self::find($get('media_id'))?->alt;
 
         return filled($alt)
-            ? "Puste = opis z biblioteki: „{$alt}”."
-            : 'Puste = opis z biblioteki.';
+            ? "Zostaw puste, a użyjemy opisu z biblioteki: „{$alt}”."
+            : 'Zostaw puste, a użyjemy opisu wpisanego przy wgrywaniu pliku.';
     }
 }

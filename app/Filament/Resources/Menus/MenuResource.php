@@ -24,6 +24,8 @@ class MenuResource extends Resource
 
     protected static ?string $navigationLabel = 'Menu';
 
+    protected static \UnitEnum|string|null $navigationGroup = 'Treść strony';
+
     protected static ?string $modelLabel = 'menu';
 
     protected static ?string $pluralModelLabel = 'Menu';

@@ -25,16 +25,21 @@ class MenuForm
         return $schema
             ->components([
                 Section::make('Menu')
+                    ->description('Każde menu ma stałe miejsce na stronie, wyznaczone przy '
+                        .'jej budowie. Tutaj zmieniasz jego zawartość, a nie położenie.')
                     ->columns(2)
                     ->schema([
                         TextInput::make('name')
                             ->label('Nazwa')
+                            ->helperText('Widoczna jako nagłówek kolumny w stopce. '
+                                .'W górnym menu służy tylko do odróżnienia w panelu.')
                             ->required()
                             ->maxLength(120),
 
                         TextInput::make('handle')
-                            ->label('Identyfikator')
-                            ->helperText('Używany w kodzie szablonu, np. main albo footer.')
+                            ->label('Miejsce na stronie')
+                            ->helperText('Nadawane raz, przy tworzeniu menu — później zmiana '
+                                .'odłączyłaby menu od strony. Nie da się tego poprawić z panelu.')
                             ->required()
                             ->maxLength(60)
                             ->unique(ignoreRecord: true)
@@ -46,7 +51,8 @@ class MenuForm
                     ]),
 
                 Section::make('Pozycje')
-                    ->description('Przeciągnij, żeby zmienić kolejność. Pozycja może mieć podpozycje.')
+                    ->description('Przeciągnij za uchwyt po lewej, żeby zmienić kolejność. '
+                        .'Pozycja może mieć podpozycje — rozwijają się pod nią po najechaniu myszką.')
                     ->schema([
                         Repeater::make('items')
                             ->hiddenLabel()

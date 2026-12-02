@@ -40,7 +40,7 @@ final class CoordinatedCareBlock extends Block
 
     public function group(): string
     {
-        return 'Poradnia';
+        return 'Bloki Poradni';
     }
 
     public function schema(): array

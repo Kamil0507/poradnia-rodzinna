@@ -31,7 +31,7 @@ final class LocationsBlock extends Block
 
     public function label(): string
     {
-        return 'Placówki';
+        return 'Placówki POZ';
     }
 
     public function icon(): Heroicon
@@ -41,7 +41,7 @@ final class LocationsBlock extends Block
 
     public function group(): string
     {
-        return 'Poradnia';
+        return 'Bloki Poradni';
     }
 
     public function schema(): array

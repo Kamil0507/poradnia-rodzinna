@@ -42,9 +42,9 @@ final class BlockRegistryTest extends TestCase
     {
         $grouped = (new BlockRegistry([new HeroBlock, new CtaBlock]))->toFilamentBlocks();
 
-        $this->assertArrayHasKey('Treść', $grouped);
-        $this->assertCount(2, $grouped['Treść']);
-        $this->assertSame('hero', $grouped['Treść'][0]->getName());
+        $this->assertArrayHasKey('Bloki uniwersalne', $grouped);
+        $this->assertCount(2, $grouped['Bloki uniwersalne']);
+        $this->assertSame('hero', $grouped['Bloki uniwersalne'][0]->getName());
     }
 
     /**

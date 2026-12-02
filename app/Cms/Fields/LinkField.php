@@ -39,13 +39,15 @@ final class LinkField
             ->columns(2)
             ->schema([
                 TextInput::make('label')
-                    ->label('Treść przycisku')
+                    ->label('Napis na przycisku')
+                    ->helperText('Napisz, co się stanie po kliknięciu: „Zadzwoń do rejestracji", '
+                        .'a nie „więcej". Osoba niewidoma usłyszy sam ten napis, bez reszty strony.')
                     ->maxLength(60)
                     ->required($required)
                     ->columnSpanFull(),
 
                 ToggleButtons::make('type')
-                    ->label('Cel')
+                    ->label('Dokąd prowadzi')
                     ->options(LinkType::class)
                     ->default(LinkType::Page->value)
                     ->inline()
@@ -54,7 +56,9 @@ final class LinkField
                     ->columnSpanFull(),
 
                 Select::make('page_id')
-                    ->label('Strona')
+                    ->label('Która podstrona')
+                    ->helperText('Wybierasz stronę z listy, a nie wpisujesz adresu — dzięki temu '
+                        .'odnośnik działa nawet po zmianie adresu tamtej strony.')
                     ->options(fn (): array => Page::query()
                         ->orderBy('title')
                         ->pluck('title', 'id')
@@ -68,13 +72,16 @@ final class LinkField
                 TextInput::make('url')
                     ->label('Adres')
                     ->placeholder('https://…')
-                    ->helperText('Dozwolone: https://, http://, mailto:, tel:, /sciezka, #kotwica')
+                    ->helperText('Adres cudzej strony (https://…), e-mail (mailto:biuro@…), '
+                        .'telefon (tel:846642249) albo miejsce na tej samej stronie (#kontakt).')
                     ->maxLength(2048)
                     ->visible(fn (Get $get): bool => self::isType($get, LinkType::Url))
                     ->required(fn (Get $get): bool => $required && self::isType($get, LinkType::Url)),
 
                 Toggle::make('new_tab')
-                    ->label('Otwórz w nowej karcie')
+                    ->label('Otwórz w nowej karcie przeglądarki')
+                    ->helperText('Włącz dla cudzych stron. Dla własnych podstron zostaw wyłączone — '
+                        .'niespodziewane nowe karty mylą i utrudniają powrót.')
                     ->default(false)
                     ->columnSpanFull(),
             ]);

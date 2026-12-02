@@ -23,12 +23,17 @@ class TextImageBlock extends Block
 
     public function label(): string
     {
-        return 'Tekst + zdjęcie';
+        return 'Tekst ze zdjęciem';
     }
 
     public function icon(): Heroicon
     {
         return Heroicon::OutlinedRectangleGroup;
+    }
+
+    public function group(): string
+    {
+        return 'Bloki uniwersalne';
     }
 
     public function schema(): array
@@ -41,10 +46,12 @@ class TextImageBlock extends Block
                 ->columnSpanFull(),
 
             LimitedRichEditor::make('text', 'Treść')
+                ->helperText('Akapity i wypunktowania. Pogrubienie i odnośnik '
+                    .'zaznaczasz myszką i klikasz ikonę nad polem.')
                 ->columnSpanFull(),
 
             ToggleButtons::make('image_position')
-                ->label('Układ')
+                ->label('Z której strony zdjęcie')
                 ->options(ImagePosition::class)
                 ->default(ImagePosition::Right->value)
                 ->inline()

@@ -14,8 +14,8 @@ enum LinkType: string implements HasLabel
     public function getLabel(): string
     {
         return match ($this) {
-            self::Page => 'Strona w serwisie',
-            self::Url => 'Adres zewnętrzny',
+            self::Page => 'Podstrona tej witryny',
+            self::Url => 'Inny adres',
         };
     }
 }

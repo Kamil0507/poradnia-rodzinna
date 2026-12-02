@@ -29,13 +29,15 @@ class SubmissionResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
-    protected static ?string $navigationLabel = 'Zgłoszenia';
+    protected static ?string $navigationLabel = 'Wiadomości z formularza';
+
+    protected static \UnitEnum|string|null $navigationGroup = 'Skrzynka';
 
     protected static ?string $modelLabel = 'zgłoszenie';
 
     protected static ?string $pluralModelLabel = 'Zgłoszenia';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 1;
 
     public static function infolist(Schema $schema): Schema
     {

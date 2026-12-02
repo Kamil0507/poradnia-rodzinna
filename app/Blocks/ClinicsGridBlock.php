@@ -30,7 +30,7 @@ final class ClinicsGridBlock extends Block
 
     public function label(): string
     {
-        return 'Siatka poradni';
+        return 'Kafelki poradni';
     }
 
     public function icon(): Heroicon
@@ -40,7 +40,7 @@ final class ClinicsGridBlock extends Block
 
     public function group(): string
     {
-        return 'Poradnia';
+        return 'Bloki Poradni';
     }
 
     public function schema(): array

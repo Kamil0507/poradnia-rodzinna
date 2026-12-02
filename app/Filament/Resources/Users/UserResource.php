@@ -22,13 +22,15 @@ class UserResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
-    protected static ?string $navigationLabel = 'Użytkownicy';
+    protected static ?string $navigationLabel = 'Użytkownicy panelu';
+
+    protected static \UnitEnum|string|null $navigationGroup = 'Ustawienia';
 
     protected static ?string $modelLabel = 'użytkownik';
 
     protected static ?string $pluralModelLabel = 'Użytkownicy';
 
-    protected static ?int $navigationSort = 10;
+    protected static ?int $navigationSort = 2;
 
     public static function form(Schema $schema): Schema
     {

@@ -24,7 +24,7 @@ class HeroBlock extends Block
 
     public function label(): string
     {
-        return 'Hero';
+        return 'Baner powitalny';
     }
 
     public function icon(): Heroicon
@@ -32,7 +32,12 @@ class HeroBlock extends Block
         return Heroicon::OutlinedSparkles;
     }
 
-    /** Jeden Hero na stronę — to nagłówek dokumentu, nie sekcja. */
+    public function group(): string
+    {
+        return 'Bloki uniwersalne';
+    }
+
+    /** Jeden baner na stronę — to nagłówek dokumentu, nie sekcja. */
     public function maxItems(): ?int
     {
         return 1;
@@ -44,19 +49,21 @@ class HeroBlock extends Block
             // TextInput, nie RichEditor: nagłówek to tekst, nie formatowanie.
             TextInput::make('heading')
                 ->label('Nagłówek')
+                ->helperText('Największy napis na stronie. Jeden na stronę.')
                 ->required()
                 ->maxLength(120)
                 ->columnSpanFull(),
 
             // Textarea, nie RichEditor: lead ma być jednym akapitem.
             Textarea::make('lead')
-                ->label('Lead')
+                ->label('Tekst pod nagłówkiem')
+                ->helperText('Jedno, dwa zdania. Dłuższy opis daj w osobnym klocku.')
                 ->rows(3)
                 ->maxLength(320)
                 ->columnSpanFull(),
 
             ToggleButtons::make('variant')
-                ->label('Układ')
+                ->label('Układ banera')
                 ->options(HeroVariant::class)
                 ->default(HeroVariant::Default->value)
                 ->inline()

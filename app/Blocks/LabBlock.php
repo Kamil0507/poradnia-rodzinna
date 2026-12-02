@@ -30,7 +30,7 @@ final class LabBlock extends Block
 
     public function label(): string
     {
-        return 'Laboratorium';
+        return 'Laboratorium partnera';
     }
 
     public function icon(): Heroicon
@@ -40,7 +40,7 @@ final class LabBlock extends Block
 
     public function group(): string
     {
-        return 'Poradnia';
+        return 'Bloki Poradni';
     }
 
     public function schema(): array

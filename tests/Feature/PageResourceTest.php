@@ -90,7 +90,12 @@ final class PageResourceTest extends TestCase
         $this->assertArrayNotHasKey('file', $block['image']);
 
         // Wariant zapisuje się jako wartość enuma, nie jako obiekt.
-        $this->assertSame('image_right', $block['variant']);
+        //
+        // Strona powstała, gdy hero miał pięć układów; realizacja zawęziła
+        // wybór do dwóch, które faktycznie coś zmieniają. Zapis takiej strony
+        // ma się udać i sprowadzić układ do podstawowego — na froncie
+        // „image_right" i tak rysował się identycznie jak „default".
+        $this->assertSame('default', $block['variant']);
     }
 
     public function test_zapis_w_panelu_zmienia_szkic_ale_nie_zywa_strone(): void
@@ -147,6 +152,56 @@ final class PageResourceTest extends TestCase
             'type' => 'hero',
             'data' => ['heading' => $heading, 'variant' => 'default'],
         ]];
+    }
+
+    /**
+     * Adres strony głównej jest w panelu zablokowany.
+     *
+     * Zmiana tego jednego pola wyłącza witrynę: pod „/" nie ma już czego
+     * pokazać. Pole jest wyłączone i nie trafia do zapisu, więc nawet
+     * podstawiona wartość nic nie zmienia.
+     */
+    public function test_adresu_strony_glownej_nie_da_sie_zmienic_z_panelu(): void
+    {
+        $home = Page::query()->create([
+            'title' => 'Strona główna',
+            'slug' => (string) config('cms.home_slug'),
+            'status' => PageStatus::Published,
+            'published_at' => now()->subDay(),
+            'content' => $this->hero('Witamy'),
+            'published_content' => $this->hero('Witamy'),
+        ]);
+
+        Livewire::test(EditPage::class, ['record' => $home->getRouteKey()])
+            ->fillForm(['slug' => 'cos-innego'])
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertSame((string) config('cms.home_slug'), $home->refresh()->slug);
+    }
+
+    /**
+     * Komunikat błędu ma być po polsku i nazywać pole tak, jak podpisane
+     * jest w formularzu. „The title field is required." nic nie mówi osobie,
+     * która prowadzi rejestrację przychodni.
+     */
+    public function test_blad_walidacji_jest_po_polsku(): void
+    {
+        $page = Page::query()->create([
+            'title' => 'O nas',
+            'slug' => 'o-nas',
+            'status' => PageStatus::Draft,
+            'content' => [],
+        ]);
+
+        $errors = Livewire::test(EditPage::class, ['record' => $page->getRouteKey()])
+            ->fillForm(['title' => ''])
+            ->call('save')
+            ->assertHasFormErrors(['title'])
+            ->errors()
+            ->get('data.title');
+
+        $this->assertSame(['Pole tytuł strony jest wymagane.'], $errors);
     }
 
     public function test_panel_odrzuca_slug_z_niedozwolonymi_znakami(): void

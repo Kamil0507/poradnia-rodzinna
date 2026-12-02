@@ -16,6 +16,9 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <!-- Nazwa serwisu na sztywno: testy SEO sprawdzają dopisek w tytule,
+             a ten nie może zależeć od APP_NAME konkretnego wdrożenia. -->
+        <env name="APP_NAME" value="Creospace"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>

@@ -21,12 +21,17 @@ class CtaBlock extends Block
 
     public function label(): string
     {
-        return 'CTA';
+        return 'Zachęta z przyciskiem';
     }
 
     public function icon(): Heroicon
     {
         return Heroicon::OutlinedMegaphone;
+    }
+
+    public function group(): string
+    {
+        return 'Bloki uniwersalne';
     }
 
     public function schema(): array
