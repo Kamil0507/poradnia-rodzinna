@@ -7,9 +7,8 @@
         display: grid;
         gap: var(--space-l);
         padding: var(--space-l);
-        border: 1px solid var(--color-border);
+        border: 1px solid var(--color-divider);
         border-radius: var(--radius-lg);
-        box-shadow: var(--shadow-card);
     }
 
     &__logo {
@@ -33,7 +32,6 @@
     }
 
     &__link {
-        font-weight: 600;
         color: var(--color-accent);
     }
 
@@ -52,7 +50,7 @@
 
     &__hours-label {
         margin: 0.5rem 0 0;
-        font-weight: 600;
+        font-weight: var(--weight-medium);
     }
 
     &__hours-value {
@@ -64,7 +62,7 @@
 
     &__hours-note {
         margin: 0;
-        font-size: 0.875rem;
+        font-size: var(--text-small);
         color: var(--color-muted);
     }
 

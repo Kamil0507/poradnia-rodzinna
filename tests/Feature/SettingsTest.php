@@ -152,6 +152,62 @@ final class SettingsTest extends TestCase
         );
     }
 
+    public function test_pelna_nazwa_podmiotu_trafia_do_stopki(): void
+    {
+        $this->settings([
+            'site_name' => 'Poradnia Rodzinna',
+            'legal_name' => 'Poradnia Rodzinna sp. j.',
+        ]);
+        $this->page();
+
+        $html = $this->get('/o-nas')->assertOk()->getContent();
+
+        // W logo zostaje nazwa handlowa, w stopce pełna nazwa prawna.
+        $this->assertStringContainsString('Poradnia Rodzinna sp. j.', $html);
+    }
+
+    public function test_pas_pod_stopka_pojawia_sie_dopiero_z_trescia(): void
+    {
+        $this->settings(['site_name' => 'Poradnia Rodzinna']);
+        $this->page();
+
+        $this->get('/o-nas')->assertOk()->assertDontSee('class="funding"', escape: false);
+
+        $this->settings([
+            'site_name' => 'Poradnia Rodzinna',
+            'footer_strip_text' => 'Projekt współfinansowany ze środków Unii Europejskiej.',
+            'footer_strip_link' => '/postepowania',
+            'footer_strip_link_label' => 'Postępowania i projekty',
+        ]);
+
+        $this->get('/o-nas')
+            ->assertOk()
+            ->assertSee('class="funding"', escape: false)
+            ->assertSee('Projekt współfinansowany')
+            ->assertSee('href="/postepowania"', escape: false);
+    }
+
+    public function test_odnosnik_pasa_wymaga_bezpiecznego_adresu_i_etykiety(): void
+    {
+        $this->settings([
+            'footer_strip_text' => 'Informacja o projekcie.',
+            'footer_strip_link' => 'javascript:alert(1)',
+            'footer_strip_link_label' => 'Klik',
+        ]);
+
+        // Pole w ustawieniach obowiązuje ta sama whitelista schematów
+        // co treść — inaczej byłoby to wstrzyknięcie JS-a w każdą podstronę.
+        $this->assertNull(app(SettingsRepository::class)->current()->footerStripLink);
+
+        $this->settings([
+            'footer_strip_text' => 'Informacja o projekcie.',
+            'footer_strip_link' => 'https://example.test/projekt',
+        ]);
+
+        // Adres bez etykiety to dla czytnika ekranu odnośnik bez nazwy.
+        $this->assertNull(app(SettingsRepository::class)->current()->footerStripLink);
+    }
+
     public function test_zapis_ustawien_uniewaznia_cache(): void
     {
         $this->settings(['site_name' => 'Pierwsza nazwa']);

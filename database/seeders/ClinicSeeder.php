@@ -61,38 +61,58 @@ class ClinicSeeder extends Seeder
     {
         app(SettingsRepository::class)->save([
             'site_name' => 'Poradnia Rodzinna',
+            'legal_name' => '„Poradnia Rodzinna" Biachow-Fus, Dolanowski, Krawczyk, Podoba sp. j.',
             'contact_email' => 'rejestracja@poradniarodzinna.eu',
             'contact_phone' => self::PHONE,
-            'address' => 'Poradnia Rodzinna
-ul. Janusza Petera 3
+            'address' => 'ul. Janusza Petera 3
 22-600 Tomaszów Lubelski',
-            'footer_note' => 'Rejestracja prowadzona telefonicznie. Nie prowadzimy zapisów online.',
+            'footer_note' => 'Rejestracja telefoniczna. Nie prowadzimy zapisów online.',
+            'footer_strip_text' => 'Projekt „Dostępność Plus dla AOS" współfinansowany '
+                .'ze środków Unii Europejskiej.',
+            'footer_strip_link' => '#postepowania',
+            'footer_strip_link_label' => 'Postępowania i projekty',
         ]);
     }
 
     /** Menu nagłówka i dwie kolumny stopki. */
     private function menus(): void
     {
+        // Kolejność z uwag z 11.11 — ta sama w nagłówku, w stopce
+        // i w menu mobilnym, bo to jedno menu, nie trzy.
         $this->menu('main', 'Menu główne', [
+            'Strona główna' => '/',
             'Poradnie specjalistyczne' => '#poradnie',
             'Poradnie POZ' => '#placowki',
+            'Profilaktyka i szczepienia' => '#profilaktyka',
             'Opieka koordynowana' => '#opieka',
-            'Laboratorium' => '#laboratorium',
+            'Laboratorium Vilab' => '#laboratorium',
+            'Dla pacjenta' => '#dla-pacjenta',
             'Kontakt' => '#kontakt',
+        ]);
+
+        $this->menu('pasek-dostepnosci', 'Skróty dostępności', [
+            'Tekst łatwy do czytania' => '#etr',
+            'Deklaracja dostępności' => '#deklaracja-dostepnosci',
+            'Mapa strony' => '#mapa-strony',
         ]);
 
         $this->menu('footer-skroty', 'Na skróty', [
             'Poradnie specjalistyczne' => '#poradnie',
             'Poradnie POZ' => '#placowki',
+            'Profilaktyka i szczepienia' => '#profilaktyka',
             'Opieka koordynowana' => '#opieka',
             'Laboratorium Vilab' => '#laboratorium',
+            'Dla pacjenta' => '#dla-pacjenta',
+            'Kontakt' => '#kontakt',
         ]);
 
         $this->menu('footer-informacje', 'Informacje', [
-            'Deklaracje i dokumenty' => '#dokumenty',
-            'Dostępność placówek' => '#dostepnosc',
-            'Ochrona danych (RODO)' => '#rodo',
+            'Deklaracja dostępności' => '#deklaracja-dostepnosci',
+            'Mapa strony' => '#mapa-strony',
+            'RODO' => '#rodo',
+            'Prawa pacjenta' => '#prawa-pacjenta',
             'Polityka prywatności' => '#prywatnosc',
+            'Postępowania i projekty' => '#postepowania',
         ]);
     }
 
@@ -119,9 +139,11 @@ ul. Janusza Petera 3
     private function hero(): array
     {
         return $this->block('hero', [
+            'eyebrow' => 'Tomaszów Lubelski · Podhorce · Krynice · Jarczów',
             'heading' => 'Opieka medyczna dla całej rodziny',
             'lead' => 'Lekarz rodzinny, poradnie specjalistyczne i laboratorium '
-                .'w jednym budynku w Tomaszowie Lubelskim.',
+                .'na miejscu — wszystko w jednym budynku w Tomaszowie Lubelskim.',
+            'image_caption' => 'Zdjęcie tymczasowe – sprzed remontu',
             'variant' => 'default',
             'image' => [
                 'media_id' => MediaItem::query()->value('id'),
@@ -130,7 +152,7 @@ ul. Janusza Petera 3
             ],
             'cta' => $this->phoneLink('Zadzwoń do rejestracji'),
             'cta_secondary' => $this->urlLink('Nasze poradnie', '#poradnie'),
-            'phone_note' => 'Rejestracja telefoniczna · '.self::PHONE,
+            'phone_note' => 'Rejestracja telefoniczna: '.self::PHONE,
         ]);
     }
 
@@ -143,29 +165,30 @@ ul. Janusza Petera 3
                     'icon' => 'phone',
                     'title' => 'Rejestracja telefoniczna',
                     'highlight' => self::PHONE,
-                    'text' => 'Tomaszów Lubelski. Numery do pozostałych placówek niżej na stronie.',
+                    'text' => 'Tomaszów Lubelski. Numery do filii — w sekcji Poradnie POZ.',
                     'link' => $this->urlLink('Telefony do placówek POZ', '#placowki'),
                 ],
                 [
                     'icon' => 'heart',
                     'title' => 'Opieka koordynowana',
                     'highlight' => '',
-                    'text' => 'Choroby przewlekłe prowadzone przez lekarza rodzinnego i specjalistów.',
-                    'link' => $this->urlLink('Jak działa opieka koordynowana', '#opieka'),
+                    'text' => 'Badania i konsultacje specjalistów zlecane przez lekarza rodzinnego.',
+                    'link' => $this->urlLink('Opieka koordynowana – jak skorzystać', '#opieka'),
                 ],
                 [
                     'icon' => 'lab',
                     'title' => 'Laboratorium Vilab',
                     'highlight' => '7:00–9:30',
-                    'text' => 'Pobrania w budynku poradni, bez wcześniejszych zapisów.',
+                    'text' => 'Pobrania materiału w budynku przychodni.',
                     'link' => $this->urlLink('Przygotowanie do badań', '#laboratorium'),
                 ],
                 [
                     'icon' => 'accessibility',
                     'title' => 'Dostępność placówek',
                     'highlight' => '',
-                    'text' => 'Podjazd, winda, toaleta dla osób z niepełnosprawnościami.',
-                    'link' => $this->urlLink('Szczegóły dostępności', '#dostepnosc'),
+                    'text' => 'Podjazd, gabinety na parterze, toaleta dla osób '
+                        .'z niepełnosprawnościami, pętla indukcyjna.',
+                    'link' => $this->urlLink('Dostępność placówki – szczegóły', '#dostepnosc'),
                 ],
             ],
         ]);
@@ -174,16 +197,19 @@ ul. Janusza Petera 3
     /** @return array<string, mixed> */
     private function clinics(): array
     {
+        // Ikona na kafelku dobrana do poradni tam, gdzie biblioteka ma
+        // czytelny znak. Reszta dostaje stetoskop — lepszy jeden neutralny
+        // symbol niż dziewięć obrazków, których nikt nie rozpozna.
         $names = [
-            'Poradnia Kardiologiczna',
-            'Poradnia Chorób Metabolicznych',
-            'Poradnia Endokrynologiczna',
-            'Poradnia Neurologiczna',
-            'Poradnia Reumatologiczna',
-            'Poradnia Ginekologiczna',
-            'Poradnia Chorób Płuc i Pulmonologiczna',
-            'Poradnia Logopedyczna',
-            'Poradnia Medycyny Sportowej',
+            'Poradnia Kardiologiczna' => 'heart',
+            'Poradnia Chorób Metabolicznych' => 'drop',
+            'Poradnia Endokrynologiczna' => 'stethoscope',
+            'Poradnia Neurologiczna' => 'stethoscope',
+            'Poradnia Reumatologiczna' => 'stethoscope',
+            'Poradnia Ginekologiczna' => 'female',
+            'Poradnia Chorób Płuc – Pulmonologiczna' => 'stethoscope',
+            'Poradnia Logopedyczna' => 'speech',
+            'Poradnia Medycyny Sportowej' => 'pulse',
         ];
 
         return $this->block('clinics-grid', [
@@ -192,10 +218,11 @@ ul. Janusza Petera 3
                 .'przy ul. Janusza Petera 3, w ramach NFZ.',
             'all_link' => $this->urlLink('Wszystkie poradnie specjalistyczne', '#poradnie'),
             'items' => array_map(
-                fn (string $name): array => [
-                    'icon' => 'stethoscope',
+                fn (string $name, string $icon): array => [
+                    'icon' => $icon,
                     'link' => $this->urlLink($name, '#poradnie'),
                 ],
+                array_keys($names),
                 $names,
             ),
         ]);
@@ -246,7 +273,7 @@ ul. Janusza Petera 3
     {
         $specialities = [
             ['icon' => 'heart', 'name' => 'Kardiologia'],
-            ['icon' => 'lab', 'name' => 'Diabetologia'],
+            ['icon' => 'drop', 'name' => 'Diabetologia'],
             ['icon' => 'stethoscope', 'name' => 'Endokrynologia'],
             ['icon' => 'stethoscope', 'name' => 'Pulmonologia'],
             ['icon' => 'lab', 'name' => 'Nefrologia'],
@@ -255,8 +282,8 @@ ul. Janusza Petera 3
         return $this->block('coordinated-care', [
             'label' => 'Opieka koordynowana',
             'heading' => 'Kompleksowa diagnostyka i leczenie chorób przewlekłych w jednym miejscu',
-            'lead' => 'Pod opieką lekarza rodzinnego i zespołu specjalistów, '
-                .'bez samodzielnego szukania poradni.',
+            'lead' => 'Pod opieką lekarza rodzinnego i zespołu specjalistów — '
+                .'bez samodzielnego szukania specjalisty.',
             'cta' => $this->urlLink('Opieka koordynowana – jak skorzystać', '#opieka'),
             'items' => $specialities,
         ]);
@@ -267,15 +294,15 @@ ul. Janusza Petera 3
     {
         return $this->block('lab', [
             'heading' => 'Laboratorium Vilab na miejscu',
-            'text' => 'Krew i inne próbki pobieramy w budynku poradni przy '
-                .'ul. Janusza Petera 3. Na badania podstawowe nie trzeba się zapisywać.',
+            'text' => 'Krew i inne próbki oddasz w budynku przychodni przy '
+                .'ul. Janusza Petera 3. Badania na skierowanie lekarza i odpłatnie.',
             'logo' => ['media_id' => null, 'alt_override' => null, 'decorative' => false],
             'hours_label' => 'Godziny pobrań',
             'hours' => '7:00–9:30',
             'hours_note' => 'Sprawdź, czy Twoje badanie wymaga przyjścia na czczo.',
             'links' => [
                 ['link' => $this->urlLink('Jak przygotować się do badań', '#laboratorium')],
-                ['link' => $this->urlLink('Badania i ceny', '#laboratorium')],
+                ['link' => $this->urlLink('Badania i ceny w laboratorium', '#laboratorium')],
             ],
         ]);
     }
@@ -305,9 +332,9 @@ ul. Janusza Petera 3
                         'type' => 'paragraph',
                         'content' => [[
                             'type' => 'text',
-                            'text' => 'Od ponad 30 lat opiekujemy się pacjentami '
-                                .'z Tomaszowa Lubelskiego i okolic, jako pierwszy '
-                                .'punkt kontaktu w sprawach zdrowia całej rodziny.',
+                            'text' => 'Od ponad 20 lat opiekujemy się rodzinami '
+                                .'z Tomaszowa Lubelskiego i okolic. Jako pierwsza '
+                                .'placówka w powiecie wprowadziliśmy otwartą rejestrację.',
                         ]],
                     ],
                     [
@@ -321,11 +348,25 @@ ul. Janusza Petera 3
                                 ]],
                             ],
                             [
-                                'Dziewięć poradni specjalistycznych w jednym budynku',
-                                'Cztery przychodnie POZ: Tomaszów Lubelski, Podhorce, Krynice, Jarczów',
+                                '9 poradni specjalistycznych w jednym budynku',
+                                '4 placówki POZ: Tomaszów Lubelski, Podhorce, Krynice, Jarczów',
                                 'Laboratorium Vilab na miejscu',
                             ],
                         ),
+                    ],
+                    [
+                        'type' => 'paragraph',
+                        'content' => [[
+                            'type' => 'text',
+                            'text' => 'Historia i zespół Poradni Rodzinnej',
+                            // Odnośnik jako znacznik tekstu — blok text-image nie
+                            // ma pola na przycisk, a makieta potrzebuje tu zwykłego
+                            // linku w treści, nie kolejnego CTA.
+                            'marks' => [[
+                                'type' => 'link',
+                                'attrs' => ['href' => '#o-nas'],
+                            ]],
+                        ]],
                     ],
                 ],
             ],
@@ -341,9 +382,13 @@ ul. Janusza Petera 3
 22-600 Tomaszów Lubelski',
             'phone' => self::PHONE,
             'email' => 'rejestracja@poradniarodzinna.eu',
-            'hours' => 'Rejestracja czynna od poniedziałku do piątku.',
+            'hours' => '',
+            'accessibility' => 'W rejestracji działa pętla indukcyjna. Możesz też napisać e-mail.',
             'cta' => $this->phoneLink('Zadzwoń do rejestracji'),
-            'cta_secondary' => $this->urlLink('Napisz e-mail', 'mailto:rejestracja@poradniarodzinna.eu'),
+            'cta_secondary' => $this->urlLink(
+                'Napisz e-mail do rejestracji',
+                'mailto:rejestracja@poradniarodzinna.eu',
+            ),
             'map' => ['media_id' => null, 'alt_override' => null, 'decorative' => true],
             'map_link' => $this->urlLink('Wyznacz trasę w Mapach Google', 'https://maps.google.com/'),
         ]);

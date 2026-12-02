@@ -16,7 +16,7 @@
                             {{ $item['name'] }}
 
                             @if ($item['primary'])
-                                <span class="locations__badge">Placówka główna</span>
+                                <span class="locations__badge">Siedziba główna</span>
                             @endif
                         </h3>
 

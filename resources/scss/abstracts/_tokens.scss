@@ -1,42 +1,53 @@
 // Tokeny designu realizacji „Poradnia Rodzinna".
 //
 // Wartości wprost z arkusza „Komponenty i bloki" (SYSTEM PROJEKTU · WCAG 2.1 AA),
-// razem ze współczynnikami kontrastu podanymi przez projektanta. Arkusz
-// oznacza paletę jako „Ustawione w kodzie" — czyli to jest jej źródło prawdy,
-// a redaktor nie wybiera kolorów bloków.
+// po uwagach z 11.11.2026: tła białe, sekcje oddzielamy bardzo jasną szarością,
+// beż i błękit mglisty wypadły z palety. Zostają bordo i granat.
+//
+// Arkusz oznacza paletę jako „Ustawione w kodzie" — czyli to jest jej źródło
+// prawdy, a redaktor nie wybiera kolorów bloków.
 
 :root {
-    // Bordo marki — logo, przyciski CTA, wyróżnienia. Biały na bordo 11,2:1.
+    // Bordo marki — logo, przyciski CTA, akcenty, aktywna pozycja menu.
+    // Biały na bordo 11,2:1.
     --color-accent: #761126;
     --color-accent-dark: #5c0d1e;
     --color-accent-contrast: #ffffff;
 
-    // Granat tekstowy — teksty, nagłówki, ikony, pasek i stopka.
-    // Na ciepłej bieli 11,9:1.
+    // Granat — teksty, nagłówki, ikony, stopka. Na bieli 12,8:1.
     --color-navy: #17324d;
     --color-navy-dark: #0f2338;
 
-    // Ciepła biel — główne tło (75–85% powierzchni razem z greige i błękitem).
-    --color-bg: #f7f3ee;
+    // Tło strony jest białe. Nic go nie przykrywa poza hero i stopką.
+    --color-bg: #ffffff;
+    --color-card: #ffffff;
 
-    // Piaskowy greige — sekcje, karty, pola. Granat 9,9:1.
-    --color-surface: #e7ded4;
-
-    // Błękit mglisty — akcent medyczny, banery. Granat 10,5:1, bordo 8,9:1.
-    --color-accent-soft: #dce8ec;
+    // Bardzo jasna szarość — jedyny sposób oddzielania sekcji
+    // (opieka koordynowana, box godzin pobrań). Granat na niej 12,0:1.
+    --color-surface: #f2f4f6;
 
     --color-text: var(--color-navy);
     --color-muted: #4a5b6e;
-    --color-border: #d8cec2;
-    --color-card: #ffffff;
+
+    // Dwa osobne szare. Ramka elementu klikalnego musi być widoczna dla
+    // osoby słabowidzącej — WCAG 1.4.11 wymaga 3:1, ta ma 3,3:1 na bieli.
+    // Linia podziału nie niesie informacji, więc może być jasna.
+    --color-border: #868f9b;
+    --color-divider: #e3e6ea;
 
     // Manrope wg arkusza, hostowany lokalnie — patrz base/_fonts.scss.
     --font-sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-    // Skala typograficzna z arkusza: H1 66/800, H2 44/800, H3 23/800,
-    // wstęp 21/500, tekst 18 z interlinią 1,6.
-    --text-base: 1.125rem;
+    // Po uwagach: czcionka większa i lżejsza. Tekst 19 px Regular,
+    // nazwy w kafelkach i mniejsze nagłówki Medium. Pogrubienie
+    // zostaje tylko w H1/H2 i w przyciskach.
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-strong: 800;
+
+    --text-base: 1.1875rem;
     --line-base: 1.6;
+    --text-small: 1rem;
     --text-lead: 1.3125rem;
     --text-h3: 1.4375rem;
     --text-h2: clamp(2rem, 4vw, 2.75rem);
@@ -58,4 +69,44 @@
     --control-height: 3.375rem;
 
     --shadow-card: 0 1px 2px rgb(23 50 77 / 6%), 0 8px 24px rgb(23 50 77 / 8%);
+}
+
+// Powiększanie tekstu z paska dostępności.
+//
+// Skalujemy font-size korzenia, a nie pojedyncze tokeny: cała skala jest
+// w rem-ach, więc razem z tekstem rosną odstępy, wysokości przycisków
+// i cele dotykowe. Gdybyśmy podbijali same --text-*, tekst wylewałby się
+// z kontrolek o stałej wysokości.
+:root[data-text-size='large'] {
+    font-size: 112.5%;
+}
+
+:root[data-text-size='largest'] {
+    font-size: 125%;
+}
+
+// Tryb wysokiego kontrastu.
+//
+// Czarne tło i żółty tekst to układ, którego osoby słabowidzące szukają
+// na stronach podmiotów publicznych. Podmieniamy tokeny, nie komponenty —
+// dzięki temu nie ma drugiego zestawu styli do utrzymania.
+:root[data-contrast='high'] {
+    --color-accent: #ffe14d;
+    --color-accent-dark: #ffe14d;
+    --color-accent-contrast: #000000;
+
+    --color-navy: #000000;
+    --color-navy-dark: #000000;
+
+    --color-bg: #000000;
+    --color-card: #000000;
+    --color-surface: #000000;
+
+    --color-text: #ffffff;
+    --color-muted: #ffffff;
+
+    --color-border: #ffe14d;
+    --color-divider: #ffe14d;
+
+    --shadow-card: none;
 }

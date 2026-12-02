@@ -3,14 +3,12 @@
 .contact {
     padding-block: var(--space-l);
 
-    &__inner {
+    &__card {
         display: grid;
         gap: var(--space-l);
-    }
-
-    &__details {
         padding: var(--space-l);
-        background: var(--color-surface);
+        background: var(--color-card);
+        border: 1px solid var(--color-divider);
         border-radius: var(--radius-lg);
     }
 
@@ -29,7 +27,7 @@
         display: flex;
         align-items: center;
         gap: 0.5rem;
-        font-size: 0.875rem;
+        font-size: var(--text-small);
         color: var(--color-muted);
 
         svg {
@@ -40,11 +38,18 @@
 
     dd {
         margin: 0;
-        font-weight: 600;
+        font-weight: var(--weight-medium);
 
         a {
             color: inherit;
         }
+    }
+
+    // Zdanie, nie dana kontaktowa — czyta się je jak tekst, więc nie
+    // wyróżniamy go tak jak numeru telefonu.
+    &__plain {
+        font-weight: var(--weight-regular);
+        color: var(--color-muted);
     }
 
     &__actions {
@@ -62,7 +67,7 @@
 
     &__map-image {
         width: 100%;
-        border-radius: var(--radius-lg);
+        border-radius: var(--radius);
     }
 
     &__map-link {
@@ -70,9 +75,10 @@
     }
 
     @media (min-width: 64rem) {
-        &__inner {
+        &__card {
             grid-template-columns: 1fr 1fr;
             align-items: start;
+            padding: var(--space-xl);
         }
     }
 }

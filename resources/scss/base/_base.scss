@@ -14,6 +14,12 @@ body {
     background: var(--color-bg);
 }
 
+// Atrybut hidden ma wygrywać z display z komponentu. Dotyczy kontrolek,
+// które odsłania dopiero JS — bez tego byłyby widoczne i martwe.
+[hidden] {
+    display: none !important;
+}
+
 img {
     max-width: 100%;
     height: auto;
@@ -56,4 +62,26 @@ img {
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
     }
+}
+
+// Tekst tylko dla czytników ekranu. Używamy go tam, gdzie etykieta jest
+// oczywista wzrokowo (litera „A" w przełączniku rozmiaru), ale bez słów
+// nie da się jej usłyszeć.
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+// W trybie wysokiego kontrastu znika zdjęcie w tle hero: tekst na fotografii
+// to dokładnie ten układ, przed którym ten tryb ma chronić. Zdjęcia w treści
+// zostają — one niosą informację, a nie podkładają się pod tekst.
+:root[data-contrast='high'] .hero__media {
+    display: none;
 }

@@ -124,7 +124,15 @@ final class MenuService
             return false;
         }
 
-        $target = trim($parts['path'] ?? '', '/');
+        // Sam odnośnik do kotwicy („#kontakt”) to skok w obrębie tej samej
+        // strony, a nie odnośnik do strony. Bez tego warunku całe menu
+        // złożone z kotwic ma aria-current="page" na każdej pozycji —
+        // czytnik ekranu zapowiada wtedy osiem „bieżących stron”.
+        if (! isset($parts['path'])) {
+            return false;
+        }
+
+        $target = trim($parts['path'], '/');
         $current = trim($request->path(), '/');
 
         return $target === $current;

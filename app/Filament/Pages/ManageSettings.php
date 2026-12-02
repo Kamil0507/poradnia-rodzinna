@@ -7,6 +7,7 @@ namespace App\Filament\Pages;
 use App\Cms\Fields\ImageField;
 use App\Cms\Settings\SettingsRepository;
 use BackedEnum;
+use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
@@ -63,8 +64,13 @@ class ManageSettings extends Page
                     ->schema([
                         TextInput::make('site_name')
                             ->label('Nazwa serwisu')
-                            ->helperText('Używana w tytułach stron i w Open Graph.')
+                            ->helperText('Używana w tytułach stron, w logo i w Open Graph.')
                             ->maxLength(120),
+
+                        TextInput::make('legal_name')
+                            ->label('Pełna nazwa podmiotu')
+                            ->helperText('Nazwa spółki w stopce. Puste = nie pokazujemy jej wcale.')
+                            ->maxLength(200),
 
                         ImageField::picker('logo_id', 'Logo firmy')
                             ->helperText('Trafia do danych strukturalnych, czyli do panelu wiedzy Google.'),
@@ -124,6 +130,45 @@ class ManageSettings extends Page
                                     ->rule('starts_with:https://')
                                     ->maxLength(255),
                             ])
+                            ->columnSpanFull(),
+                    ]),
+
+                Section::make('Pas pod stopką')
+                    ->description('Informacja o dofinansowaniu, logotypy partnerów, certyfikaty. '
+                        .'Puste pola = pasa nie ma.')
+                    ->columns(2)
+                    ->schema([
+                        Textarea::make('footer_strip_text')
+                            ->label('Tekst')
+                            ->rows(2)
+                            ->maxLength(300)
+                            ->columnSpanFull(),
+
+                        TextInput::make('footer_strip_link')
+                            ->label('Adres odnośnika')
+                            ->placeholder('https://…')
+                            ->helperText('Dozwolone są adresy http(s), ścieżki od / oraz kotwice #.')
+                            // Reguła jako domknięcie, nie 'regex:…': walidator
+                            // rozbija reguły tekstowe po |, a nasze wyrażenie
+                            // ma w środku alternatywę.
+                            ->rule(static function (string $attribute, mixed $value, Closure $fail): void {
+                                if (blank($value)) {
+                                    return;
+                                }
+
+                                if (preg_match('#^(https?://|/|\#)#i', (string) $value) !== 1) {
+                                    $fail('Adres musi zaczynać się od https://, / albo #.');
+                                }
+                            })
+                            ->maxLength(255),
+
+                        TextInput::make('footer_strip_link_label')
+                            ->label('Tekst odnośnika')
+                            ->maxLength(120),
+
+                        ImageField::picker('footer_strip_image_id', 'Zestawienie logotypów')
+                            ->helperText('Jeden plik z całym zestawieniem znaków — tak są publikowane '
+                                .'i tylko tak wolno ich używać.')
                             ->columnSpanFull(),
                     ]),
 

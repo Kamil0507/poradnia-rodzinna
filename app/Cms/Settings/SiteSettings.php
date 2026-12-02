@@ -12,9 +12,13 @@ namespace App\Cms\Settings;
  */
 final readonly class SiteSettings
 {
-    /** @param array<int, array{platform: string, url: string}> $socials */
+    /**
+     * @param  array<int, array{platform: string, url: string}>  $socials
+     * @param  array{url: string, label: string}|null  $footerStripLink
+     */
     public function __construct(
         public string $siteName,
+        public ?string $legalName,
         public ?string $contactEmail,
         public ?string $contactPhone,
         public ?string $address,
@@ -23,6 +27,9 @@ final readonly class SiteSettings
         public ?int $defaultOgImageId,
         public ?string $analyticsId,
         public ?string $footerNote,
+        public ?string $footerStripText,
+        public ?array $footerStripLink,
+        public ?int $footerStripImageId,
     ) {}
 
     /** @param array<string, mixed> $values */
@@ -30,6 +37,9 @@ final readonly class SiteSettings
     {
         return new self(
             siteName: self::text($values, 'site_name') ?? (string) config('app.name'),
+            // Nazwa handlowa jest w logo, pełna nazwa prawna w stopce.
+            // To dwie różne rzeczy i spółka rzadko chce je mieć takie same.
+            legalName: self::text($values, 'legal_name'),
             contactEmail: self::text($values, 'contact_email'),
             contactPhone: self::text($values, 'contact_phone'),
             address: self::text($values, 'address'),
@@ -41,6 +51,9 @@ final readonly class SiteSettings
             defaultOgImageId: self::id($values, 'default_og_image_id'),
             analyticsId: self::analyticsId(self::text($values, 'analytics_id')),
             footerNote: self::text($values, 'footer_note'),
+            footerStripText: self::text($values, 'footer_strip_text'),
+            footerStripLink: self::stripLink($values),
+            footerStripImageId: self::id($values, 'footer_strip_image_id'),
         );
     }
 
@@ -49,6 +62,34 @@ final readonly class SiteSettings
         return filled($this->contactEmail)
             || filled($this->contactPhone)
             || filled($this->address);
+    }
+
+    /**
+     * Odnośnik w pasie pod stopką.
+     *
+     * Bez etykiety albo bez adresu nie ma czego renderować, więc zwracamy
+     * null zamiast linku z pustym tekstem — taki link jest dla czytnika
+     * ekranu pozycją bez nazwy.
+     *
+     * @param  array<string, mixed>  $values
+     * @return array{url: string, label: string}|null
+     */
+    private static function stripLink(array $values): ?array
+    {
+        $url = self::text($values, 'footer_strip_link');
+        $label = self::text($values, 'footer_strip_link_label');
+
+        if ($url === null || $label === null) {
+            return null;
+        }
+
+        // Ta sama whitelista schematów co w treści: bez niej pole w panelu
+        // byłoby miejscem na javascript: w każdej podstronie.
+        if (preg_match('#^(https?://|/|\#)#i', $url) !== 1) {
+            return null;
+        }
+
+        return ['url' => $url, 'label' => $label];
     }
 
     /**

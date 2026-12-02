@@ -123,6 +123,53 @@ final class MenuTest extends TestCase
         $this->assertSame(1, substr_count($html, 'aria-current="page"'));
     }
 
+    /**
+     * Menu jednostronicowe składa się z kotwic. Gdyby każda z nich liczyła
+     * się jako bieżąca strona, czytnik ekranu zapowiadałby osiem
+     * „bieżących stron" naraz, a w nagłówku podświetlona byłaby cała lista.
+     */
+    public function test_kotwica_nie_jest_biezaca_strona(): void
+    {
+        $this->page('o-nas');
+
+        $this->menu([
+            ['link' => ['type' => 'url', 'url' => '#kontakt', 'label' => 'Kontakt']],
+            ['link' => ['type' => 'url', 'url' => '#opieka', 'label' => 'Opieka']],
+        ]);
+
+        $items = app(MenuService::class)->get('main');
+
+        $this->assertCount(2, $items);
+        $this->assertFalse($items[0]->isActive);
+        $this->assertFalse($items[1]->isActive);
+
+        $html = $this->get('/o-nas')->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('aria-current="page"', $html);
+    }
+
+    public function test_odnosnik_do_strony_glownej_jest_oznaczany_na_stronie_glownej(): void
+    {
+        Page::query()->create([
+            'title' => 'Start',
+            'slug' => (string) config('cms.home_slug'),
+            'status' => PageStatus::Published,
+            'published_at' => now()->subDay(),
+            'content' => [[
+                'type' => 'hero',
+                'data' => ['heading' => 'Start', 'variant' => 'default'],
+            ]],
+        ]);
+
+        $this->menu([
+            ['link' => ['type' => 'url', 'url' => '/', 'label' => 'Strona główna']],
+        ]);
+
+        // Ścieżka „/" to adres strony, a nie skok w obrębie dokumentu —
+        // ten przypadek musi nadal działać po wyłączeniu kotwic.
+        $this->assertTrue(app(MenuService::class)->get('main')->first()->isActive);
+    }
+
     public function test_stopka_renderuje_menu_jako_kolumne_linkow(): void
     {
         $about = $this->page('o-nas');

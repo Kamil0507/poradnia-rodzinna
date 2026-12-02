@@ -41,10 +41,10 @@
         align-items: center;
         gap: 0.5rem;
         padding: var(--space-s);
-        background: var(--color-bg);
+        background: var(--color-card);
         border-radius: var(--radius);
-        font-size: 0.9375rem;
-        font-weight: 600;
+        font-size: var(--text-small);
+        font-weight: var(--weight-medium);
     }
 
     &__icon {

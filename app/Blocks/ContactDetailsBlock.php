@@ -78,6 +78,16 @@ final class ContactDetailsBlock extends Block
                 ->rows(2)
                 ->maxLength(200),
 
+            // Osobny wiersz, a nie dopisek do godzin: informacja o pętli
+            // indukcyjnej czy podjeździe to pierwsza rzecz, której szuka
+            // część pacjentów, i ma być do znalezienia bez czytania reszty.
+            Textarea::make('accessibility')
+                ->label('Udogodnienia dla osób ze szczególnymi potrzebami')
+                ->placeholder('W rejestracji działa pętla indukcyjna.')
+                ->rows(2)
+                ->maxLength(300)
+                ->columnSpanFull(),
+
             LinkField::make('cta', 'Przycisk główny'),
             LinkField::make('cta_secondary', 'Przycisk dodatkowy'),
 
@@ -103,6 +113,7 @@ final class ContactDetailsBlock extends Block
             'phoneHref' => $phone === '' ? null : 'tel:'.preg_replace('/\s+/', '', $phone),
             'email' => $data->string('email'),
             'hours' => $data->string('hours'),
+            'accessibility' => $data->string('accessibility'),
             'cta' => $data->link('cta'),
             'ctaSecondary' => $data->link('cta_secondary'),
             'map' => $data->image('map'),

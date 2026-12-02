@@ -71,9 +71,21 @@ final class CmsServiceProvider extends ServiceProvider
         Blade::component('schema', SchemaOrg::class);
 
         // Layout dostaje ustawienia globalne jako $site, zamiast sięgać
-        // po repozytorium z poziomu widoku.
+        // po repozytorium z poziomu widoku. Obraz pasa pod stopką
+        // rozwiązujemy tutaj z tego samego powodu: widok ma dostać
+        // gotowe ImageData, a nie wołać resolvera mediów.
         View::composer('components.layouts.app', function ($view): void {
-            $view->with('site', app(SettingsRepository::class)->current());
+            $settings = app(SettingsRepository::class)->current();
+
+            $view->with([
+                'site' => $settings,
+                'footerStripImage' => $settings->footerStripImageId === null
+                    ? null
+                    : app(MediaResolver::class)->resolve([
+                        'media_id' => $settings->footerStripImageId,
+                        'decorative' => false,
+                    ]),
+            ]);
         });
 
         // Limit zgłoszeń z jednego adresu IP. Strona firmowa dostaje

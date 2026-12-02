@@ -1,6 +1,6 @@
-// Hero realizacji „Poradnia Rodzinna": zdjęcie w tle, granatowy gradient,
-// biały tekst. Warianty z biblioteki core zostają — projekt używa
-// „centered", reszta jest tu nieistotna.
+// Hero realizacji „Poradnia Rodzinna": zdjęcie na całą szerokość,
+// granatowy gradient, biały tekst. Warianty z biblioteki core zostają —
+// projekt używa „default", reszta jest tu nieistotna.
 
 .hero {
     position: relative;
@@ -24,8 +24,8 @@
                 linear-gradient(
                     100deg,
                     rgb(15 29 55 / 94%) 0%,
-                    rgb(15 29 55 / 82%) 45%,
-                    rgb(15 29 55 / 55%) 100%
+                    rgb(15 29 55 / 84%) 45%,
+                    rgb(15 29 55 / 58%) 100%
                 );
         }
     }
@@ -36,20 +36,43 @@
         object-fit: cover;
     }
 
+    // Podpis zdjęcia — na makiecie biała plakietka w rogu fotografii.
+    &__caption {
+        position: absolute;
+        right: var(--gutter);
+        // Pasek informacyjny nachodzi na dół hero o --space-l, więc
+        // podpis siada nad nim, a nie pod spodem.
+        bottom: calc(var(--space-l) + var(--gutter));
+        z-index: 1;
+        margin: 0;
+        padding: 0.375rem 0.75rem;
+        background: #fff;
+        color: var(--color-navy);
+        border-radius: var(--radius);
+        font-size: var(--text-small);
+    }
+
     &__content {
         max-width: 38rem;
     }
 
+    &__eyebrow {
+        margin: 0 0 var(--space-s);
+        font-size: var(--text-small);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #fff;
+    }
+
     &__heading {
         color: #fff;
-        font-size: clamp(2rem, 4.5vw, 3rem);
         letter-spacing: -0.02em;
     }
 
     &__lead {
         margin: 0 0 var(--space-m);
-        font-size: 1.0625rem;
-        color: rgb(255 255 255 / 88%);
+        color: #fff;
         max-width: 34rem;
     }
 
@@ -62,18 +85,18 @@
 
     &__note {
         margin: var(--space-m) 0 0;
-        font-size: 0.9375rem;
-        color: rgb(255 255 255 / 80%);
+        font-size: var(--text-small);
+        color: #fff;
     }
 
     // Przycisk drugorzędny na ciemnym tle musi być jasny, inaczej znika.
     .btn--secondary {
         color: #fff;
-        border-color: rgb(255 255 255 / 55%);
+        border-color: #fff;
         background: transparent;
 
         &:hover {
-            background: rgb(255 255 255 / 12%);
+            background: rgb(255 255 255 / 14%);
         }
     }
 
@@ -108,14 +131,13 @@
             aspect-ratio: 16 / 10;
         }
 
-        &__heading,
-        &__lead,
-        &__note {
-            color: inherit;
-        }
-
-        &__lead {
-            color: rgb(255 255 255 / 88%);
+        &__caption {
+            // Zdjęcie przestaje być tłem, więc podpis siada na nim
+            // od lewej — tak jak na makiecie mobilnej.
+            right: auto;
+            left: var(--gutter);
+            bottom: auto;
+            top: var(--gutter);
         }
     }
 }

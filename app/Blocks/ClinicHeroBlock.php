@@ -32,6 +32,20 @@ final class ClinicHeroBlock extends HeroBlock
     {
         $schema = parent::schema();
 
+        // Nadtytuł wchodzi przed nagłówek, ale polem jest zwykły tekst —
+        // renderuje się jako <p>, więc nie psuje struktury nagłówków.
+        array_unshift($schema, TextInput::make('eyebrow')
+            ->label('Nadtytuł nad nagłówkiem')
+            ->placeholder('Tomaszów Lubelski · Podhorce · Krynice · Jarczów')
+            ->maxLength(120)
+            ->columnSpanFull());
+
+        $schema[] = TextInput::make('image_caption')
+            ->label('Podpis na zdjęciu')
+            ->helperText('Widoczny w rogu fotografii. Na przykład: „Zdjęcie tymczasowe – sprzed remontu".')
+            ->maxLength(80)
+            ->columnSpanFull();
+
         $schema[] = LinkField::make('cta_secondary', 'Drugi przycisk (opcjonalny)');
 
         $schema[] = TextInput::make('phone_note')
@@ -47,6 +61,8 @@ final class ClinicHeroBlock extends HeroBlock
     {
         return [
             ...parent::data($data, $context),
+            'eyebrow' => $data->string('eyebrow'),
+            'imageCaption' => $data->string('image_caption'),
             'ctaSecondary' => $data->link('cta_secondary'),
             'phoneNote' => $data->string('phone_note'),
         ];

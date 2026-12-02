@@ -76,7 +76,7 @@ final class LocationsBlock extends Block
                         ->maxLength(80),
 
                     Toggle::make('primary')
-                        ->label('Placówka główna')
+                        ->label('Siedziba główna')
                         ->default(false),
 
                     Textarea::make('address')

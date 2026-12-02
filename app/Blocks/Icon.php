@@ -23,6 +23,10 @@ enum Icon: string implements HasLabel
     case Stethoscope = 'stethoscope';
     case Pin = 'pin';
     case Mail = 'mail';
+    case Drop = 'drop';
+    case Female = 'female';
+    case Speech = 'speech';
+    case Pulse = 'pulse';
 
     public function getLabel(): string
     {
@@ -35,6 +39,10 @@ enum Icon: string implements HasLabel
             self::Stethoscope => 'Stetoskop',
             self::Pin => 'Pinezka',
             self::Mail => 'Koperta',
+            self::Drop => 'Kropla',
+            self::Female => 'Znak kobiety',
+            self::Speech => 'Dymek',
+            self::Pulse => 'Linia tętna',
         };
     }
 }

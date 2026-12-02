@@ -161,6 +161,28 @@ final class PageRenderingTest extends TestCase
         $this->withoutExceptionHandling()->get('/o-nas');
     }
 
+    /**
+     * Pasek dostępności działa dopiero ze skryptem, więc bez niego ma
+     * być niewidoczny — przycisk, który nic nie robi, jest gorszy niż
+     * jego brak. Menu odwrotnie: bez skryptu zostaje rozwinięte, bo
+     * strona bez nawigacji jest nie do przejścia.
+     */
+    public function test_strona_bez_javascriptu_ma_menu_i_nie_ma_martwych_przelacznikow(): void
+    {
+        $this->publish('o-nas', 'O nas', [
+            $this->block('hero', ['heading' => 'O nas', 'variant' => 'default']),
+        ]);
+
+        $html = $this->get('/o-nas')->assertOk()->getContent();
+
+        $this->assertStringContainsString('data-a11y-controls hidden', $html);
+        $this->assertStringContainsString('data-nav-toggle', $html);
+        $this->assertStringContainsString('class="container site-header__nav is-open"', $html);
+
+        // Stan przycisków jest w aria-pressed, a nie tylko w kolorze.
+        $this->assertStringContainsString('aria-pressed="false"', $html);
+    }
+
     /** Sama treść strony, bez layoutu (head, header, footer). */
     private function mainContent(string $html): string
     {

@@ -32,9 +32,11 @@
         gap: var(--space-s);
         height: 100%;
         padding: var(--space-m);
+        // Z uwag: kafelki bez tła. Zostaje sama cienka ramka
+        // o kontraście 3,3:1, bo cały kafelek jest elementem klikalnym.
         border: 1px solid var(--color-border);
         border-radius: var(--radius);
-        background: var(--color-bg);
+        background: transparent;
         text-decoration: none;
         color: inherit;
         transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -53,7 +55,7 @@
     }
 
     &__name {
-        font-weight: 600;
+        font-weight: var(--weight-medium);
     }
 
     @media (min-width: 48rem) {
