@@ -13,8 +13,9 @@
         <x-slot name="heading">Witaj w panelu</x-slot>
 
         <x-slot name="description">
-            Stąd prowadzisz treść strony. Nic, co tu zmienisz, nie zepsuje wyglądu
-            ani układu — te są ustawione raz, przy budowie strony.
+            Tu zmieniasz treść strony: teksty, zdjęcia, kolejność sekcji.
+            Zapisz, a potem kliknij „Opublikuj zmiany" — od tej chwili
+            odwiedzający widzą nową wersję.
         </x-slot>
 
         <style>
