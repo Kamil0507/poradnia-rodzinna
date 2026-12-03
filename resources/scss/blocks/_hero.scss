@@ -1,32 +1,40 @@
-// Hero realizacji „Poradnia Rodzinna": zdjęcie na całą szerokość,
-// granatowy gradient, biały tekst. Warianty z biblioteki core zostają —
-// projekt używa „default", reszta jest tu nieistotna.
+// Hero realizacji „Poradnia Rodzinna", wariant A3.
+//
+// Odwrotnie niż w A2: zdjęcie zostaje w kolorze, a tekst leży na BIAŁYM
+// welonie wyciągniętym od lewej krawędzi. Fotografia widać po prawej,
+// tam gdzie nie ma liter. Welon jest nieprzezroczysty pod samą treścią
+// i rozpływa się dopiero za nią, więc kontrast tekstu nie zależy od tego,
+// jakie zdjęcie wgra redakcja.
 
 .hero {
     position: relative;
     isolation: isolate;
-    background: var(--color-navy);
-    color: #fff;
+    background: var(--color-bg);
+    color: var(--color-text);
     padding-block: var(--space-xl);
+    min-height: 43.75rem;
+    display: flex;
+    align-items: center;
 
     &__media {
         position: absolute;
         inset: 0;
         z-index: -1;
 
-        // Gradient ciemnieje w stronę treści, więc kontrast tekstu
-        // nie zależy od tego, jakie zdjęcie wgra redakcja.
         &::after {
             content: '';
             position: absolute;
             inset: 0;
             background:
                 linear-gradient(
-                    100deg,
-                    rgb(15 29 55 / 94%) 0%,
-                    rgb(15 29 55 / 84%) 45%,
-                    rgb(15 29 55 / 58%) 100%
-                );
+                    96deg,
+                    rgb(255 255 255 / 100%) 0%,
+                    rgb(255 255 255 / 98%) 36%,
+                    rgb(255 255 255 / 88%) 47%,
+                    rgb(255 255 255 / 42%) 62%,
+                    rgb(255 255 255 / 0%) 82%
+                ),
+                linear-gradient(0deg, rgb(255 255 255 / 55%), rgb(255 255 255 / 0%) 45%);
         }
     }
 
@@ -34,45 +42,54 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
+        // Kadr trzyma budynek po prawej stronie, czyli tam, gdzie welon
+        // już nie zakrywa zdjęcia.
+        object-position: 72% center;
     }
 
-    // Podpis zdjęcia — na makiecie biała plakietka w rogu fotografii.
+    // Plakietka na zdjęciu — biała pigułka w rogu fotografii.
     &__caption {
         position: absolute;
         right: var(--gutter);
-        // Pasek informacyjny nachodzi na dół hero o --space-l, więc
-        // podpis siada nad nim, a nie pod spodem.
-        bottom: calc(var(--space-l) + var(--gutter));
+        bottom: var(--gutter);
         z-index: 1;
         margin: 0;
-        padding: 0.375rem 0.75rem;
-        background: #fff;
+        padding: 0.375rem 0.875rem;
+        background: rgb(255 255 255 / 94%);
         color: var(--color-navy);
-        border-radius: var(--radius);
-        font-size: var(--text-small);
+        border-radius: var(--radius-pill);
+        font-size: var(--text-eyebrow);
+        font-weight: 700;
     }
 
     &__content {
-        max-width: 38rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.625rem;
+        max-width: 37.5rem;
     }
 
-    &__eyebrow {
-        margin: 0 0 var(--space-s);
-        font-size: var(--text-small);
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: #fff;
+    &__heading,
+    &__lead,
+    &__note,
+    &__actions {
+        margin: 0;
     }
 
     &__heading {
-        color: #fff;
+        line-height: 1.06;
+        font-weight: 700;
         letter-spacing: -0.02em;
     }
 
+    // Druga część nagłówka w kolorze marki. Redakcja wpisuje ją w osobnym
+    // polu, więc nie da się tędy wstawić do nagłówka dowolnego HTML-a.
+    &__accent {
+        color: var(--color-accent);
+    }
+
     &__lead {
-        margin: 0 0 var(--space-m);
-        color: #fff;
+        font-size: 1.25rem;
         max-width: 34rem;
     }
 
@@ -80,23 +97,14 @@
         display: flex;
         flex-wrap: wrap;
         gap: var(--space-s);
-        margin: 0;
     }
 
     &__note {
-        margin: var(--space-m) 0 0;
-        font-size: var(--text-small);
-        color: #fff;
-    }
+        font-size: var(--text-base);
+        color: var(--color-muted);
 
-    // Przycisk drugorzędny na ciemnym tle musi być jasny, inaczej znika.
-    .btn--secondary {
-        color: #fff;
-        border-color: #fff;
-        background: transparent;
-
-        &:hover {
-            background: rgb(255 255 255 / 14%);
+        a {
+            color: inherit;
         }
     }
 
@@ -104,15 +112,15 @@
         max-width: 44rem;
         margin-inline: auto;
         text-align: center;
+        align-items: center;
     }
 
-    &--centered &__actions {
-        justify-content: center;
-    }
-
-    // Na wąskich ekranach treść idzie POD zdjęciem — tekst na małej
-    // fotografii jest nieczytelny niezależnie od gradientu.
+    // Na wąskich ekranach zdjęcie idzie NAD treścią, w proporcji 4:3,
+    // a tekst siada pod nim na białym. Litery na małej fotografii są
+    // nieczytelne niezależnie od welonu.
     @media (max-width: 47.9375rem) {
+        display: block;
+        min-height: 0;
         padding-block: 0 var(--space-l);
 
         &__media {
@@ -128,16 +136,41 @@
 
         &__image {
             height: auto;
-            aspect-ratio: 16 / 10;
+            aspect-ratio: 4 / 3;
         }
 
         &__caption {
-            // Zdjęcie przestaje być tłem, więc podpis siada na nim
-            // od lewej — tak jak na makiecie mobilnej.
             right: auto;
             left: var(--gutter);
             bottom: auto;
             top: var(--gutter);
         }
+
+        &__heading {
+            font-size: 2.5rem;
+        }
+    }
+}
+
+// Nadtytuł sekcji: wersaliki w bordo, poprzedzone krótką kreską.
+// Kreska jest pseudoelementem, więc nie ma jej w treści i czytnik
+// ekranu nie próbuje jej odczytać.
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0;
+    font-size: var(--text-eyebrow);
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+
+    &::before {
+        content: '';
+        flex: 0 0 auto;
+        width: 1.75rem;
+        height: 1.5px;
+        background: currentcolor;
     }
 }

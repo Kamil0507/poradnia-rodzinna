@@ -52,6 +52,16 @@ final class ClinicHeroBlock extends HeroBlock
             ->maxLength(120)
             ->columnSpanFull());
 
+        // Kolorowa końcówka nagłówka to OSOBNE pole, a nie znacznik
+        // w treści: dzięki temu redakcja nie wstawia do <h1> żadnego HTML-a,
+        // a wyróżnienie zawsze ma kolor z systemu projektu.
+        $schema[] = TextInput::make('heading_accent')
+            ->label('Końcówka nagłówka w kolorze marki')
+            ->helperText('Dopisywana na końcu nagłówka i wyświetlana w bordo. '
+                .'Na przykład: „dla całej rodziny".')
+            ->maxLength(80)
+            ->columnSpanFull();
+
         $schema[] = TextInput::make('image_caption')
             ->label('Podpis na zdjęciu')
             ->helperText('Mała biała plakietka w rogu fotografii. '
@@ -106,6 +116,7 @@ final class ClinicHeroBlock extends HeroBlock
         return [
             ...parent::data($data, $context),
             'eyebrow' => $data->string('eyebrow'),
+            'headingAccent' => $data->string('heading_accent'),
             'imageCaption' => $data->string('image_caption'),
             'ctaSecondary' => $data->link('cta_secondary'),
             'phoneNote' => $data->string('phone_note'),

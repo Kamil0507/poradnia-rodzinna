@@ -34,28 +34,34 @@ h4.heading {
     // Arkusz: wysokość min. 54 px, cel dotykowy nie mniejszy niż 44 × 44 px.
     min-height: var(--control-height);
     padding: 0.75rem 1.75rem;
+    border: 2px solid transparent;
     border-radius: var(--radius-pill);
-    font-weight: 700;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.2;
     text-decoration: none;
-    transition: background-color 0.15s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 
     &--primary {
         background: var(--color-accent);
+        border-color: var(--color-accent);
         color: var(--color-accent-contrast);
 
         &:hover {
-            background: color-mix(in srgb, var(--color-accent) 85%, black);
+            background: var(--color-accent-dark);
+            border-color: var(--color-accent-dark);
         }
     }
 
     &--secondary {
         background: transparent;
         color: var(--color-text);
-        // Ramka elementu klikalnego — szarość o kontraście 3,3:1,
-        // bo WCAG 1.4.11 wymaga 3:1 dla granic kontrolek.
-        border: 1px solid var(--color-border);
+        // Tu krawędź może być jasna: napis w środku jest granatowy,
+        // więc sam przycisk widać nawet bez wyraźnego obrysu.
+        border-color: var(--color-button-border);
 
         &:hover {
+            border-color: var(--color-navy);
             background: var(--color-surface);
         }
     }
@@ -99,8 +105,9 @@ h4.heading {
 // Granatowa belka nad nagłówkiem: kontakt oraz narzędzia, których
 // na stronie podmiotu leczniczego szuka się u samej góry.
 .topbar {
-    background: var(--color-navy);
-    color: #fff;
+    background: var(--color-topbar);
+    color: var(--color-navy);
+    border-bottom: 1px solid var(--color-divider);
     font-size: var(--text-small);
 
     &__inner {
@@ -164,7 +171,7 @@ h4.heading {
 
         &:hover,
         &.is-current {
-            color: #fff;
+            color: var(--color-accent);
             box-shadow: none;
         }
     }
@@ -209,21 +216,21 @@ h4.heading {
         font: inherit;
         line-height: 1;
         color: inherit;
-        background: transparent;
-        border: 1px solid rgb(255 255 255 / 60%);
-        border-radius: 0.375rem;
+        background: #fff;
+        border: 1px solid var(--color-border);
+        border-radius: 0.5rem;
         cursor: pointer;
 
         &:hover {
-            background: rgb(255 255 255 / 14%);
+            border-color: var(--color-navy);
         }
 
         // Stan wciśnięty niesie informację, więc nie opieramy go na samym
         // kolorze — wciśnięty przycisk jest wypełniony i pogrubiony.
         &[aria-pressed='true'] {
-            background: #fff;
-            color: var(--color-navy);
-            border-color: #fff;
+            background: var(--color-navy);
+            color: #fff;
+            border-color: var(--color-navy);
             font-weight: 700;
         }
     }
@@ -318,6 +325,7 @@ h4.heading {
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        flex: 0 0 auto;
         width: 2.75rem;
         height: 2.75rem;
         border-radius: 50%;
@@ -340,7 +348,7 @@ h4.heading {
         font-size: var(--text-small);
         color: var(--color-text);
         background: transparent;
-        border: 1px solid var(--color-border);
+        border: 1px solid var(--color-button-border);
         border-radius: var(--radius-pill);
         cursor: pointer;
 

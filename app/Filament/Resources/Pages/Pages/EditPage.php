@@ -10,6 +10,7 @@ use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
+use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 
 /**
@@ -24,6 +25,18 @@ use Filament\Support\Icons\Heroicon;
 class EditPage extends EditRecord
 {
     protected static string $resource = PageResource::class;
+
+    /**
+     * Ekran edycji na całą szerokość okna.
+     *
+     * Edytor bloków to siatka kafli. W domyślnej, wąskiej kolumnie
+     * układały się w słupek i trzeba je było przewijać, choć na stronie
+     * stoją obok siebie — a po prawej zostawało puste pole.
+     */
+    public function getMaxContentWidth(): Width
+    {
+        return Width::Full;
+    }
 
     protected function getHeaderActions(): array
     {

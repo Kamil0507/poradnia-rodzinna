@@ -1,23 +1,20 @@
 // Opieka koordynowana — wyróżniony box z listą specjalizacji.
 
 .care {
-    padding-block: var(--space-l);
+    padding-block: var(--space-section) 0;
 
     &__box {
         display: grid;
         gap: var(--space-l);
         padding: var(--space-l);
         background: var(--color-surface);
-        border-radius: var(--radius-lg);
+        border-radius: var(--radius-xl);
     }
 
-    &__label {
-        margin: 0 0 var(--space-s);
-        font-size: 0.8125rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--color-accent);
+    // Nadtytuł „OPIEKA KOORDYNOWANA" korzysta ze wspólnego komponentu
+    // .eyebrow — ten sam wygląd co nad hero, jedna definicja.
+    .eyebrow {
+        margin-bottom: var(--space-s);
     }
 
     &__lead {

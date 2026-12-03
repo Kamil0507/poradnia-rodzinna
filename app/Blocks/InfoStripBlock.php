@@ -56,6 +56,8 @@ final class InfoStripBlock extends Block
             Repeater::make('items')
                 ->hiddenLabel()
                 ->addActionLabel('Dodaj kafel')
+                // Kafle leżą obok siebie, tak jak na stronie.
+                ->grid(2)
                 ->itemLabel(fn (array $state): ?string => $state['title'] ?? null)
                 ->collapsible()
                 ->collapsed()

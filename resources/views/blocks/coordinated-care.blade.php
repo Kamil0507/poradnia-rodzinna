@@ -4,8 +4,8 @@
             <div class="care__content">
                 @if ($label !== '')
                     {{-- Nadtytuł wizualny, nie nagłówek — struktura dokumentu
-                         zostaje nietknięta. --}}
-                    <p class="care__label">{{ $label }}</p>
+                         zostaje nietknięta. Ten sam komponent co nad hero. --}}
+                    <p class="eyebrow">{{ $label }}</p>
                 @endif
 
                 <x-ui.heading :level="$level" class="care__heading">{{ $heading }}</x-ui.heading>

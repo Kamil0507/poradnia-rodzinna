@@ -36,9 +36,14 @@ class PageForm
     public static function configure(Schema $schema): Schema
     {
         return $schema
+            // Jedna kolumna sekcji. Domyślnie Filament stawiał je obok
+            // siebie i edytor bloków dostawał połowę ekranu — kafle
+            // układały się w wąski słupek, choć na stronie stoją w rzędzie.
+            ->columns(1)
             ->components([
                 Section::make('Nazwa i adres')
                     ->columns(2)
+                    ->columnSpanFull()
                     ->schema([
                         TextInput::make('title')
                             ->label('Tytuł strony')
@@ -93,6 +98,7 @@ class PageForm
                     ]),
 
                 Section::make('Treść strony')
+                    ->columnSpanFull()
                     ->description('Strona składa się z klocków. Dodaj klocek, wpisz tekst, '
                         .'wybierz zdjęcie. Kolejność zmieniasz przeciągając za uchwyt po lewej. '
                         .'Zapis nie zmienia jeszcze tego, co widzą odwiedzający — do tego służy '
@@ -116,6 +122,7 @@ class PageForm
                     ]),
 
                 Section::make('Co widać w Google i na Facebooku')
+                    ->columnSpanFull()
                     ->description('Wszystko tu jest opcjonalne. Puste pola uzupełniamy sami '
                         .'na podstawie tytułu i treści strony — jeśli nie masz pewności, '
                         .'nie wypełniaj.')

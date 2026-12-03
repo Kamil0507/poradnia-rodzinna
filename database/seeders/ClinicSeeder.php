@@ -140,7 +140,8 @@ class ClinicSeeder extends Seeder
     {
         return $this->block('hero', [
             'eyebrow' => 'Tomaszów Lubelski · Podhorce · Krynice · Jarczów',
-            'heading' => 'Opieka medyczna dla całej rodziny',
+            'heading' => 'Opieka medyczna',
+            'heading_accent' => 'dla całej rodziny',
             'lead' => 'Lekarz rodzinny, poradnie specjalistyczne i laboratorium '
                 .'na miejscu — wszystko w jednym budynku w Tomaszowie Lubelskim.',
             'image_caption' => 'Zdjęcie tymczasowe – sprzed remontu',

@@ -68,6 +68,7 @@ final class CoordinatedCareBlock extends Block
             Repeater::make('items')
                 ->label('Specjalizacje')
                 ->addActionLabel('Dodaj specjalizację')
+                ->grid(3)
                 ->itemLabel(fn (array $state): ?string => $state['name'] ?? null)
                 ->reorderableWithDragAndDrop()
                 ->defaultItems(0)

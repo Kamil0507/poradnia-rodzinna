@@ -62,6 +62,7 @@ final class LocationsBlock extends Block
             Repeater::make('items')
                 ->label('Placówki')
                 ->addActionLabel('Dodaj placówkę')
+                ->grid(2)
                 ->itemLabel(fn (array $state): ?string => $state['name'] ?? null)
                 ->collapsible()
                 ->collapsed()

@@ -6,6 +6,7 @@ namespace App\Filament\Resources\Pages\Pages;
 
 use App\Filament\Resources\Pages\PageResource;
 use Filament\Resources\Pages\CreateRecord;
+use Filament\Support\Enums\Width;
 
 /**
  * Nowa strona.
@@ -16,6 +17,12 @@ use Filament\Resources\Pages\CreateRecord;
 class CreatePage extends CreateRecord
 {
     protected static string $resource = PageResource::class;
+
+    /** Ta sama szerokość co ekran edycji — patrz EditPage. */
+    public function getMaxContentWidth(): Width
+    {
+        return Width::Full;
+    }
 
     protected function getRedirectUrl(): string
     {

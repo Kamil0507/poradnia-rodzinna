@@ -61,6 +61,18 @@ abstract class Block
         return 'Treść';
     }
 
+    /**
+     * Widok ze szkicem układu, pokazywany w panelu po najechaniu na blok.
+     *
+     * Ta sama kaskada co przy widoku frontu: najpierw wersja projektu
+     * ('blocks.previews.hero'), a gdy jej nie ma — wersja core. Blok,
+     * który szkicu nie ma, po prostu go nie pokazuje.
+     */
+    public function previewView(): string
+    {
+        return 'blocks.previews.'.$this->type();
+    }
+
     public function icon(): string|Heroicon|null
     {
         return null;

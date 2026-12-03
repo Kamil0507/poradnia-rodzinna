@@ -63,6 +63,7 @@ final class ClinicsGridBlock extends Block
             Repeater::make('items')
                 ->label('Poradnie')
                 ->addActionLabel('Dodaj poradnię')
+                ->grid(3)
                 ->itemLabel(fn (array $state): ?string => $state['link']['label'] ?? null)
                 ->collapsible()
                 ->collapsed()

@@ -39,5 +39,9 @@ class DatabaseSeeder extends Seeder
         // Nadpisuje stronę główną układem z makiet klienta. Reszta danych
         // demonstracyjnych CMS-a (podstrony, media, menu) zostaje.
         $this->call(ClinicSeeder::class);
+
+        // Szkic z jednym egzemplarzem każdego klocka — ściągawka dla
+        // redakcji, nie strona dla odwiedzających.
+        $this->call(BlockShowcaseSeeder::class);
     }
 }

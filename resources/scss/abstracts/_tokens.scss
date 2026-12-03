@@ -1,8 +1,10 @@
 // Tokeny designu realizacji „Poradnia Rodzinna".
 //
-// Wartości wprost z arkusza „Komponenty i bloki" (SYSTEM PROJEKTU · WCAG 2.1 AA),
-// po uwagach z 11.11.2026: tła białe, sekcje oddzielamy bardzo jasną szarością,
-// beż i błękit mglisty wypadły z palety. Zostają bordo i granat.
+// Wartości wprost z arkusza „Komponenty i bloki" (SYSTEM PROJEKTU · WCAG 2.1 AA)
+// i z makiet wariantu A3: tła białe, sekcje oddzielamy bardzo jasną szarością,
+// beż i błękit mglisty wypadły z palety. Zostają bordo i granat. Hero ma
+// biały welon na zdjęciu zamiast granatowego, krawędzie są łagodniejsze,
+// a sekcje mają więcej powietrza (7 rem zamiast 3).
 //
 // Arkusz oznacza paletę jako „Ustawione w kodzie" — czyli to jest jej źródło
 // prawdy, a redaktor nie wybiera kolorów bloków.
@@ -23,17 +25,30 @@
     --color-card: #ffffff;
 
     // Bardzo jasna szarość — jedyny sposób oddzielania sekcji
-    // (opieka koordynowana, box godzin pobrań). Granat na niej 12,0:1.
-    --color-surface: #f2f4f6;
+    // (opieka koordynowana, box godzin pobrań). Granat na niej 12,2:1.
+    --color-surface: #f6f7f8;
+
+    // Tło paska dostępności nad nagłówkiem. W A3 jest jasny, nie granatowy.
+    --color-topbar: #f7f8fa;
 
     --color-text: var(--color-navy);
     --color-muted: #4a5b6e;
 
-    // Dwa osobne szare. Ramka elementu klikalnego musi być widoczna dla
-    // osoby słabowidzącej — WCAG 1.4.11 wymaga 3:1, ta ma 3,3:1 na bieli.
-    // Linia podziału nie niesie informacji, więc może być jasna.
+    // Trzy szare, nie jedno.
+    //
+    // --color-border to obrys elementu KLIKALNEGO. Makieta A3 rysuje go
+    // tym samym jasnym szarym co linie podziału, ale wtedy kontrast
+    // spada do 1,1:1, a WCAG 1.4.11 wymaga 3:1 dla granic kontrolek —
+    // to zresztą był warunek wpisany w uwagi do A2. Zostaje 3,3:1.
     --color-border: #868f9b;
-    --color-divider: #e3e6ea;
+
+    // Linia podziału i obrys kart, które nie są klikalne. Tu nic nie
+    // stoi na przeszkodzie, żeby była tak jasna jak na makiecie.
+    --color-divider: #e8ebef;
+
+    // Obrys przycisku drugorzędnego — razem z granatowym napisem
+    // w środku element jest czytelny, więc krawędź może być jasna.
+    --color-button-border: #d5dce4;
 
     // Manrope wg arkusza, hostowany lokalnie — patrz base/_fonts.scss.
     --font-sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -53,6 +68,9 @@
     --text-h2: clamp(2rem, 4vw, 2.75rem);
     --text-h1: clamp(2.5rem, 6vw, 4.125rem);
 
+    // Nadtytuł sekcji: wersaliki z kreską przed tekstem.
+    --text-eyebrow: 0.9375rem;
+
     --container: 75rem;
     --gutter: 1.25rem;
 
@@ -61,8 +79,12 @@
     --space-l: 3rem;
     --space-xl: 5rem;
 
-    --radius: 0.75rem;
-    --radius-lg: 1.25rem;
+    // Odstęp między sekcjami strony. A3 daje im dużo powietrza.
+    --space-section: 7rem;
+
+    --radius: 1rem;
+    --radius-lg: 1.75rem;
+    --radius-xl: 2.25rem;
     --radius-pill: 999px;
 
     // Cel dotykowy min. 44 × 44 px, przyciski min. 54 px wysokości.

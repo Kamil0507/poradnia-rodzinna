@@ -1,15 +1,14 @@
 {{--
-    Hero realizacji „Poradnia Rodzinna" — nadpisuje widok core
+    Hero realizacji „Poradnia Rodzinna", wariant A3 — nadpisuje widok core
     (cms::blocks.hero) samym faktem istnienia tego pliku.
 
-    Zdjęcie idzie na całą szerokość i jest przykryte granatowym
-    gradientem, bo makieta wymaga białego tekstu na fotografii budynku.
-    Gradient jest najciemniejszy tam, gdzie leży treść, żeby kontrast
-    trzymał 4,5:1 niezależnie od tego, jakie zdjęcie wgra redakcja —
-    to była jedna z uwag do projektu.
+    Zdjęcie idzie na całą szerokość, a tekst leży na białym welonie
+    wyciągniętym od lewej. Welon jest nieprzezroczysty pod samą treścią,
+    więc kontrast liter trzyma się niezależnie od tego, jaką fotografię
+    wgra redakcja. Po prawej zdjęcie zostaje w kolorze.
 
-    Na wąskich ekranach treść ląduje pod zdjęciem (również z uwag),
-    więc nie polegamy na czytelności tekstu na małej fotografii.
+    Na wąskich ekranach treść ląduje pod zdjęciem, bo tekst na małej
+    fotografii jest nieczytelny niezależnie od welonu.
 --}}
 <section @class(['hero', 'hero--centered' => $variant->modifier() === 'centered'])>
     @if ($image)
@@ -30,10 +29,12 @@
             @if ($eyebrow !== '')
                 {{-- Nadtytuł wizualny, nie nagłówek — struktura dokumentu
                      zostaje nietknięta. --}}
-                <p class="hero__eyebrow">{{ $eyebrow }}</p>
+                <p class="eyebrow">{{ $eyebrow }}</p>
             @endif
 
-            <x-ui.heading :level="$level" class="hero__heading">{{ $heading }}</x-ui.heading>
+            <x-ui.heading :level="$level" class="hero__heading">
+                {{ $heading }}@if ($headingAccent !== '') <span class="hero__accent">{{ $headingAccent }}</span>@endif
+            </x-ui.heading>
 
             @if ($lead !== '')
                 <p class="hero__lead">{{ $lead }}</p>

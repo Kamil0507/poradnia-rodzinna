@@ -79,6 +79,7 @@ final class LabBlock extends Block
             Repeater::make('links')
                 ->label('Odnośniki')
                 ->addActionLabel('Dodaj odnośnik')
+                ->grid(2)
                 ->itemLabel(fn (array $state): ?string => $state['link']['label'] ?? null)
                 ->reorderableWithDragAndDrop()
                 ->defaultItems(0)

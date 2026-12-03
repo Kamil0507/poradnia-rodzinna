@@ -1,7 +1,7 @@
 // Laboratorium partnera.
 
 .lab {
-    padding-block: var(--space-l);
+    padding-block: var(--space-section) 0;
 
     &__card {
         display: grid;
@@ -36,9 +36,9 @@
     }
 
     &__hours {
-        padding: var(--space-m);
+        padding: var(--space-l) var(--space-m);
         background: var(--color-surface);
-        border-radius: var(--radius);
+        border-radius: var(--radius-lg);
         text-align: center;
     }
 
