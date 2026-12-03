@@ -12,6 +12,7 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Fieldset;
 use Filament\Support\Icons\Heroicon;
 
 /**
@@ -102,6 +103,54 @@ final class PageHeaderBlock extends Block
 
             LinkField::make('cta', 'Przycisk główny'),
             LinkField::make('cta_secondary', 'Przycisk dodatkowy'),
+
+            Fieldset::make('Diagram obok nagłówka (opcjonalny)')
+                ->columns(2)
+                ->schema([
+                    TextInput::make('ring_center')
+                        ->label('Napis w środku koła')
+                        ->placeholder('Lekarz rodzinny')
+                        ->maxLength(60),
+
+                    TextInput::make('ring_center_note')
+                        ->label('Drugi wiersz w środku')
+                        ->placeholder('plan opieki IPOM')
+                        ->maxLength(60),
+
+                    Textarea::make('ring_alt')
+                        ->label('Opis diagramu dla osób niewidomych')
+                        ->helperText('Jedno zdanie o tym, co diagram pokazuje. Bez niego '
+                            .'diagram się nie wyświetli — obrazek bez opisu jest dla '
+                            .'czytnika ekranu ścianą milczenia.')
+                        ->rows(2)
+                        ->maxLength(300)
+                        ->columnSpanFull(),
+
+                    Repeater::make('ring')
+                        ->label('Punkty dookoła')
+                        ->helperText('Rozkładają się równo na okręgu. Najlepiej wygląda '
+                            .'od trzech do sześciu.')
+                        ->addActionLabel('Dodaj punkt')
+                        ->itemLabel(fn (array $state): ?string => $state['name'] ?? null)
+                        ->reorderableWithDragAndDrop()
+                        ->defaultItems(0)
+                        ->maxItems(8)
+                        ->grid(2)
+                        ->columns(2)
+                        ->schema([
+                            Select::make('icon')
+                                ->label('Ikona')
+                                ->options(Icon::class)
+                                ->native(false),
+
+                            TextInput::make('name')
+                                ->label('Nazwa')
+                                ->required()
+                                ->maxLength(60),
+                        ])
+                        ->columnSpanFull(),
+                ])
+                ->columnSpanFull(),
         ];
     }
 
@@ -125,6 +174,21 @@ final class PageHeaderBlock extends Block
                 ->values(),
             'cta' => $data->link('cta'),
             'ctaSecondary' => $data->link('cta_secondary'),
+            'ringCenter' => $data->string('ring_center'),
+            'ringCenterNote' => $data->string('ring_center_note'),
+            // Diagram bez opisu alternatywnego w ogóle się nie renderuje.
+            // Lepiej, żeby redakcja zobaczyła brak obrazka i uzupełniła opis,
+            // niż żeby część odwiedzających dostała treść, której nie widzi.
+            'ringAlt' => $data->string('ring_alt'),
+            'ring' => $data->string('ring_alt') === ''
+                ? collect()
+                : $data->items('ring')
+                    ->map(fn (BlockData $item): array => [
+                        'icon' => $item->enum('icon', Icon::class),
+                        'name' => $item->string('name'),
+                    ])
+                    ->filter(fn (array $item): bool => $item['name'] !== '')
+                    ->values(),
             'level' => $context->headingLevel(),
         ];
     }

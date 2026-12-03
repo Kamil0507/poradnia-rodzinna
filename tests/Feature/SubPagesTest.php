@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Cms\Pages\Page;
 use App\Lab\LabTest;
 use Database\Seeders\CoordinatedCarePageSeeder;
 use Database\Seeders\LabPageSeeder;
@@ -40,6 +41,48 @@ final class SubPagesTest extends TestCase
             ->assertOk()
             ->assertSee('Ścieżka nawigacji')
             ->assertSee('Strona główna');
+    }
+
+    /**
+     * Diagram jest JEDNYM obrazem z opisem, a nie listą słów.
+     *
+     * Bez tego czytnik ekranu przeczytałby „Kardiologia Diabetologia
+     * Endokrynologia Pulmonologia Nefrologia Lekarz rodzinny" i nic by
+     * z tego nie wynikało — informacją jest tu układ, nie same nazwy.
+     */
+    public function test_diagram_ma_opis_tekstowy_i_ukryte_wnetrze(): void
+    {
+        $this->seed(CoordinatedCarePageSeeder::class);
+
+        $html = $this->get('/'.CoordinatedCarePageSeeder::SLUG)->assertOk()->getContent();
+
+        $this->assertStringContainsString('role="img"', $html);
+        $this->assertStringContainsString(
+            'aria-label="Lekarz rodzinny koordynuje opiekę w pięciu obszarach',
+            $html,
+        );
+        $this->assertStringContainsString('page-header__ring-center', $html);
+        $this->assertSame(5, substr_count($html, 'page-header__ring-item'));
+    }
+
+    public function test_diagram_bez_opisu_wcale_sie_nie_renderuje(): void
+    {
+        $this->seed(CoordinatedCarePageSeeder::class);
+
+        $page = Page::query()
+            ->where('slug', CoordinatedCarePageSeeder::SLUG)
+            ->firstOrFail();
+
+        $content = $page->published_content;
+        $content[0]['data']['ring_alt'] = '';
+        $page->update(['content' => $content, 'published_content' => $content]);
+
+        $html = $this->get('/'.CoordinatedCarePageSeeder::SLUG)->assertOk()->getContent();
+
+        // Lepiej, żeby redakcja zobaczyła brak obrazka i uzupełniła opis,
+        // niż żeby część odwiedzających dostała treść, której nie widzi.
+        $this->assertStringNotContainsString('page-header__ring-item', $html);
+        $this->assertStringContainsString('Opieka koordynowana', $html);
     }
 
     public function test_laboratorium_pokazuje_katalog_badan(): void

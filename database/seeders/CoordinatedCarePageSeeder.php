@@ -62,6 +62,17 @@ class CoordinatedCarePageSeeder extends Seeder
             ],
             'cta' => $this->phoneLink('Zadzwoń do rejestracji'),
             'cta_secondary' => $this->urlLink('Jak skorzystać – 3 kroki', '#kroki'),
+            'ring_center' => 'Lekarz rodzinny',
+            'ring_center_note' => 'plan opieki IPOM',
+            'ring_alt' => 'Lekarz rodzinny koordynuje opiekę w pięciu obszarach: '
+                .'kardiologia, diabetologia, endokrynologia, pulmonologia i nefrologia.',
+            'ring' => [
+                ['icon' => 'heart', 'name' => 'Kardiologia'],
+                ['icon' => 'drop', 'name' => 'Diabetologia'],
+                ['icon' => 'stethoscope', 'name' => 'Endokrynologia'],
+                ['icon' => 'pulse', 'name' => 'Pulmonologia'],
+                ['icon' => 'lab', 'name' => 'Nefrologia'],
+            ],
         ]);
     }
 
