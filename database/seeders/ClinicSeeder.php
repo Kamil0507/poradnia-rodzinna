@@ -146,11 +146,7 @@ class ClinicSeeder extends Seeder
                 .'na miejscu — wszystko w jednym budynku w Tomaszowie Lubelskim.',
             'image_caption' => 'Zdjęcie tymczasowe – sprzed remontu',
             'variant' => 'default',
-            'image' => [
-                'media_id' => MediaItem::query()->value('id'),
-                'alt_override' => null,
-                'decorative' => false,
-            ],
+            'image' => $this->photo(ClinicPhotosSeeder::BUILDING),
             'cta' => $this->phoneLink('Zadzwoń do rejestracji'),
             'cta_secondary' => $this->urlLink('Nasze poradnie', '#poradnie'),
             'phone_note' => 'Rejestracja telefoniczna: '.self::PHONE,
@@ -297,7 +293,7 @@ class ClinicSeeder extends Seeder
             'heading' => 'Laboratorium Vilab na miejscu',
             'text' => 'Krew i inne próbki oddasz w budynku przychodni przy '
                 .'ul. Janusza Petera 3. Badania na skierowanie lekarza i odpłatnie.',
-            'logo' => ['media_id' => null, 'alt_override' => null, 'decorative' => false],
+            'logo' => $this->photo(ClinicPhotosSeeder::VILAB_LOGO),
             'hours_label' => 'Godziny pobrań',
             'hours' => '7:00–9:30',
             'hours_note' => 'Sprawdź, czy Twoje badanie wymaga przyjścia na czczo.',
@@ -321,11 +317,7 @@ class ClinicSeeder extends Seeder
         return $this->block('text-image', [
             'heading' => 'Twój lekarz rodzinny na każdym etapie życia',
             'image_position' => 'right',
-            'image' => [
-                'media_id' => MediaItem::query()->value('id'),
-                'alt_override' => 'Logopeda podczas zajęć z dzieckiem',
-                'decorative' => false,
-            ],
+            'image' => $this->photo(ClinicPhotosSeeder::SPEECH_THERAPY),
             'text' => [
                 'type' => 'doc',
                 'content' => [
@@ -402,6 +394,23 @@ class ClinicSeeder extends Seeder
     private function block(string $type, array $data): array
     {
         return ['type' => $type, 'data' => $data];
+    }
+
+    /**
+     * Zdjęcie z biblioteki, szukane po tytule.
+     *
+     * Brak pliku nie jest błędem — blok po prostu wyrenderuje się
+     * bez obrazu, zamiast wywracać seeder na świeżej instalacji.
+     *
+     * @return array<string, mixed>
+     */
+    private function photo(string $title): array
+    {
+        return [
+            'media_id' => MediaItem::query()->where('title', $title)->value('id'),
+            'alt_override' => null,
+            'decorative' => false,
+        ];
     }
 
     /** @return array<string, mixed> */

@@ -36,6 +36,10 @@ class DatabaseSeeder extends Seeder
 
         $this->call(CmsPocSeeder::class);
 
+        // Zdjęcia muszą być w bibliotece, zanim treść strony się do nich
+        // odwoła — ClinicSeeder szuka ich po tytule.
+        $this->call(ClinicPhotosSeeder::class);
+
         // Nadpisuje stronę główną układem z makiet klienta. Reszta danych
         // demonstracyjnych CMS-a (podstrony, media, menu) zostaje.
         $this->call(ClinicSeeder::class);
