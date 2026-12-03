@@ -35,6 +35,12 @@ return [
         App\Blocks\CoordinatedCareBlock::class,
         App\Blocks\LabBlock::class,
         App\Blocks\ContactDetailsBlock::class,
+        App\Blocks\PageHeaderBlock::class,
+        App\Blocks\StepsBlock::class,
+        App\Blocks\CardsBlock::class,
+        App\Blocks\ListCardsBlock::class,
+        App\Blocks\EasyReadBlock::class,
+        App\Blocks\LabCatalogBlock::class,
 
         // --- OVERRIDE: Hero z dwoma przyciskami i linią telefonu.
         //     Ten sam type 'hero', więc podmienia blok z biblioteki core. ---

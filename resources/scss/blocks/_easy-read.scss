@@ -1,0 +1,67 @@
+// Tekst łatwy do czytania. Jedno zdanie w wierszu, duży odstęp,
+// bez ściany tekstu — to sedno tej formy, nie ozdoba.
+
+.easy-read {
+    padding-block: var(--space-section) 0;
+
+    &__card {
+        padding: var(--space-l);
+        border: 1px solid var(--color-divider);
+        border-radius: var(--radius-lg);
+        background: var(--color-card);
+    }
+
+    &__head {
+        display: flex;
+        align-items: center;
+        gap: var(--space-s);
+        margin-bottom: var(--space-m);
+    }
+
+    &__tag {
+        flex: 0 0 auto;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.375rem;
+        background: var(--color-navy);
+        color: #fff;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+    }
+
+    &__heading {
+        margin: 0;
+        font-size: var(--text-h3);
+    }
+
+    &__list {
+        display: grid;
+        gap: var(--space-m);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__item {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-s);
+        line-height: 1.7;
+    }
+
+    &__icon {
+        flex: 0 0 auto;
+        width: 1.5rem;
+        height: 1.5rem;
+        margin-top: 0.1875rem;
+        color: var(--color-accent);
+    }
+
+    &__more {
+        margin: var(--space-l) 0 0;
+
+        a {
+            color: var(--color-accent);
+        }
+    }
+}

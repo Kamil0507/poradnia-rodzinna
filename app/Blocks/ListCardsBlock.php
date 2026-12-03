@@ -1,0 +1,134 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Blocks;
+
+use App\Cms\Blocks\Block;
+use App\Cms\Blocks\BlockContext;
+use App\Cms\Blocks\BlockData;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Support\Icons\Heroicon;
+
+/**
+ * Karty z wypunktowaniem — obszar, a pod nim lista rzeczy, które obejmuje.
+ *
+ * Pozycje listy wpisuje się po jednej w linii, a nie w zagnieżdżonym
+ * repeaterze: przy pięciu kartach po cztery pozycje redakcja klikałaby
+ * dwadzieścia razy „dodaj", zamiast wpisać tekst z klawiatury.
+ */
+final class ListCardsBlock extends Block
+{
+    public function type(): string
+    {
+        return 'list-cards';
+    }
+
+    public function label(): string
+    {
+        return 'Karty z wypunktowaniem';
+    }
+
+    public function icon(): Heroicon
+    {
+        return Heroicon::OutlinedRectangleStack;
+    }
+
+    public function group(): string
+    {
+        return 'Bloki Poradni';
+    }
+
+    public function schema(): array
+    {
+        return [
+            TextInput::make('heading')
+                ->label('Nagłówek')
+                ->required()
+                ->maxLength(140)
+                ->columnSpanFull(),
+
+            Textarea::make('lead')
+                ->label('Tekst pod nagłówkiem')
+                ->rows(2)
+                ->maxLength(300)
+                ->columnSpanFull(),
+
+            Repeater::make('items')
+                ->label('Karty')
+                ->addActionLabel('Dodaj kartę')
+                ->itemLabel(fn (array $state): ?string => $state['title'] ?? null)
+                ->collapsible()
+                ->collapsed()
+                ->reorderableWithDragAndDrop()
+                ->minItems(1)
+                ->defaultItems(1)
+                ->grid(2)
+                ->schema([
+                    Select::make('icon')
+                        ->label('Ikona')
+                        ->options(Icon::class)
+                        ->native(false),
+
+                    TextInput::make('title')
+                        ->label('Nazwa')
+                        ->required()
+                        ->maxLength(120),
+
+                    Textarea::make('bullets')
+                        ->label('Pozycje listy')
+                        ->helperText('Po jednej w linii. Puste linie pomijamy.')
+                        ->rows(4)
+                        ->maxLength(600)
+                        ->columnSpanFull(),
+
+                    Textarea::make('note')
+                        ->label('Uwaga pod listą')
+                        ->rows(2)
+                        ->maxLength(240)
+                        ->columnSpanFull(),
+                ])
+                ->columnSpanFull(),
+        ];
+    }
+
+    public function itemLabel(array $state): ?string
+    {
+        return $state['heading'] ?? null;
+    }
+
+    public function data(BlockData $data, BlockContext $context): array
+    {
+        return [
+            'heading' => $data->string('heading'),
+            'lead' => $data->string('lead'),
+            'items' => $data->items('items')
+                ->map(fn (BlockData $item): array => [
+                    'icon' => $item->enum('icon', Icon::class),
+                    'title' => $item->string('title'),
+                    'bullets' => self::lines($item->string('bullets')),
+                    'note' => $item->string('note'),
+                ])
+                ->filter(fn (array $item): bool => $item['title'] !== '')
+                ->values(),
+            'level' => $context->headingLevel(),
+            'cardLevel' => $context->subHeadingLevel(),
+        ];
+    }
+
+    /**
+     * Tekst z pola wielolinijkowego na listę pozycji.
+     *
+     * @return array<int, string>
+     */
+    private static function lines(string $text): array
+    {
+        return array_values(array_filter(array_map(
+            static fn (string $line): string => trim($line),
+            preg_split('/\R/', $text) ?: [],
+        ), static fn (string $line): bool => $line !== ''));
+    }
+}

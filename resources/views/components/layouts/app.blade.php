@@ -164,6 +164,20 @@
         </div>
     </header>
 
+    @if ($page && $page->slug !== (string) config('cms.home_slug'))
+        {{-- Ścieżka powrotu. Model stron jest płaski, więc poziomy są
+             dwa: strona główna i ta, na której stoimy. Ostatni element
+             nie jest odnośnikiem — prowadziłby tam, gdzie już jesteśmy. --}}
+        <nav class="breadcrumbs" aria-label="Ścieżka nawigacji">
+            <div class="container">
+                <ol class="breadcrumbs__list">
+                    <li><a href="{{ url('/') }}">Strona główna</a></li>
+                    <li aria-current="page">{{ $page->title }}</li>
+                </ol>
+            </div>
+        </nav>
+    @endif
+
     <main id="main">
         {{ $slot }}
     </main>

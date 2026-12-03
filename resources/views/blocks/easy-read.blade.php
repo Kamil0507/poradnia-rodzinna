@@ -1,0 +1,45 @@
+{{--
+    Tekst łatwy do czytania.
+
+    Plakietka „ETR" jest wizualna, ale nie zostaje sama: obok niej
+    w .sr-only leży pełna nazwa, bo trzyliterowy skrót nic nie mówi
+    osobie, która słucha strony.
+--}}
+<section class="easy-read" aria-labelledby="etr-heading">
+    <div class="container">
+        <div class="easy-read__card">
+            <div class="easy-read__head">
+                <span class="easy-read__tag" aria-hidden="true">ETR</span>
+                <span class="sr-only">Tekst łatwy do czytania:</span>
+
+                <x-ui.heading :level="$level" id="etr-heading" class="easy-read__heading">{{ $heading }}</x-ui.heading>
+            </div>
+
+            @if ($items->isNotEmpty())
+                <ul class="easy-read__list">
+                    @foreach ($items as $item)
+                        <li class="easy-read__item">
+                            @if ($item['icon'])
+                                <x-ui.icon :name="$item['icon']->value" class="easy-read__icon" />
+                            @endif
+
+                            <span>{{ $item['text'] }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+
+            @if ($link)
+                <p class="easy-read__more">
+                    <a
+                        href="{{ $link->href }}"
+                        @if ($link->target())
+                            target="{{ $link->target() }}"
+                            rel="{{ $link->rel() }}"
+                        @endif
+                    >{{ $link->label }}</a>
+                </p>
+            @endif
+        </div>
+    </div>
+</section>

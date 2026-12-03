@@ -17,6 +17,29 @@
         max-width: 48rem;
     }
 
+    // Wariant granatowy: ten sam układ, odwrócone kolory. Przycisk
+    // robi się biały, bo bordo na granacie ma 1,6:1 i znika.
+    &--navy &__inner {
+        background: var(--color-navy);
+        color: #fff;
+    }
+
+    &--navy &__lead {
+        color: rgb(255 255 255 / 82%);
+    }
+
+    &--navy .btn--primary {
+        background: #fff;
+        border-color: #fff;
+        color: var(--color-navy);
+
+        &:hover {
+            background: var(--color-surface);
+            border-color: var(--color-surface);
+            color: var(--color-accent);
+        }
+    }
+
     @media (min-width: 48rem) {
         &__inner {
             flex-direction: row;

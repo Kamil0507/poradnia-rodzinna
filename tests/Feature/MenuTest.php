@@ -92,8 +92,8 @@ final class MenuTest extends TestCase
         $html = $this->get('/o-nas')->assertOk()->getContent();
 
         $this->assertStringContainsString('aria-label="Menu główne"', $html);
-        $this->assertStringContainsString('aria-current="page"', $html);
-        $this->assertSame(1, substr_count($html, 'aria-current="page"'));
+        $this->assertStringContainsString('aria-current="page"', $this->mainNav($html));
+        $this->assertSame(1, substr_count($this->mainNav($html), 'aria-current="page"'));
     }
 
     public function test_rodzic_biezacej_podstrony_jest_podswietlony(): void
@@ -120,7 +120,7 @@ final class MenuTest extends TestCase
             '/aria-current="page"[^>]*>Kontakt</',
             $html,
         );
-        $this->assertSame(1, substr_count($html, 'aria-current="page"'));
+        $this->assertSame(1, substr_count($this->mainNav($html), 'aria-current="page"'));
     }
 
     /**
@@ -145,7 +145,7 @@ final class MenuTest extends TestCase
 
         $html = $this->get('/o-nas')->assertOk()->getContent();
 
-        $this->assertStringNotContainsString('aria-current="page"', $html);
+        $this->assertStringNotContainsString('aria-current="page"', $this->mainNav($html));
     }
 
     public function test_odnosnik_do_strony_glownej_jest_oznaczany_na_stronie_glownej(): void
@@ -194,7 +194,29 @@ final class MenuTest extends TestCase
 
         $html = $this->get('/o-nas')->assertOk()->getContent();
 
-        $this->assertStringNotContainsString('<nav', $html);
+        // Ścieżka nawigacji też jest <nav>, więc pytamy wprost o menu.
+        $this->assertStringNotContainsString('class="nav"', $html);
+    }
+
+    /**
+     * Sam komponent menu, bez reszty strony.
+     *
+     * Podstrony mają też ścieżkę nawigacji, a jej ostatni element nosi
+     * aria-current="page" — tak mówi wzorzec breadcrumbs z WAI-ARIA.
+     * Liczenie tego atrybutu w całym dokumencie mierzyłoby więc dwie
+     * różne rzeczy naraz.
+     */
+    private function mainNav(string $html): string
+    {
+        $start = strpos($html, '<nav class="nav"');
+
+        if ($start === false) {
+            return '';
+        }
+
+        $end = strpos($html, '</nav>', $start);
+
+        return substr($html, $start, $end === false ? null : $end - $start);
     }
 
     /** @param array<int, array<string, mixed>> $items */

@@ -118,3 +118,86 @@ function initMobileNav() {
 
 initAccessibilityBar();
 initMobileNav();
+
+/*
+ * Katalog badań: filtr grup i szukanie po nazwie.
+ *
+ * Cała lista przychodzi z serwera. Tutaj tylko chowamy pozycje, które
+ * nie pasują — bez JS-a strona pokazuje wszystkie badania, co dla
+ * wyszukiwarek i czytników ekranu jest lepsze niż ładowanie listy
+ * skryptem.
+ */
+function initLabCatalog() {
+    const root = document.querySelector('[data-lab-catalog]');
+
+    if (!root) {
+        return;
+    }
+
+    const filters = root.querySelector('[data-lab-filters]');
+    const search = root.querySelector('[data-lab-search]');
+    const items = Array.from(root.querySelectorAll('[data-lab-category]'));
+    const empty = root.querySelector('[data-lab-empty]');
+    const subhead = root.querySelector('[data-lab-subhead]');
+
+    if (items.length === 0) {
+        return;
+    }
+
+    let group = filters?.querySelector('[aria-pressed="true"]')?.dataset.labFilter || 'all';
+
+    function apply() {
+        const phrase = (search?.value || '').trim().toLowerCase();
+        let visible = 0;
+
+        items.forEach((item) => {
+            const matchesGroup = group === 'all'
+                || (group === 'popular' && item.dataset.labPopular === '1')
+                || item.dataset.labCategory === group;
+            // Szukanie zawsze przeszukuje CAŁY katalog: pacjent wpisuje
+            // nazwę badania, a nie nazwę grupy, w której ono leży.
+            const matchesPhrase = phrase === '' || item.dataset.labName.includes(phrase);
+            const show = matchesPhrase && (phrase !== '' || matchesGroup);
+
+            item.hidden = !show;
+
+            if (show) {
+                visible += 1;
+            }
+        });
+
+        if (empty) {
+            empty.hidden = visible > 0;
+        }
+
+        if (subhead) {
+            subhead.hidden = group !== 'popular' || phrase !== '';
+        }
+    }
+
+    if (filters) {
+        filters.hidden = false;
+
+        filters.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-lab-filter]');
+
+            if (!button) {
+                return;
+            }
+
+            group = button.dataset.labFilter;
+
+            filters.querySelectorAll('[data-lab-filter]').forEach((other) => {
+                other.setAttribute('aria-pressed', String(other === button));
+            });
+
+            apply();
+        });
+    }
+
+    search?.addEventListener('input', apply);
+
+    apply();
+}
+
+initLabCatalog();

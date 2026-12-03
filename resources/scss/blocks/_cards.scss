@@ -1,0 +1,76 @@
+// Karty z ikoną — rząd krótkich korzyści. Nad nimi plakietki.
+
+.cards {
+    padding-block: var(--space-section) 0;
+
+    &__head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--space-m);
+        margin-bottom: var(--space-l);
+    }
+
+    &__lead {
+        margin: 0;
+        color: var(--color-muted);
+        max-width: 42rem;
+    }
+
+    &__badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__badge {
+        padding: 0.3125rem 0.75rem;
+        border: 1px solid var(--color-divider);
+        border-radius: var(--radius-pill);
+        background: var(--color-surface);
+        font-size: var(--text-small);
+        color: var(--color-muted);
+    }
+
+    &__list {
+        display: grid;
+        gap: var(--space-m);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__card {
+        padding: var(--space-m);
+        border-radius: var(--radius-lg);
+        background: var(--color-surface);
+    }
+
+    &__icon {
+        width: 1.5rem;
+        height: 1.5rem;
+        color: var(--color-accent);
+        margin-bottom: var(--space-s);
+    }
+
+    &__name {
+        margin: 0 0 0.5rem;
+        font-size: 1.0625rem;
+    }
+
+    &__text {
+        margin: 0;
+        font-size: var(--text-small);
+        color: var(--color-muted);
+    }
+
+    @media (min-width: 48rem) {
+        &__list {
+            grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+        }
+    }
+}

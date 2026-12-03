@@ -8,8 +8,10 @@ use App\Cms\Blocks\Block;
 use App\Cms\Blocks\BlockContext;
 use App\Cms\Blocks\BlockData;
 use App\Cms\Fields\LinkField;
+use App\Cms\Library\Variants\PanelTone;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Support\Icons\Heroicon;
 
 class CtaBlock extends Block
@@ -49,6 +51,15 @@ class CtaBlock extends Block
                 ->maxLength(240)
                 ->columnSpanFull(),
 
+            ToggleButtons::make('tone')
+                ->label('Tło boksu')
+                ->options(PanelTone::class)
+                ->default(PanelTone::Light->value)
+                ->inline()
+                ->grouped()
+                ->required()
+                ->columnSpanFull(),
+
             LinkField::make('link', 'Przycisk', required: true),
         ];
     }
@@ -64,6 +75,7 @@ class CtaBlock extends Block
             'heading' => $data->string('heading'),
             'lead' => $data->string('lead'),
             'link' => $data->link('link'),
+            'tone' => $data->enum('tone', PanelTone::class, PanelTone::Light),
             'level' => $context->headingLevel(),
         ];
     }

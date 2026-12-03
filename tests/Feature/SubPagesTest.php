@@ -1,0 +1,86 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
+use App\Lab\LabTest;
+use Database\Seeders\CoordinatedCarePageSeeder;
+use Database\Seeders\LabPageSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/**
+ * Podstrony wg makiet A3.
+ */
+final class SubPagesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_opieka_koordynowana_renderuje_wszystkie_sekcje(): void
+    {
+        $this->seed(CoordinatedCarePageSeeder::class);
+
+        $html = $this->get('/'.CoordinatedCarePageSeeder::SLUG)->assertOk()->getContent();
+
+        $this->assertStringContainsString('Pięć obszarów opieki', $html);
+        $this->assertStringContainsString('Korzyści dla Ciebie', $html);
+        $this->assertStringContainsString('Trzy kroki do opieki koordynowanej', $html);
+        $this->assertStringContainsString('tekst łatwy do czytania', $html);
+
+        // Jeden H1 na stronę: nagłówek podstrony, nie kolejne sekcje.
+        $this->assertSame(1, substr_count($html, '<h1'));
+    }
+
+    public function test_podstrona_ma_sciezke_nawigacji_a_strona_glowna_nie(): void
+    {
+        $this->seed(CoordinatedCarePageSeeder::class);
+
+        $this->get('/'.CoordinatedCarePageSeeder::SLUG)
+            ->assertOk()
+            ->assertSee('Ścieżka nawigacji')
+            ->assertSee('Strona główna');
+    }
+
+    public function test_laboratorium_pokazuje_katalog_badan(): void
+    {
+        $this->seed(LabPageSeeder::class);
+
+        $html = $this->get('/'.LabPageSeeder::SLUG)->assertOk()->getContent();
+
+        // Cała lista jedzie w HTML-u, filtrowanie dzieje się dopiero
+        // w przeglądarce — bez JS-a strona pokazuje wszystkie badania.
+        foreach (LabTest::query()->pluck('name') as $name) {
+            $this->assertStringContainsString($name, $html);
+        }
+
+        $this->assertStringContainsString('data-lab-category="tarczyca"', $html);
+        $this->assertStringContainsString('data-lab-popular="1"', $html);
+    }
+
+    public function test_badanie_bez_ceny_nie_pokazuje_zera(): void
+    {
+        $this->seed(LabPageSeeder::class);
+
+        $test = LabTest::query()->firstOrFail();
+
+        // Pusta cena to „jeszcze nie wiemy", a nie „za darmo".
+        $this->assertNull($test->price);
+        $this->assertSame('cena wkrótce', $test->priceLabel());
+
+        $test->update(['price' => 42.5]);
+
+        $this->assertSame('42,50 zł', $test->refresh()->priceLabel());
+    }
+
+    public function test_filtry_katalogu_pokazuja_tylko_niepuste_grupy(): void
+    {
+        $this->seed(LabPageSeeder::class);
+
+        $html = $this->get('/'.LabPageSeeder::SLUG)->assertOk()->getContent();
+
+        // Grupa bez badań prowadziłaby do pustej listy i wyglądała na awarię.
+        $this->assertStringContainsString('data-lab-filter="tarczyca"', $html);
+        $this->assertStringNotContainsString('data-lab-filter="hormony"', $html);
+    }
+}

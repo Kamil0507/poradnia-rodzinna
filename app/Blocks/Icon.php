@@ -27,6 +27,14 @@ enum Icon: string implements HasLabel
     case Female = 'female';
     case Speech = 'speech';
     case Pulse = 'pulse';
+    case Bolt = 'bolt';
+    case People = 'people';
+    case Clipboard = 'clipboard';
+    case Document = 'document';
+    case Check = 'check';
+    case Shield = 'shield';
+    case Search = 'search';
+    case Calendar = 'calendar';
 
     public function getLabel(): string
     {
@@ -43,6 +51,14 @@ enum Icon: string implements HasLabel
             self::Female => 'Znak kobiety',
             self::Speech => 'Dymek',
             self::Pulse => 'Linia tętna',
+            self::Bolt => 'Piorun',
+            self::People => 'Zespół',
+            self::Clipboard => 'Plan',
+            self::Document => 'Dokument',
+            self::Check => 'Ptaszek',
+            self::Shield => 'Tarcza',
+            self::Search => 'Lupa',
+            self::Calendar => 'Kalendarz',
         };
     }
 }

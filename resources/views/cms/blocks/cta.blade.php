@@ -2,9 +2,10 @@
     Widok CORE bloku CTA (cms::blocks.cta).
 
     Zmienne z CtaBlock::data():
-      $heading (string), $lead (string), $link (?LinkData), $level (string)
+      $heading (string), $lead (string), $link (?LinkData),
+      $tone (PanelTone), $level (string)
 --}}
-<section class="cta">
+<section class="cta cta--{{ $tone->modifier() }}">
     <div class="container cta__inner">
         <div class="cta__content">
             <x-ui.heading :level="$level" class="cta__heading">{{ $heading }}</x-ui.heading>

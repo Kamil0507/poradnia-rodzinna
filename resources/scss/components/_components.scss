@@ -662,3 +662,31 @@ h4.heading {
         width: 100%;
     }
 }
+
+// --- Ścieżka nawigacji --------------------------------------------------
+
+.breadcrumbs {
+    padding-top: var(--space-m);
+    font-size: var(--text-small);
+
+    &__list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        color: var(--color-muted);
+    }
+
+    // Separator rysowany pseudoelementem, żeby nie trafił do treści
+    // i nie został odczytany przez czytnik ekranu.
+    li + li::before {
+        content: '›';
+        margin-right: 0.5rem;
+    }
+
+    a {
+        color: inherit;
+    }
+}

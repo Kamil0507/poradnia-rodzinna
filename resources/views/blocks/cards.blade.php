@@ -1,0 +1,39 @@
+<section class="cards">
+    <div class="container">
+        <div class="cards__head">
+            <div>
+                <x-ui.heading :level="$level" class="cards__heading">{{ $heading }}</x-ui.heading>
+
+                @if ($lead !== '')
+                    <p class="cards__lead">{{ $lead }}</p>
+                @endif
+            </div>
+
+            @if ($badges->isNotEmpty())
+                <ul class="cards__badges">
+                    @foreach ($badges as $badge)
+                        <li class="cards__badge">{{ $badge }}</li>
+                    @endforeach
+                </ul>
+            @endif
+        </div>
+
+        @if ($items->isNotEmpty())
+            <ul class="cards__list">
+                @foreach ($items as $item)
+                    <li class="cards__card">
+                        @if ($item['icon'])
+                            <x-ui.icon :name="$item['icon']->value" class="cards__icon" />
+                        @endif
+
+                        <x-ui.heading :level="$cardLevel" class="cards__name">{{ $item['title'] }}</x-ui.heading>
+
+                        @if ($item['text'] !== '')
+                            <p class="cards__text">{{ $item['text'] }}</p>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </div>
+</section>

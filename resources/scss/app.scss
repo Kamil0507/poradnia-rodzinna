@@ -14,6 +14,12 @@
 @use 'blocks/faq';
 
 // Bloki tej realizacji.
+@use 'blocks/page-header';
+@use 'blocks/steps';
+@use 'blocks/cards';
+@use 'blocks/list-cards';
+@use 'blocks/easy-read';
+@use 'blocks/lab-catalog';
 @use 'blocks/info-strip';
 @use 'blocks/clinics';
 @use 'blocks/locations';

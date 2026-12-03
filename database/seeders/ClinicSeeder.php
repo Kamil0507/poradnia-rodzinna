@@ -84,8 +84,8 @@ class ClinicSeeder extends Seeder
             'Poradnie specjalistyczne' => '#poradnie',
             'Poradnie POZ' => '#placowki',
             'Profilaktyka i szczepienia' => '#profilaktyka',
-            'Opieka koordynowana' => '#opieka',
-            'Laboratorium Vilab' => '#laboratorium',
+            'Opieka koordynowana' => '/opieka-koordynowana',
+            'Laboratorium Vilab' => '/laboratorium-vilab',
             'Dla pacjenta' => '#dla-pacjenta',
             'Kontakt' => '#kontakt',
         ]);
@@ -100,8 +100,8 @@ class ClinicSeeder extends Seeder
             'Poradnie specjalistyczne' => '#poradnie',
             'Poradnie POZ' => '#placowki',
             'Profilaktyka i szczepienia' => '#profilaktyka',
-            'Opieka koordynowana' => '#opieka',
-            'Laboratorium Vilab' => '#laboratorium',
+            'Opieka koordynowana' => '/opieka-koordynowana',
+            'Laboratorium Vilab' => '/laboratorium-vilab',
             'Dla pacjenta' => '#dla-pacjenta',
             'Kontakt' => '#kontakt',
         ]);
@@ -170,14 +170,14 @@ class ClinicSeeder extends Seeder
                     'title' => 'Opieka koordynowana',
                     'highlight' => '',
                     'text' => 'Badania i konsultacje specjalistów zlecane przez lekarza rodzinnego.',
-                    'link' => $this->urlLink('Opieka koordynowana – jak skorzystać', '#opieka'),
+                    'link' => $this->urlLink('Opieka koordynowana – jak skorzystać', '/opieka-koordynowana'),
                 ],
                 [
                     'icon' => 'lab',
                     'title' => 'Laboratorium Vilab',
                     'highlight' => '7:00–9:30',
                     'text' => 'Pobrania materiału w budynku przychodni.',
-                    'link' => $this->urlLink('Przygotowanie do badań', '#laboratorium'),
+                    'link' => $this->urlLink('Przygotowanie do badań', '/laboratorium-vilab'),
                 ],
                 [
                     'icon' => 'accessibility',
@@ -281,7 +281,7 @@ class ClinicSeeder extends Seeder
             'heading' => 'Kompleksowa diagnostyka i leczenie chorób przewlekłych w jednym miejscu',
             'lead' => 'Pod opieką lekarza rodzinnego i zespołu specjalistów — '
                 .'bez samodzielnego szukania specjalisty.',
-            'cta' => $this->urlLink('Opieka koordynowana – jak skorzystać', '#opieka'),
+            'cta' => $this->urlLink('Opieka koordynowana – jak skorzystać', '/opieka-koordynowana'),
             'items' => $specialities,
         ]);
     }
@@ -298,8 +298,8 @@ class ClinicSeeder extends Seeder
             'hours' => '7:00–9:30',
             'hours_note' => 'Sprawdź, czy Twoje badanie wymaga przyjścia na czczo.',
             'links' => [
-                ['link' => $this->urlLink('Jak przygotować się do badań', '#laboratorium')],
-                ['link' => $this->urlLink('Badania i ceny w laboratorium', '#laboratorium')],
+                ['link' => $this->urlLink('Jak przygotować się do badań', '/laboratorium-vilab')],
+                ['link' => $this->urlLink('Badania i ceny w laboratorium', '/laboratorium-vilab#badania')],
             ],
         ]);
     }

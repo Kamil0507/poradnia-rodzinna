@@ -44,8 +44,9 @@ class DatabaseSeeder extends Seeder
         // demonstracyjnych CMS-a (podstrony, media, menu) zostaje.
         $this->call(ClinicSeeder::class);
 
-        // Szkic z jednym egzemplarzem każdego klocka — ściągawka dla
-        // redakcji, nie strona dla odwiedzających.
-        $this->call(BlockShowcaseSeeder::class);
+        // Podstrony wg makiet A3.
+        $this->call(CoordinatedCarePageSeeder::class);
+        $this->call(LabPageSeeder::class);
+
     }
 }
