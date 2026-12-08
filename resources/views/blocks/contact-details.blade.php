@@ -53,30 +53,25 @@
 
             <div class="contact__map">
                 {{--
-                    Żadna mapa nie ładuje się sama. Osadzona ramka — czy to
-                    Google, czy OpenStreetMap — odpytuje obcy serwer, zanim
-                    odwiedzający cokolwiek kliknie, a więc zanim zdąży się
-                    na to zgodzić. Dlatego domyślnie stoi tu zrzut albo
-                    zasłona z przyciskiem.
+                    Mapa osadzona wprost, zgodnie z ustaleniem. Adres przechodzi
+                    przez whitelistę hostów w bloku — do src ramki nie da się
+                    wstawić dowolnej strony.
+
+                    Uwaga dla wdrożenia: ta ramka łączy się z Google przy
+                    każdym wejściu na stronę, zanim pacjent cokolwiek kliknie.
+                    Wymaga to informacji w polityce prywatności.
                 --}}
                 @if ($map)
                     <x-ui.image :image="$map" sizes="(min-width: 64rem) 50vw, 100vw" class="contact__map-image" />
-                @elseif ($mapFrame)
-                    <div
-                        class="contact__map-embed"
-                        data-map-embed
-                        data-map-src="https://www.openstreetmap.org/export/embed.html?bbox={{ $mapFrame['bbox'] }}&amp;layer=mapnik&amp;marker={{ $mapFrame['lat'] }},{{ $mapFrame['lng'] }}"
-                        data-map-title="Mapa dojazdu do przychodni"
-                    >
-                        <p class="contact__map-note">
-                            Mapa pochodzi z OpenStreetMap. Kliknięcie połączy Twoją
-                            przeglądarkę z openstreetmap.org.
-                        </p>
-
-                        <button type="button" class="btn btn--secondary" data-map-show>
-                            Pokaż mapę
-                        </button>
-                    </div>
+                @elseif ($mapEmbed)
+                    <iframe
+                        class="contact__map-frame"
+                        src="{{ $mapEmbed }}"
+                        title="Mapa dojazdu do przychodni"
+                        loading="lazy"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allowfullscreen
+                    ></iframe>
                 @endif
 
                 <x-ui.button :link="$mapLink" variant="secondary" class="contact__map-link" />

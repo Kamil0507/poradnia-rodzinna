@@ -152,26 +152,25 @@ final class SubPagesTest extends TestCase
         $this->assertStringContainsString('Opieka koordynowana', $html);
     }
 
-    /**
-     * Mapa nie łączy się z nikim, dopóki pacjent nie kliknie.
-     *
-     * Osadzona ramka odpytuje obcy serwer przy samym wejściu na stronę —
-     * a więc zanim odwiedzający zdąży się na to zgodzić. Serwer nie
-     * wysyła więc żadnego <iframe>, tylko adres w atrybucie.
-     */
-    public function test_mapa_nie_laduje_sie_bez_klikniecia(): void
+    public function test_mapa_dojazdu_jest_widoczna_od_razu(): void
     {
         $this->seed(ContactPageSeeder::class);
 
         $html = $this->get('/'.ContactPageSeeder::SLUG)->assertOk()->getContent();
 
-        $this->assertStringNotContainsString('<iframe', $html);
-        $this->assertStringContainsString('data-map-embed', $html);
-        $this->assertStringContainsString('openstreetmap.org/export/embed.html', $html);
-        $this->assertStringContainsString('Pokaż mapę', $html);
+        $this->assertStringContainsString('<iframe', $html);
+        $this->assertStringContainsString('google.com/maps/embed', $html);
+        $this->assertStringContainsString('title="Mapa dojazdu do przychodni"', $html);
     }
 
-    public function test_bez_wspolrzednych_nie_ma_mapy(): void
+    /**
+     * Do ramki wchodzą tylko adresy map.
+     *
+     * Pole w panelu przyjmuje tekst, a ten trafia prosto do src. Bez
+     * whitelisty hostów wystarczyłoby wkleić cudzą stronę, żeby osadzić
+     * ją w witrynie przychodni — razem z jej formularzami.
+     */
+    public function test_obcy_adres_nie_trafia_do_ramki_mapy(): void
     {
         $this->seed(ContactPageSeeder::class);
 
@@ -180,7 +179,7 @@ final class SubPagesTest extends TestCase
         $content = collect($page->published_content)
             ->map(function (array $block): array {
                 if ($block['type'] === 'contact-details') {
-                    $block['data']['map_lat'] = null;
+                    $block['data']['map_embed'] = 'https://example.test/podstawiona-strona';
                 }
 
                 return $block;
@@ -189,10 +188,10 @@ final class SubPagesTest extends TestCase
 
         $page->update(['content' => $content, 'published_content' => $content]);
 
-        // Sama szerokość bez długości to nie jest punkt na mapie.
         $html = $this->get('/'.ContactPageSeeder::SLUG)->assertOk()->getContent();
 
-        $this->assertStringNotContainsString('data-map-embed', $html);
+        $this->assertStringNotContainsString('example.test', $html);
+        $this->assertStringNotContainsString('<iframe', $html);
         $this->assertStringContainsString('Wyznacz trasę', $html);
     }
 

@@ -74,38 +74,12 @@
         justify-self: start;
     }
 
-    // Zasłona mapy: ten sam kształt co późniejsza ramka, żeby po
-    // kliknięciu układ strony nie podskoczył.
-    &__map-embed {
-        display: grid;
-        place-content: center;
-        gap: var(--space-s);
-        justify-items: center;
+    &__map-frame {
+        display: block;
+        width: 100%;
         aspect-ratio: 4 / 3;
-        padding: var(--space-m);
-        border: 1px solid var(--color-divider);
+        border: 0;
         border-radius: var(--radius);
-        background: var(--color-surface);
-        text-align: center;
-
-        iframe {
-            width: 100%;
-            height: 100%;
-            border: 0;
-        }
-
-        &.is-loaded {
-            display: block;
-            padding: 0;
-            overflow: hidden;
-        }
-    }
-
-    &__map-note {
-        margin: 0;
-        max-width: 24rem;
-        font-size: var(--text-small);
-        color: var(--color-muted);
     }
 
     @media (min-width: 64rem) {

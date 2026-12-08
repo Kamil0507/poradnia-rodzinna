@@ -9,20 +9,24 @@ use App\Cms\Blocks\BlockContext;
 use App\Cms\Blocks\BlockData;
 use App\Cms\Fields\ImageField;
 use App\Cms\Fields\LinkField;
-use Filament\Forms\Components\Select;
+use Closure;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Schemas\Components\Fieldset;
 use Filament\Support\Icons\Heroicon;
 
 /**
  * Dane kontaktowe z mapą dojazdu.
  *
- * Mapa to obraz plus odnośnik do nawigacji, a NIE osadzona ramka Google.
- * Iframe z map.google.com ładuje skrypty i ciasteczka strony trzeciej,
- * zanim odwiedzający cokolwiek kliknie — to wymaga zgody i banera, których
- * ta strona świadomie nie ma. Zrzut mapy z linkiem daje ten sam efekt
- * bez wpuszczania Google na stronę.
+ * Mapa: zrzut ekranu albo osadzona ramka Map Google.
+ *
+ * Adres ramki przechodzi przez whitelistę hostów — patrz embedUrl().
+ * Ramka łączy się z Google przy każdym wejściu na stronę, więc polityka
+ * prywatności musi o tym mówić. Wcześniejsza wersja ładowała ją dopiero
+ * na kliknięcie; zdjęte na wyraźne życzenie klienta.
+ *
+ * Zrzut ekranu zostaje obsługiwany i ma pierwszeństwo przed ramką,
+ * jeśli ktoś go wgra — obraz z odnośnikiem do nawigacji daje ten sam
+ * efekt, nie łącząc odwiedzającego z niczym poza naszym serwerem.
  */
 final class ContactDetailsBlock extends Block
 {
@@ -95,36 +99,22 @@ final class ContactDetailsBlock extends Block
 
             ImageField::make('map', 'Mapa dojazdu (zrzut ekranu)'),
 
-            Fieldset::make('Mapa klikalna (zamiast zrzutu)')
-                ->columns(3)
-                ->schema([
-                    TextInput::make('map_lat')
-                        ->label('Szerokość geograficzna')
-                        ->placeholder('50.444446')
-                        ->helperText('Z Map Google: prawy przycisk na pinezce, '
-                            .'pierwsza liczba.')
-                        ->numeric()
-                        ->minValue(-90)
-                        ->maxValue(90),
+            TextInput::make('map_embed')
+                ->label('Adres osadzenia mapy')
+                ->placeholder('https://www.google.com/maps/embed?pb=...')
+                ->helperText('W Mapach Google: Udostępnij → Umieść mapę → skopiuj '
+                    .'sam adres z src="...". Przyjmujemy tylko Mapy Google '
+                    .'i OpenStreetMap.')
+                ->rule(static function (string $attribute, mixed $value, Closure $fail): void {
+                    if (blank($value)) {
+                        return;
+                    }
 
-                    TextInput::make('map_lng')
-                        ->label('Długość geograficzna')
-                        ->placeholder('23.418302')
-                        ->helperText('Druga liczba z tej samej pary.')
-                        ->numeric()
-                        ->minValue(-180)
-                        ->maxValue(180),
-
-                    Select::make('map_zoom')
-                        ->label('Przybliżenie')
-                        ->options([
-                            'close' => 'Blisko – widać budynek',
-                            'street' => 'Średnio – widać sąsiednie ulice',
-                            'area' => 'Daleko – widać dzielnicę',
-                        ])
-                        ->default('street')
-                        ->native(false),
-                ])
+                    if (self::embedUrl((string) $value) === null) {
+                        $fail('To nie jest adres osadzenia Map Google ani OpenStreetMap.');
+                    }
+                })
+                ->maxLength(2048)
                 ->columnSpanFull(),
 
             LinkField::make('map_link', 'Odnośnik do nawigacji'),
@@ -134,49 +124,6 @@ final class ContactDetailsBlock extends Block
     public function itemLabel(array $state): ?string
     {
         return $state['heading'] ?? null;
-    }
-
-    /**
-     * Wycinek mapy wokół punktu albo null.
-     *
-     * OpenStreetMap, nie Google: osadzona mapa Google ładuje skrypty
-     * i ciasteczka śledzące, więc nawet za kliknięciem wymagałaby zgody
-     * i banera. OSM nie profiluje odwiedzających.
-     *
-     * @return array{lat: float, lng: float, bbox: string}|null
-     */
-    private static function mapFrame(BlockData $data): ?array
-    {
-        $lat = $data->get('map_lat');
-        $lng = $data->get('map_lng');
-
-        if (! is_numeric($lat) || ! is_numeric($lng)) {
-            return null;
-        }
-
-        $lat = (float) $lat;
-        $lng = (float) $lng;
-
-        $span = match ($data->string('map_zoom', 'street')) {
-            'close' => 0.0018,
-            'area' => 0.012,
-            default => 0.005,
-        };
-
-        // Południk zwęża się ku biegunom, więc bez tej korekty wycinek
-        // w Polsce wychodziłby spłaszczony.
-        $lngSpan = $span / max(cos(deg2rad($lat)), 0.01);
-
-        return [
-            'lat' => $lat,
-            'lng' => $lng,
-            'bbox' => implode(',', [
-                round($lng - $lngSpan, 6),
-                round($lat - $span, 6),
-                round($lng + $lngSpan, 6),
-                round($lat + $span, 6),
-            ]),
-        ];
     }
 
     public function data(BlockData $data, BlockContext $context): array
@@ -194,12 +141,41 @@ final class ContactDetailsBlock extends Block
             'cta' => $data->link('cta'),
             'ctaSecondary' => $data->link('cta_secondary'),
             'map' => $data->image('map'),
-            // Współrzędne liczymy od razu na gotowy wycinek mapy. Widok
-            // nie powinien robić arytmetyki, a przy okazji sprawdzamy, czy
-            // redakcja wpisała obie liczby — jedna sama nic nie znaczy.
-            'mapFrame' => self::mapFrame($data),
+            // Whitelist hostów działa TU, nie tylko w walidacji formularza:
+            // JSON bloku da się podmienić z pominięciem panelu, a adres
+            // wchodzi prosto do src ramki.
+            'mapEmbed' => self::embedUrl($data->string('map_embed')),
             'mapLink' => $data->link('map_link'),
             'level' => $context->headingLevel(),
         ];
+    }
+
+    /**
+     * Adres osadzenia mapy albo null, jeśli to nie jest adres mapy.
+     *
+     * Pole w panelu wpuszcza dowolny tekst, a jego zawartość trafia do
+     * src ramki — bez tej listy wystarczyłoby wkleić cudzą stronę, żeby
+     * osadzić ją w witrynie przychodni. Dlatego dwa hosty i nic więcej.
+     */
+    private static function embedUrl(string $url): ?string
+    {
+        $url = trim($url);
+
+        if ($url === '') {
+            return null;
+        }
+
+        $allowed = [
+            'https://www.google.com/maps/embed?',
+            'https://www.openstreetmap.org/export/embed.html?',
+        ];
+
+        foreach ($allowed as $prefix) {
+            if (str_starts_with($url, $prefix)) {
+                return $url;
+            }
+        }
+
+        return null;
     }
 }

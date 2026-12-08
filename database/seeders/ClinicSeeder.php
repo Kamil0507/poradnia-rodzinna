@@ -383,9 +383,7 @@ class ClinicSeeder extends Seeder
                 'mailto:rejestracja@poradniarodzinna.eu',
             ),
             'map' => ['media_id' => null, 'alt_override' => null, 'decorative' => true],
-            'map_lat' => 50.444446,
-            'map_lng' => 23.418302,
-            'map_zoom' => 'street',
+            'map_embed' => 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3152.867548125718!2d23.41558707693611!3d50.44443738779645!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4724af1a3c418fd9%3A0x579769123bb9f6fb!2sPoradnia%20Rodzinna%20w%20Tomaszowie%20Lubelskim!5e1!3m2!1spl!2spl!4v1796766836839!5m2!1spl!2spl',
             'map_link' => $this->urlLink('Wyznacz trasę w Mapach Google', 'https://maps.google.com/'),
         ]);
     }
