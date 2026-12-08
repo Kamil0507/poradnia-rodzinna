@@ -47,6 +47,12 @@ class DatabaseSeeder extends Seeder
         // Podstrony wg makiet A3.
         $this->call(CoordinatedCarePageSeeder::class);
         $this->call(LabPageSeeder::class);
+        $this->call(SpecialistClinicsPageSeeder::class);
+        $this->call(PrimaryCarePageSeeder::class);
+        $this->call(PreventionPageSeeder::class);
+        $this->call(PatientInfoPageSeeder::class);
+        $this->call(ContactPageSeeder::class);
+        $this->call(AboutPageSeeder::class);
 
     }
 }

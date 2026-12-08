@@ -4,11 +4,18 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Cms\Menus\Menu;
 use App\Cms\Pages\Page;
 use App\Lab\LabTest;
 use Database\Seeders\CoordinatedCarePageSeeder;
+use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\LabPageSeeder;
+use Database\Seeders\PatientInfoPageSeeder;
+use Database\Seeders\PreventionPageSeeder;
+use Database\Seeders\PrimaryCarePageSeeder;
+use Database\Seeders\SpecialistClinicsPageSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -17,6 +24,65 @@ use Tests\TestCase;
 final class SubPagesTest extends TestCase
 {
     use RefreshDatabase;
+
+    /**
+     * Cztery podstrony dopisane do makiet A3.
+     *
+     * @return array<string, array{class-string, string}>
+     */
+    public static function podstronyProvider(): array
+    {
+        return [
+            'poradnie specjalistyczne' => [
+                SpecialistClinicsPageSeeder::class, SpecialistClinicsPageSeeder::SLUG,
+            ],
+            'poradnie POZ' => [PrimaryCarePageSeeder::class, PrimaryCarePageSeeder::SLUG],
+            'profilaktyka' => [PreventionPageSeeder::class, PreventionPageSeeder::SLUG],
+            'dla pacjenta' => [PatientInfoPageSeeder::class, PatientInfoPageSeeder::SLUG],
+        ];
+    }
+
+    #[DataProvider('podstronyProvider')]
+    public function test_podstrona_renderuje_sie_z_jednym_naglowkiem_h1(string $seeder, string $slug): void
+    {
+        $this->seed($seeder);
+
+        $html = $this->get('/'.$slug)->assertOk()->getContent();
+
+        // Jeden H1 na stronę: nagłówek podstrony, nie kolejne sekcje.
+        $this->assertSame(1, substr_count($html, '<h1'));
+        $this->assertStringContainsString('Ścieżka nawigacji', $html);
+    }
+
+    /**
+     * Menu nie prowadzi do kotwic, pod którymi nic nie ma.
+     *
+     * Przez jakiś czas cztery pozycje wskazywały „#poradnie", „#placowki"
+     * i podobne — na stronie głównej działały, a z podstrony nie robiły nic.
+     */
+    public function test_menu_glowne_nie_ma_martwych_kotwic(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $menu = Menu::query()->where('handle', 'main')->firstOrFail();
+
+        foreach ($menu->items as $item) {
+            $url = (string) ($item['link']['url'] ?? '');
+
+            $this->assertStringStartsNotWith(
+                '#',
+                $url,
+                "Pozycja menu „{$item['link']['label']}” prowadzi do kotwicy {$url}.",
+            );
+
+            if (str_starts_with($url, '/') && $url !== '/') {
+                $this->assertNotNull(
+                    Page::query()->where('slug', ltrim($url, '/'))->first(),
+                    "Pozycja menu „{$item['link']['label']}” prowadzi do nieistniejącej strony {$url}.",
+                );
+            }
+        }
+    }
 
     public function test_opieka_koordynowana_renderuje_wszystkie_sekcje(): void
     {

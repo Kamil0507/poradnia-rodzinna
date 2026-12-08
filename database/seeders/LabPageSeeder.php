@@ -8,6 +8,7 @@ use App\Cms\Pages\Page;
 use App\Cms\Pages\PageStatus;
 use App\Lab\LabCategory;
 use App\Lab\LabTest;
+use Database\Seeders\Concerns\BuildsPageContent;
 use Illuminate\Database\Seeder;
 
 /**
@@ -19,9 +20,9 @@ use Illuminate\Database\Seeder;
  */
 class LabPageSeeder extends Seeder
 {
-    public const SLUG = 'laboratorium-vilab';
+    use BuildsPageContent;
 
-    private const PHONE = '84 664 22 49';
+    public const SLUG = 'laboratorium-vilab';
 
     private const HOURS = '7:00–9:30';
 
@@ -248,62 +249,5 @@ class LabPageSeeder extends Seeder
             'tone' => 'navy',
             'link' => $this->urlLink('Opieka koordynowana – szczegóły', '/opieka-koordynowana'),
         ]);
-    }
-
-    /**
-     * @param  array<string, mixed>  $data
-     * @return array<string, mixed>
-     */
-    private function block(string $type, array $data): array
-    {
-        return ['type' => $type, 'data' => $data];
-    }
-
-    /** @return array<string, mixed> */
-    private function phoneLink(string $label): array
-    {
-        return $this->urlLink($label, 'tel:'.preg_replace('/\s+/', '', self::PHONE));
-    }
-
-    /** @return array<string, mixed> */
-    private function urlLink(string $label, string $url): array
-    {
-        return [
-            'type' => 'url',
-            'page_id' => null,
-            'url' => $url,
-            'label' => $label,
-            'new_tab' => false,
-        ];
-    }
-
-    /**
-     * @param  array<int, string>  $bullets
-     * @return array<string, mixed>
-     */
-    private function richText(string $paragraph, array $bullets = []): array
-    {
-        $content = [[
-            'type' => 'paragraph',
-            'content' => [['type' => 'text', 'text' => $paragraph]],
-        ]];
-
-        if ($bullets !== []) {
-            $content[] = [
-                'type' => 'bulletList',
-                'content' => array_map(
-                    fn (string $item): array => [
-                        'type' => 'listItem',
-                        'content' => [[
-                            'type' => 'paragraph',
-                            'content' => [['type' => 'text', 'text' => $item]],
-                        ]],
-                    ],
-                    $bullets,
-                ),
-            ];
-        }
-
-        return ['type' => 'doc', 'content' => $content];
     }
 }

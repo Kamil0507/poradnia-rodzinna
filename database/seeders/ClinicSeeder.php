@@ -81,36 +81,36 @@ class ClinicSeeder extends Seeder
         // i w menu mobilnym, bo to jedno menu, nie trzy.
         $this->menu('main', 'Menu główne', [
             'Strona główna' => '/',
-            'Poradnie specjalistyczne' => '#poradnie',
-            'Poradnie POZ' => '#placowki',
-            'Profilaktyka i szczepienia' => '#profilaktyka',
+            'Poradnie specjalistyczne' => '/poradnie-specjalistyczne',
+            'Poradnie POZ' => '/poradnie-poz',
+            'Profilaktyka i szczepienia' => '/profilaktyka-i-szczepienia',
             'Opieka koordynowana' => '/opieka-koordynowana',
             'Laboratorium Vilab' => '/laboratorium-vilab',
-            'Dla pacjenta' => '#dla-pacjenta',
-            'Kontakt' => '#kontakt',
+            'Dla pacjenta' => '/dla-pacjenta',
+            'Kontakt' => '/kontakt',
         ]);
 
         $this->menu('pasek-dostepnosci', 'Skróty dostępności', [
             'Tekst łatwy do czytania' => '#etr',
-            'Deklaracja dostępności' => '#deklaracja-dostepnosci',
+            'Deklaracja dostępności' => '/dla-pacjenta',
             'Mapa strony' => '#mapa-strony',
         ]);
 
         $this->menu('footer-skroty', 'Na skróty', [
-            'Poradnie specjalistyczne' => '#poradnie',
-            'Poradnie POZ' => '#placowki',
-            'Profilaktyka i szczepienia' => '#profilaktyka',
+            'Poradnie specjalistyczne' => '/poradnie-specjalistyczne',
+            'Poradnie POZ' => '/poradnie-poz',
+            'Profilaktyka i szczepienia' => '/profilaktyka-i-szczepienia',
             'Opieka koordynowana' => '/opieka-koordynowana',
             'Laboratorium Vilab' => '/laboratorium-vilab',
-            'Dla pacjenta' => '#dla-pacjenta',
-            'Kontakt' => '#kontakt',
+            'Dla pacjenta' => '/dla-pacjenta',
+            'Kontakt' => '/kontakt',
         ]);
 
         $this->menu('footer-informacje', 'Informacje', [
-            'Deklaracja dostępności' => '#deklaracja-dostepnosci',
+            'Deklaracja dostępności' => '/dla-pacjenta',
             'Mapa strony' => '#mapa-strony',
-            'RODO' => '#rodo',
-            'Prawa pacjenta' => '#prawa-pacjenta',
+            'RODO' => '/dla-pacjenta',
+            'Prawa pacjenta' => '/dla-pacjenta',
             'Polityka prywatności' => '#prywatnosc',
             'Postępowania i projekty' => '#postepowania',
         ]);
@@ -163,7 +163,7 @@ class ClinicSeeder extends Seeder
                     'title' => 'Rejestracja telefoniczna',
                     'highlight' => self::PHONE,
                     'text' => 'Tomaszów Lubelski. Numery do filii — w sekcji Poradnie POZ.',
-                    'link' => $this->urlLink('Telefony do placówek POZ', '#placowki'),
+                    'link' => $this->urlLink('Telefony do placówek POZ', '/poradnie-poz'),
                 ],
                 [
                     'icon' => 'heart',
@@ -185,7 +185,7 @@ class ClinicSeeder extends Seeder
                     'highlight' => '',
                     'text' => 'Podjazd, gabinety na parterze, toaleta dla osób '
                         .'z niepełnosprawnościami, pętla indukcyjna.',
-                    'link' => $this->urlLink('Dostępność placówki – szczegóły', '#dostepnosc'),
+                    'link' => $this->urlLink('Dostępność placówki – szczegóły', '/dla-pacjenta'),
                 ],
             ],
         ]);
@@ -213,11 +213,11 @@ class ClinicSeeder extends Seeder
             'heading' => 'Poradnie specjalistyczne',
             'lead' => 'Wszystkie poradnie przyjmują w Tomaszowie Lubelskim, '
                 .'przy ul. Janusza Petera 3, w ramach NFZ.',
-            'all_link' => $this->urlLink('Wszystkie poradnie specjalistyczne', '#poradnie'),
+            'all_link' => $this->urlLink('Wszystkie poradnie specjalistyczne', '/poradnie-specjalistyczne'),
             'items' => array_map(
                 fn (string $name, string $icon): array => [
                     'icon' => $icon,
-                    'link' => $this->urlLink($name, '#poradnie'),
+                    'link' => $this->urlLink($name, '/poradnie-specjalistyczne'),
                 ],
                 array_keys($names),
                 $names,
@@ -357,7 +357,7 @@ class ClinicSeeder extends Seeder
                             // linku w treści, nie kolejnego CTA.
                             'marks' => [[
                                 'type' => 'link',
-                                'attrs' => ['href' => '#o-nas'],
+                                'attrs' => ['href' => '/o-nas'],
                             ]],
                         ]],
                     ],

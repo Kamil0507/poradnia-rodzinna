@@ -6,6 +6,7 @@ namespace Database\Seeders;
 
 use App\Cms\Pages\Page;
 use App\Cms\Pages\PageStatus;
+use Database\Seeders\Concerns\BuildsPageContent;
 use Illuminate\Database\Seeder;
 
 /**
@@ -17,9 +18,9 @@ use Illuminate\Database\Seeder;
  */
 class CoordinatedCarePageSeeder extends Seeder
 {
-    public const SLUG = 'opieka-koordynowana';
+    use BuildsPageContent;
 
-    private const PHONE = '84 664 22 49';
+    public const SLUG = 'opieka-koordynowana';
 
     public function run(): void
     {
@@ -216,32 +217,5 @@ class CoordinatedCarePageSeeder extends Seeder
             'tone' => 'navy',
             'link' => $this->phoneLink('Zadzwoń: '.self::PHONE),
         ]);
-    }
-
-    /**
-     * @param  array<string, mixed>  $data
-     * @return array<string, mixed>
-     */
-    private function block(string $type, array $data): array
-    {
-        return ['type' => $type, 'data' => $data];
-    }
-
-    /** @return array<string, mixed> */
-    private function phoneLink(string $label): array
-    {
-        return $this->urlLink($label, 'tel:'.preg_replace('/\s+/', '', self::PHONE));
-    }
-
-    /** @return array<string, mixed> */
-    private function urlLink(string $label, string $url): array
-    {
-        return [
-            'type' => 'url',
-            'page_id' => null,
-            'url' => $url,
-            'label' => $label,
-            'new_tab' => false,
-        ];
     }
 }
