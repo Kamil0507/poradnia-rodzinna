@@ -53,12 +53,30 @@
 
             <div class="contact__map">
                 {{--
-                    Zrzut mapy plus odnośnik, a nie osadzona ramka Google:
-                    iframe ładuje skrypty i ciasteczka strony trzeciej, zanim
-                    odwiedzający cokolwiek kliknie, co wymagałoby zgody i banera.
+                    Żadna mapa nie ładuje się sama. Osadzona ramka — czy to
+                    Google, czy OpenStreetMap — odpytuje obcy serwer, zanim
+                    odwiedzający cokolwiek kliknie, a więc zanim zdąży się
+                    na to zgodzić. Dlatego domyślnie stoi tu zrzut albo
+                    zasłona z przyciskiem.
                 --}}
                 @if ($map)
                     <x-ui.image :image="$map" sizes="(min-width: 64rem) 50vw, 100vw" class="contact__map-image" />
+                @elseif ($mapFrame)
+                    <div
+                        class="contact__map-embed"
+                        data-map-embed
+                        data-map-src="https://www.openstreetmap.org/export/embed.html?bbox={{ $mapFrame['bbox'] }}&amp;layer=mapnik&amp;marker={{ $mapFrame['lat'] }},{{ $mapFrame['lng'] }}"
+                        data-map-title="Mapa dojazdu do przychodni"
+                    >
+                        <p class="contact__map-note">
+                            Mapa pochodzi z OpenStreetMap. Kliknięcie połączy Twoją
+                            przeglądarkę z openstreetmap.org.
+                        </p>
+
+                        <button type="button" class="btn btn--secondary" data-map-show>
+                            Pokaż mapę
+                        </button>
+                    </div>
                 @endif
 
                 <x-ui.button :link="$mapLink" variant="secondary" class="contact__map-link" />

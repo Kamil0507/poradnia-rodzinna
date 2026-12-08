@@ -9,8 +9,10 @@ use App\Cms\Blocks\BlockContext;
 use App\Cms\Blocks\BlockData;
 use App\Cms\Fields\ImageField;
 use App\Cms\Fields\LinkField;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Fieldset;
 use Filament\Support\Icons\Heroicon;
 
 /**
@@ -91,7 +93,39 @@ final class ContactDetailsBlock extends Block
             LinkField::make('cta', 'Przycisk główny'),
             LinkField::make('cta_secondary', 'Przycisk dodatkowy'),
 
-            ImageField::make('map', 'Mapa dojazdu (zrzut)'),
+            ImageField::make('map', 'Mapa dojazdu (zrzut ekranu)'),
+
+            Fieldset::make('Mapa klikalna (zamiast zrzutu)')
+                ->columns(3)
+                ->schema([
+                    TextInput::make('map_lat')
+                        ->label('Szerokość geograficzna')
+                        ->placeholder('50.444446')
+                        ->helperText('Z Map Google: prawy przycisk na pinezce, '
+                            .'pierwsza liczba.')
+                        ->numeric()
+                        ->minValue(-90)
+                        ->maxValue(90),
+
+                    TextInput::make('map_lng')
+                        ->label('Długość geograficzna')
+                        ->placeholder('23.418302')
+                        ->helperText('Druga liczba z tej samej pary.')
+                        ->numeric()
+                        ->minValue(-180)
+                        ->maxValue(180),
+
+                    Select::make('map_zoom')
+                        ->label('Przybliżenie')
+                        ->options([
+                            'close' => 'Blisko – widać budynek',
+                            'street' => 'Średnio – widać sąsiednie ulice',
+                            'area' => 'Daleko – widać dzielnicę',
+                        ])
+                        ->default('street')
+                        ->native(false),
+                ])
+                ->columnSpanFull(),
 
             LinkField::make('map_link', 'Odnośnik do nawigacji'),
         ];
@@ -100,6 +134,49 @@ final class ContactDetailsBlock extends Block
     public function itemLabel(array $state): ?string
     {
         return $state['heading'] ?? null;
+    }
+
+    /**
+     * Wycinek mapy wokół punktu albo null.
+     *
+     * OpenStreetMap, nie Google: osadzona mapa Google ładuje skrypty
+     * i ciasteczka śledzące, więc nawet za kliknięciem wymagałaby zgody
+     * i banera. OSM nie profiluje odwiedzających.
+     *
+     * @return array{lat: float, lng: float, bbox: string}|null
+     */
+    private static function mapFrame(BlockData $data): ?array
+    {
+        $lat = $data->get('map_lat');
+        $lng = $data->get('map_lng');
+
+        if (! is_numeric($lat) || ! is_numeric($lng)) {
+            return null;
+        }
+
+        $lat = (float) $lat;
+        $lng = (float) $lng;
+
+        $span = match ($data->string('map_zoom', 'street')) {
+            'close' => 0.0018,
+            'area' => 0.012,
+            default => 0.005,
+        };
+
+        // Południk zwęża się ku biegunom, więc bez tej korekty wycinek
+        // w Polsce wychodziłby spłaszczony.
+        $lngSpan = $span / max(cos(deg2rad($lat)), 0.01);
+
+        return [
+            'lat' => $lat,
+            'lng' => $lng,
+            'bbox' => implode(',', [
+                round($lng - $lngSpan, 6),
+                round($lat - $span, 6),
+                round($lng + $lngSpan, 6),
+                round($lat + $span, 6),
+            ]),
+        ];
     }
 
     public function data(BlockData $data, BlockContext $context): array
@@ -117,6 +194,10 @@ final class ContactDetailsBlock extends Block
             'cta' => $data->link('cta'),
             'ctaSecondary' => $data->link('cta_secondary'),
             'map' => $data->image('map'),
+            // Współrzędne liczymy od razu na gotowy wycinek mapy. Widok
+            // nie powinien robić arytmetyki, a przy okazji sprawdzamy, czy
+            // redakcja wpisała obie liczby — jedna sama nic nie znaczy.
+            'mapFrame' => self::mapFrame($data),
             'mapLink' => $data->link('map_link'),
             'level' => $context->headingLevel(),
         ];

@@ -383,6 +383,9 @@ class ClinicSeeder extends Seeder
                 'mailto:rejestracja@poradniarodzinna.eu',
             ),
             'map' => ['media_id' => null, 'alt_override' => null, 'decorative' => true],
+            'map_lat' => 50.444446,
+            'map_lng' => 23.418302,
+            'map_zoom' => 'street',
             'map_link' => $this->urlLink('Wyznacz trasę w Mapach Google', 'https://maps.google.com/'),
         ]);
     }

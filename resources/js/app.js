@@ -201,3 +201,40 @@ function initLabCatalog() {
 }
 
 initLabCatalog();
+
+/*
+ * Mapa dojazdu ładowana dopiero na kliknięcie.
+ *
+ * Osadzona ramka odpytuje obcy serwer, zanim odwiedzający cokolwiek
+ * zrobi — a więc zanim zdąży się na to zgodzić. Tutaj iframe powstaje
+ * dopiero po naciśnięciu przycisku, więc przed kliknięciem strona nie
+ * łączy się z nikim poza własnym serwerem.
+ */
+function initMapEmbeds() {
+    document.querySelectorAll('[data-map-embed]').forEach((box) => {
+        const button = box.querySelector('[data-map-show]');
+
+        if (!button) {
+            return;
+        }
+
+        button.addEventListener('click', () => {
+            const frame = document.createElement('iframe');
+
+            frame.src = box.dataset.mapSrc;
+            frame.title = box.dataset.mapTitle || 'Mapa dojazdu';
+            frame.loading = 'lazy';
+            // Ramka ma tylko pokazać mapę: bez dostępu do kamery,
+            // mikrofonu i lokalizacji, i bez prawa do nawigowania nami.
+            frame.referrerPolicy = 'no-referrer';
+            frame.allow = '';
+            frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups');
+
+            box.replaceChildren(frame);
+            box.classList.add('is-loaded');
+            frame.focus();
+        });
+    });
+}
+
+initMapEmbeds();

@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Cms\Menus\Menu;
 use App\Cms\Pages\Page;
 use App\Lab\LabTest;
+use Database\Seeders\ContactPageSeeder;
 use Database\Seeders\CoordinatedCarePageSeeder;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\LabPageSeeder;
@@ -149,6 +150,50 @@ final class SubPagesTest extends TestCase
         // niż żeby część odwiedzających dostała treść, której nie widzi.
         $this->assertStringNotContainsString('page-header__ring-item', $html);
         $this->assertStringContainsString('Opieka koordynowana', $html);
+    }
+
+    /**
+     * Mapa nie łączy się z nikim, dopóki pacjent nie kliknie.
+     *
+     * Osadzona ramka odpytuje obcy serwer przy samym wejściu na stronę —
+     * a więc zanim odwiedzający zdąży się na to zgodzić. Serwer nie
+     * wysyła więc żadnego <iframe>, tylko adres w atrybucie.
+     */
+    public function test_mapa_nie_laduje_sie_bez_klikniecia(): void
+    {
+        $this->seed(ContactPageSeeder::class);
+
+        $html = $this->get('/'.ContactPageSeeder::SLUG)->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('<iframe', $html);
+        $this->assertStringContainsString('data-map-embed', $html);
+        $this->assertStringContainsString('openstreetmap.org/export/embed.html', $html);
+        $this->assertStringContainsString('Pokaż mapę', $html);
+    }
+
+    public function test_bez_wspolrzednych_nie_ma_mapy(): void
+    {
+        $this->seed(ContactPageSeeder::class);
+
+        $page = Page::query()->where('slug', ContactPageSeeder::SLUG)->firstOrFail();
+
+        $content = collect($page->published_content)
+            ->map(function (array $block): array {
+                if ($block['type'] === 'contact-details') {
+                    $block['data']['map_lat'] = null;
+                }
+
+                return $block;
+            })
+            ->all();
+
+        $page->update(['content' => $content, 'published_content' => $content]);
+
+        // Sama szerokość bez długości to nie jest punkt na mapie.
+        $html = $this->get('/'.ContactPageSeeder::SLUG)->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('data-map-embed', $html);
+        $this->assertStringContainsString('Wyznacz trasę', $html);
     }
 
     public function test_laboratorium_pokazuje_katalog_badan(): void
