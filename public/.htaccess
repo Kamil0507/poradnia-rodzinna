@@ -5,6 +5,18 @@
 
     RewriteEngine On
 
+    # Na hostingu wspołdzielonym (lh.pl) katalog domeny jest jednocześnie
+    # korzeniem aplikacji, a ruch trafia tu przez przepisanie z głównego
+    # .htaccess. Bez tej reguły ta sama treść byłaby osiągalna również pod
+    # /public/..., czyli pod dwoma adresami naraz.
+    #
+    # Reguła musi stać tutaj, nie w głównym .htaccess: Apache nie dziedziczy
+    # reguł mod_rewrite do podkatalogów, więc tam nigdy by się nie wykonała.
+    # THE_REQUEST trzyma pierwotny wiersz żądania, więc wewnętrzne
+    # przepisanie z / tego nie uruchomi — tylko wejście wprost na /public/.
+    RewriteCond %{THE_REQUEST} \s/+public/ [NC]
+    RewriteRule ^ - [R=404,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
