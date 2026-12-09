@@ -6,6 +6,9 @@
 *.md diff=markdown
 *.php diff=php
 
+# Zbudowany CSS i JS to jedna dluga linia - diff z nich nic nie wnosi.
+/public/build/** -diff linguist-generated
+
 /.github export-ignore
 CHANGELOG.md export-ignore
 .styleci.yml export-ignore

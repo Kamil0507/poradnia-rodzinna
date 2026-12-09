@@ -15,7 +15,9 @@
 /.zed
 /auth.json
 /node_modules
-/public/build
+# /public/build CELOWO NIE jest ignorowane: serwer docelowy nie ma
+# Node'a, wiec zbudowany CSS i JS musza przyjechac razem z kodem.
+# Przebudowanie przed commitem pilnuje test AssetsTest.
 /public/css/filament
 /public/fonts-manifest.dev.json
 /public/fonts/filament
