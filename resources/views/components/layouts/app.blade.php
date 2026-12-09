@@ -111,7 +111,7 @@
                     </button>
                 </div>
 
-                <x-nav handle="pasek-dostepnosci" label="Skróty dostępności" />
+                <x-nav handle="pasek-dostepnosci" label="Skróty dostępności" :current="false" />
             </div>
         </div>
     </div>
@@ -203,11 +203,11 @@
                 {{-- Kolumny linków prowadzi redakcja w panelu (Menu),
                      więc dołożenie skrótu nie wymaga programisty. --}}
                 <div class="site-footer__col">
-                    <x-nav handle="footer-skroty" label="Na skróty" variant="column" />
+                    <x-nav handle="footer-skroty" label="Na skróty" variant="column" :current="false" />
                 </div>
 
                 <div class="site-footer__col">
-                    <x-nav handle="footer-informacje" label="Informacje" variant="column" />
+                    <x-nav handle="footer-informacje" label="Informacje" variant="column" :current="false" />
                 </div>
 
                 <div class="site-footer__col">

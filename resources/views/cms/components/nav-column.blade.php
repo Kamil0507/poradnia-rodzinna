@@ -13,7 +13,7 @@
                     <a
                         href="{{ $item->href }}"
                         @class(['nav-column__link', 'is-current' => $item->isActive])
-                        @if ($item->isActive) aria-current="page" @endif
+                        @if ($current && $item->isActive) aria-current="page" @endif
                         @if ($item->target())
                             target="{{ $item->target() }}"
                             rel="{{ $item->rel() }}"
@@ -26,7 +26,7 @@
                         <a
                             href="{{ $child->href }}"
                             @class(['nav-column__link', 'is-current' => $child->isActive])
-                            @if ($child->isActive) aria-current="page" @endif
+                            @if ($current && $child->isActive) aria-current="page" @endif
                             @if ($child->target())
                                 target="{{ $child->target() }}"
                                 rel="{{ $child->rel() }}"

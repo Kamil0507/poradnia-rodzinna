@@ -170,6 +170,35 @@ final class MenuTest extends TestCase
         $this->assertTrue(app(MenuService::class)->get('main')->first()->isActive);
     }
 
+    /**
+     * Bieżącą stronę oznaczamy raz w nawigacji, nie w każdej.
+     *
+     * Ten sam adres bywa w menu głównym, w pasku dostępności i w stopce.
+     * Z aria-current wszędzie czytnik ekranu ogłaszałby „bieżąca strona"
+     * trzy razy na jednym ekranie. Podświetlenie wizualne zostaje.
+     */
+    public function test_stopka_nie_powtarza_oznaczenia_biezacej_strony(): void
+    {
+        $about = $this->page('o-nas');
+
+        $this->menu([['link' => $this->link('O nas', $about)]]);
+
+        Menu::query()->create([
+            'name' => 'Na skróty',
+            'handle' => 'footer-skroty',
+            'items' => [['link' => $this->link('O nas', $about)]],
+        ]);
+
+        $html = $this->get('/o-nas')->assertOk()->getContent();
+
+        // Raz w menu głównym, raz w ścieżce nawigacji — i tyle.
+        $this->assertSame(2, substr_count($html, 'aria-current="page"'));
+        $this->assertSame(1, substr_count($this->mainNav($html), 'aria-current="page"'));
+
+        // W stopce zostaje sama klasa, żeby widać było, gdzie jesteśmy.
+        $this->assertStringContainsString('nav-column__link is-current', $html);
+    }
+
     public function test_stopka_renderuje_menu_jako_kolumne_linkow(): void
     {
         $about = $this->page('o-nas');

@@ -32,11 +32,19 @@ final class MenuNav extends Component
     /** @var Collection<int, MenuNode> */
     public Collection $items;
 
+    /**
+     * @param  bool  $current  Czy ta nawigacja ma oznaczać bieżącą stronę
+     *                         atrybutem aria-current. Wyłączamy tam, gdzie
+     *                         ten sam adres jest już oznaczony gdzie indziej:
+     *                         czytnik ekranu nie powinien ogłaszać „bieżąca
+     *                         strona" trzy razy na jednym ekranie.
+     */
     public function __construct(
         MenuService $menus,
         public string $handle = 'main',
         public string $label = 'Menu główne',
         public string $variant = 'bar',
+        public bool $current = true,
     ) {
         $this->items = $menus->get($handle);
     }
