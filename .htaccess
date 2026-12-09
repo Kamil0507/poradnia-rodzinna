@@ -41,6 +41,21 @@ RedirectMatch 404 ^/(\.|app|bootstrap|config|database|lang|resources|routes|scri
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # --- HTTPS ------------------------------------------------------
+    #
+    # Formularz kontaktowy zbiera od pacjentow imie, adres e-mail
+    # i tresc wiadomosci. Bez tego przekierowania wejscie po http://
+    # wysylaloby to otwartym tekstem.
+    #
+    # Dwa warunki, bo za posrednikiem konczacym szyfrowanie zmienna
+    # HTTPS bywa pusta - wtedy prawde mowi naglowek X-Forwarded-Proto.
+    # Sprawdzone na tym serwerze: oba sa ustawione poprawnie, wiec
+    # przekierowanie nie wpadnie w petle.
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+
     # Wejscie wprost na /public/... zwracamy jako brak strony, zeby ta
     # sama tresc nie byla osiagalna pod dwoma adresami naraz.
     RewriteCond %{THE_REQUEST} \s/+public/ [NC]
@@ -50,4 +65,15 @@ RedirectMatch 404 ^/(\.|app|bootstrap|config|database|lang|resources|routes|scri
 
     RewriteCond %{REQUEST_URI} !^/public/
     RewriteRule (.*) public/$1 [L]
+</IfModule>
+
+# Przegladarka, ktora raz tu byla, nie sprobuje juz polaczyc sie po
+# http:// - nawet pierwsze zadanie pojdzie od razu szyfrowane. Bez
+# tego kazde wejscie z wpisanego recznie adresu leci raz otwartym
+# tekstem, zanim zadziala przekierowanie wyzej.
+#
+# Celowo bez includeSubDomains i bez preload: to adres testowy, a te
+# opcje sa trudne do cofniecia.
+<IfModule mod_headers.c>
+    Header always set Strict-Transport-Security "max-age=15552000" "expr=%{HTTPS} == 'on'"
 </IfModule>
