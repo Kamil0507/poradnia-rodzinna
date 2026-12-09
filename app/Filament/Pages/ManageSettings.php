@@ -85,6 +85,19 @@ class ManageSettings extends Page
                             ->helperText('Obrazek, który pokaże się przy wysłaniu linku do tej witryny — '
                                 .'na Facebooku czy w wiadomości. Zalecany prostokąt 1200 na 630 pikseli.'),
 
+                        TextInput::make('header_cta_label')
+                            ->label('Napis na przycisku w nagłówku')
+                            ->helperText('Przycisk dzwoni pod numer rejestracji. '
+                                .'Puste = „Zadzwoń do rejestracji". Żeby go ukryć, '
+                                .'usuń numer telefonu niżej.')
+                            ->maxLength(60),
+
+                        TextInput::make('footer_contact_title')
+                            ->label('Tytuł kolumny kontaktowej w stopce')
+                            ->helperText('Pozostałe kolumny biorą tytuł z nazwy menu. '
+                                .'Puste = „Rejestracja".')
+                            ->maxLength(60),
+
                         Textarea::make('footer_note')
                             ->label('Tekst w stopce')
                             ->rows(2)

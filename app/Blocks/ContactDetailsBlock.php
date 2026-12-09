@@ -12,6 +12,7 @@ use App\Cms\Fields\LinkField;
 use Closure;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Fieldset;
 use Filament\Support\Icons\Heroicon;
 
 /**
@@ -99,6 +100,38 @@ final class ContactDetailsBlock extends Block
 
             ImageField::make('map', 'Mapa dojazdu (zrzut ekranu)'),
 
+            // Fieldset w tej wersji Filamenta nie ma ->description(),
+            // więc wskazówka idzie w etykietę.
+            Fieldset::make('Podpisy wierszy — puste pole zostawia podpis domyślny')
+                ->columns(3)
+                ->schema([
+                    TextInput::make('label_address')
+                        ->label('Adres')
+                        ->placeholder('Adres')
+                        ->maxLength(60),
+
+                    TextInput::make('label_phone')
+                        ->label('Telefon')
+                        ->placeholder('Rejestracja')
+                        ->maxLength(60),
+
+                    TextInput::make('label_email')
+                        ->label('E-mail')
+                        ->placeholder('E-mail')
+                        ->maxLength(60),
+
+                    TextInput::make('label_hours')
+                        ->label('Godziny')
+                        ->placeholder('Godziny przyjęć')
+                        ->maxLength(60),
+
+                    TextInput::make('label_accessibility')
+                        ->label('Udogodnienia')
+                        ->placeholder('Osoby ze szczególnymi potrzebami')
+                        ->maxLength(60),
+                ])
+                ->columnSpanFull(),
+
             TextInput::make('map_embed')
                 ->label('Adres osadzenia mapy')
                 ->placeholder('https://www.google.com/maps/embed?pb=...')
@@ -138,6 +171,15 @@ final class ContactDetailsBlock extends Block
             'email' => $data->string('email'),
             'hours' => $data->string('hours'),
             'accessibility' => $data->string('accessibility'),
+            // Podpisy wierszy. Puste pole wraca do wartości domyślnej — pusty
+            // <dt> jest dla czytnika ekranu wierszem bez nazwy.
+            'labels' => [
+                'address' => $data->string('label_address', 'Adres'),
+                'phone' => $data->string('label_phone', 'Rejestracja'),
+                'email' => $data->string('label_email', 'E-mail'),
+                'hours' => $data->string('label_hours', 'Godziny przyjęć'),
+                'accessibility' => $data->string('label_accessibility', 'Osoby ze szczególnymi potrzebami'),
+            ],
             'cta' => $data->link('cta'),
             'ctaSecondary' => $data->link('cta_secondary'),
             'map' => $data->image('map'),

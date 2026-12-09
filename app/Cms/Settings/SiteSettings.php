@@ -19,6 +19,8 @@ final readonly class SiteSettings
     public function __construct(
         public string $siteName,
         public ?string $legalName,
+        public string $headerCtaLabel,
+        public string $footerContactTitle,
         public ?string $contactEmail,
         public ?string $contactPhone,
         public ?string $address,
@@ -40,6 +42,13 @@ final readonly class SiteSettings
             // Nazwa handlowa jest w logo, pełna nazwa prawna w stopce.
             // To dwie różne rzeczy i spółka rzadko chce je mieć takie same.
             legalName: self::text($values, 'legal_name'),
+            // Napis na przycisku w nagłówku i tytuł kolumny kontaktowej
+            // w stopce. Pozostałe kolumny stopki biorą tytuł z menu —
+            // ta jedna nie ma menu, więc musi mieć własne pole.
+            headerCtaLabel: self::text($values, 'header_cta_label')
+                ?? 'Zadzwoń do rejestracji',
+            footerContactTitle: self::text($values, 'footer_contact_title')
+                ?? 'Rejestracja',
             contactEmail: self::text($values, 'contact_email'),
             contactPhone: self::text($values, 'contact_phone'),
             address: self::text($values, 'address'),

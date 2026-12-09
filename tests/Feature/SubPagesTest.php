@@ -195,6 +195,56 @@ final class SubPagesTest extends TestCase
         $this->assertStringContainsString('Wyznacz trasę', $html);
     }
 
+    /**
+     * Stałe napisy w blokach też są polami, nie tekstem w kodzie.
+     *
+     * Plakietka placówki głównej i podpisy wierszy w danych kontaktowych
+     * były wpisane w widok — redaktor zaznaczał checkbox, ale słowa
+     * nie mógł zmienić.
+     */
+    public function test_napisy_w_blokach_mozna_zmienic_z_panelu(): void
+    {
+        $this->seed(ContactPageSeeder::class);
+
+        $page = Page::query()->where('slug', ContactPageSeeder::SLUG)->firstOrFail();
+
+        $content = collect($page->published_content)
+            ->map(function (array $block): array {
+                if ($block['type'] === 'locations') {
+                    $block['data']['badge_label'] = 'Główna przychodnia';
+                }
+
+                if ($block['type'] === 'contact-details') {
+                    $block['data']['label_phone'] = 'Telefon do rejestracji';
+                }
+
+                return $block;
+            })
+            ->all();
+
+        $page->update(['content' => $content, 'published_content' => $content]);
+
+        $html = $this->get('/'.ContactPageSeeder::SLUG)->assertOk()->getContent();
+
+        // Asercje celowo zawężone do samej plakietki: „Siedziba główna"
+        // jest na tej stronie również nagłówkiem sekcji kontaktowej.
+        $this->assertStringContainsString('locations__badge">Główna przychodnia', $html);
+        $this->assertStringNotContainsString('locations__badge">Siedziba główna', $html);
+        $this->assertStringContainsString('<span>Telefon do rejestracji</span>', $html);
+    }
+
+    public function test_puste_napisy_w_blokach_wracaja_do_domyslnych(): void
+    {
+        $this->seed(ContactPageSeeder::class);
+
+        // Pusty <dt> to wiersz bez nazwy — czytnik ekranu odczyta wartość,
+        // nie mówiąc, czego dotyczy.
+        $html = $this->get('/'.ContactPageSeeder::SLUG)->assertOk()->getContent();
+
+        $this->assertStringContainsString('locations__badge">Siedziba główna', $html);
+        $this->assertStringContainsString('<span>Adres</span>', $html);
+    }
+
     public function test_laboratorium_pokazuje_katalog_badan(): void
     {
         $this->seed(LabPageSeeder::class);

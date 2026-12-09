@@ -59,6 +59,13 @@ final class LocationsBlock extends Block
                 ->maxLength(300)
                 ->columnSpanFull(),
 
+            TextInput::make('badge_label')
+                ->label('Napis na plakietce placówki głównej')
+                ->helperText('Pokazuje się przy placówce zaznaczonej jako główna. '
+                    .'Puste = „Siedziba główna".')
+                ->maxLength(40)
+                ->columnSpanFull(),
+
             Repeater::make('items')
                 ->label('Placówki')
                 ->addActionLabel('Dodaj placówkę')
@@ -109,6 +116,7 @@ final class LocationsBlock extends Block
         return [
             'heading' => $data->string('heading'),
             'lead' => $data->string('lead'),
+            'badgeLabel' => $data->string('badge_label', 'Siedziba główna'),
             'items' => $data->items('items')
                 ->map(fn (BlockData $item): array => [
                     'name' => $item->string('name'),

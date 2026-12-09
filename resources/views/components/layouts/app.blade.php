@@ -134,12 +134,12 @@
                 @if ($phoneHref)
                     <a class="site-header__call" href="{{ $phoneHref }}">
                         <x-ui.icon name="phone" />
-                        <span class="sr-only">Zadzwoń do rejestracji: {{ $site->contactPhone }}</span>
+                        <span class="sr-only">{{ $site->headerCtaLabel }}: {{ $site->contactPhone }}</span>
                     </a>
 
                     <a class="btn btn--primary site-header__cta" href="{{ $phoneHref }}">
                         <x-ui.icon name="phone" />
-                        Zadzwoń do rejestracji
+                        {{ $site->headerCtaLabel }}
                     </a>
                 @endif
 
@@ -211,7 +211,7 @@
                 </div>
 
                 <div class="site-footer__col">
-                    <p class="site-footer__title">Rejestracja</p>
+                    <p class="site-footer__title">{{ $site->footerContactTitle }}</p>
 
                     @if ($phoneHref)
                         <p class="site-footer__phone">

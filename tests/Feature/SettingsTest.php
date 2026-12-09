@@ -208,6 +208,44 @@ final class SettingsTest extends TestCase
         $this->assertNull(app(SettingsRepository::class)->current()->footerStripLink);
     }
 
+    /**
+     * Napisy w szkielecie strony też prowadzi redakcja.
+     *
+     * Przycisk w nagłówku jest najczęściej klikanym elementem serwisu,
+     * a tytuł kolumny kontaktowej to jedyny tytuł w stopce, który nie
+     * pochodzi z menu — obu wcześniej nie dało się zmienić bez programisty.
+     */
+    public function test_napisy_naglowka_i_stopki_sa_edytowalne(): void
+    {
+        $this->settings([
+            'contact_phone' => '84 664 22 49',
+            'header_cta_label' => 'Umów wizytę',
+            'footer_contact_title' => 'Zapisy',
+        ]);
+        $this->page();
+
+        $html = $this->get('/o-nas')->assertOk()->getContent();
+
+        $this->assertStringContainsString('Umów wizytę', $html);
+        $this->assertStringContainsString('Zapisy', $html);
+        $this->assertStringNotContainsString('Zadzwoń do rejestracji', $html);
+    }
+
+    public function test_puste_napisy_wracaja_do_wartosci_domyslnych(): void
+    {
+        $this->settings(['contact_phone' => '84 664 22 49']);
+        $this->page();
+
+        $settings = app(SettingsRepository::class)->current();
+
+        // Pusty napis na przycisku to przycisk bez nazwy — dla czytnika
+        // ekranu element, o którym nie wiadomo, co robi.
+        $this->assertSame('Zadzwoń do rejestracji', $settings->headerCtaLabel);
+        $this->assertSame('Rejestracja', $settings->footerContactTitle);
+
+        $this->get('/o-nas')->assertOk()->assertSee('Zadzwoń do rejestracji');
+    }
+
     public function test_zapis_ustawien_uniewaznia_cache(): void
     {
         $this->settings(['site_name' => 'Pierwsza nazwa']);

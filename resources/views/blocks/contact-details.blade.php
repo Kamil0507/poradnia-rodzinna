@@ -9,35 +9,35 @@
                 <dl class="contact__list">
                     @if ($address !== '')
                         <div class="contact__row">
-                            <dt><x-ui.icon name="pin" /><span>Adres</span></dt>
+                            <dt><x-ui.icon name="pin" /><span>{{ $labels['address'] }}</span></dt>
                             <dd>{!! nl2br(e($address)) !!}</dd>
                         </div>
                     @endif
 
                     @if ($phone !== '')
                         <div class="contact__row">
-                            <dt><x-ui.icon name="phone" /><span>Rejestracja</span></dt>
+                            <dt><x-ui.icon name="phone" /><span>{{ $labels['phone'] }}</span></dt>
                             <dd><a href="{{ $phoneHref }}">{{ $phone }}</a></dd>
                         </div>
                     @endif
 
                     @if ($email !== '')
                         <div class="contact__row">
-                            <dt><x-ui.icon name="mail" /><span>E-mail</span></dt>
+                            <dt><x-ui.icon name="mail" /><span>{{ $labels['email'] }}</span></dt>
                             <dd><a href="mailto:{{ $email }}">{{ $email }}</a></dd>
                         </div>
                     @endif
 
                     @if ($hours !== '')
                         <div class="contact__row">
-                            <dt><x-ui.icon name="clock" /><span>Godziny przyjęć</span></dt>
+                            <dt><x-ui.icon name="clock" /><span>{{ $labels['hours'] }}</span></dt>
                             <dd>{!! nl2br(e($hours)) !!}</dd>
                         </div>
                     @endif
 
                     @if ($accessibility !== '')
                         <div class="contact__row">
-                            <dt><x-ui.icon name="accessibility" /><span>Osoby ze szczególnymi potrzebami</span></dt>
+                            <dt><x-ui.icon name="accessibility" /><span>{{ $labels['accessibility'] }}</span></dt>
                             <dd class="contact__plain">{!! nl2br(e($accessibility)) !!}</dd>
                         </div>
                     @endif
