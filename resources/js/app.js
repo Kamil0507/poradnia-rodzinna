@@ -201,3 +201,40 @@ function initLabCatalog() {
 }
 
 initLabCatalog();
+
+/*
+ * Przycisk „Tekst łatwy do czytania" w pasku dostępności.
+ *
+ * Bez JS-a odnośnik prowadzi na /dla-pacjenta#etr i tam sekcja jest —
+ * przycisk działa więc także przy wyłączonych skryptach. JS dodaje
+ * jedną rzecz: jeśli sekcja ETR jest już na TEJ stronie, nie wysyłamy
+ * nikogo na inną. Przewijamy do niej tutaj i przenosimy fokus, bo samo
+ * przewinięcie nie przestawia czytnika ekranu.
+ *
+ * Płynne przewijanie ustępuje, gdy system prosi o ograniczenie ruchu:
+ * dla części osób animacja przewijania wywołuje zawroty głowy.
+ */
+function initEasyReadLink() {
+    const section = document.getElementById('etr');
+
+    if (!section) {
+        return;
+    }
+
+    const gentle = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    document.querySelectorAll('a[href$="#etr"]').forEach((link) => {
+        link.addEventListener('click', (event) => {
+            event.preventDefault();
+
+            section.scrollIntoView({
+                behavior: gentle ? 'auto' : 'smooth',
+                block: 'start',
+            });
+
+            section.focus({ preventScroll: true });
+        });
+    });
+}
+
+initEasyReadLink();

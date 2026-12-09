@@ -91,7 +91,7 @@ class ClinicSeeder extends Seeder
         ]);
 
         $this->menu('pasek-dostepnosci', 'Skróty dostępności', [
-            'Tekst łatwy do czytania' => '#etr',
+            'Tekst łatwy do czytania' => '/dla-pacjenta#etr',
             'Deklaracja dostępności' => '/dla-pacjenta',
             'Mapa strony' => '#mapa-strony',
         ]);

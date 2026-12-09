@@ -122,13 +122,21 @@ final class ListCardsBlock extends Block
     /**
      * Tekst z pola wielolinijkowego na listę pozycji.
      *
+     * Podział idzie przez explode, a nie przez wyrażenie regularne.
+     * Wcześniejszy wzorzec /\R/ dopasowywał — bez modyfikatora /u —
+     * także pojedynczy bajt 0x85 (NEL), a to drugi bajt litery „ą”
+     * w UTF-8. Każde „ą” w wypunktowaniu pękało wtedy na pół i na
+     * stronie zostawał romb ze znakiem zapytania.
+     *
      * @return array<int, string>
      */
     private static function lines(string $text): array
     {
+        $linie = explode("\n", str_replace("\r\n", "\n", str_replace("\r", "\n", $text)));
+
         return array_values(array_filter(array_map(
             static fn (string $line): string => trim($line),
-            preg_split('/\R/', $text) ?: [],
+            $linie,
         ), static fn (string $line): bool => $line !== ''));
     }
 }

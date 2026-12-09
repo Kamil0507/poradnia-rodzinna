@@ -1,0 +1,25 @@
+// Sekcja z samą treścią.
+//
+// Odstęp u góry i zero u dołu — tak samo jak .list-cards i .cards.
+// Dzięki temu dwie sekcje pod sobą nie sumują marginesów.
+.prose-section {
+    padding-block: var(--space-section) 0;
+
+    // Wąski wariant trzyma wiersz w okolicach 65 znaków. To nie jest
+    // upodobanie: przy dłuższych wierszach oko gubi początek następnego,
+    // a tu czyta się opisy chorób, często w stresie.
+    &--narrow &__inner {
+        max-width: 42rem;
+    }
+
+    &__heading {
+        margin-bottom: var(--space-m);
+    }
+
+    // Kolumna tekstu w gridzie lub flexie nie może kurczyć się poniżej
+    // najdłuższego słowa — bez tego przy 320 px strona dostaje poziomy
+    // pasek przewijania (WCAG 1.4.10).
+    &__text {
+        min-width: 0;
+    }
+}

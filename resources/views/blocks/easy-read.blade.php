@@ -5,7 +5,10 @@
     w .sr-only leży pełna nazwa, bo trzyliterowy skrót nic nie mówi
     osobie, która słucha strony.
 --}}
-<section class="easy-read" aria-labelledby="etr-heading">
+{{-- id="etr" to cel odnosnika z paska dostepnosci, a tabindex="-1"
+     pozwala przeniesc tam fokus: samo przewiniecie strony nie przenosi
+     czytnika ekranu. --}}
+<section id="etr" tabindex="-1" class="easy-read" aria-labelledby="etr-heading">
     <div class="container">
         <div class="easy-read__card">
             <div class="easy-read__head">

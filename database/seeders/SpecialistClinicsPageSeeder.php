@@ -77,10 +77,16 @@ class SpecialistClinicsPageSeeder extends Seeder
         ]);
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * Siatka poradni. Każda kafelka prowadzi na podstronę poradni,
+     * a nie — jak wcześniej — pod numer rejestracji: opis zakresu
+     * świadczeń jest tym, czego pacjent w tym miejscu szuka.
+     *
+     * @return array<string, mixed>
+     */
     private function clinics(): array
     {
-        $clinics = [
+        $icons = [
             'Poradnia Kardiologiczna' => 'heart',
             'Poradnia Chorób Metabolicznych' => 'drop',
             'Poradnia Endokrynologiczna' => 'stethoscope',
@@ -94,15 +100,19 @@ class SpecialistClinicsPageSeeder extends Seeder
 
         return $this->block('clinics-grid', [
             'heading' => 'Nasze poradnie',
-            'lead' => 'Godziny przyjęć poszczególnych poradni potwierdza rejestracja.',
+            'lead' => 'Każda poradnia ma własną stronę z zakresem świadczeń, listą lekarzy '
+                .'i informacją, jak przygotować się do wizyty.',
             'all_link' => $this->phoneLink('Zapytaj o termin'),
             'items' => array_map(
                 fn (string $name, string $icon): array => [
                     'icon' => $icon,
-                    'link' => $this->phoneLink($name),
+                    'link' => $this->urlLink(
+                        $name,
+                        SpecialistClinicPagesSeeder::links()[$name],
+                    ),
                 ],
-                array_keys($clinics),
-                $clinics,
+                array_keys($icons),
+                $icons,
             ),
         ]);
     }
