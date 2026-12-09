@@ -29,6 +29,7 @@ class PatientInfoPageSeeder extends Seeder
         $content = [
             $this->header(),
             $this->matters(),
+            $this->ultrasound(),
             $this->rights(),
             $this->faq(),
             $this->easyRead(),
@@ -71,6 +72,28 @@ class PatientInfoPageSeeder extends Seeder
             'ring_center_note' => '',
             'ring_alt' => '',
             'ring' => [],
+        ]);
+    }
+
+    /**
+     * Odnośnik do przygotowania do USG jamy brzusznej.
+     *
+     * Instrukcja ma własną stronę, bo rejestracja podaje jej adres
+     * pacjentowi przy ustalaniu terminu. Tutaj zostaje sam drogowskaz.
+     *
+     * @return array<string, mixed>
+     */
+    private function ultrasound(): array
+    {
+        return $this->block('cta', [
+            'heading' => 'Masz wyznaczone USG jamy brzusznej?',
+            'lead' => 'Do tego badania trzeba przygotować się dwa dni wcześniej. '
+                .'Zebraliśmy wszystkie zalecenia w jednym miejscu.',
+            'tone' => 'light',
+            'link' => $this->urlLink(
+                'Przygotowanie do USG jamy brzusznej',
+                '/'.UltrasoundPrepPageSeeder::SLUG,
+            ),
         ]);
     }
 

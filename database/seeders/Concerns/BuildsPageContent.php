@@ -91,4 +91,73 @@ trait BuildsPageContent
             'link' => $this->phoneLink('Zadzwoń: '.self::PHONE),
         ]);
     }
+
+    /**
+     * Jedna karta z wypunktowaniem — do list, które nie dzielą się
+     * na kategorie (objawy, zakres świadczeń, przygotowanie do wizyty).
+     *
+     * @param  array<int, string>  $bullets
+     * @return array<string, mixed>
+     */
+    protected function singleList(string $heading, string $lead, string $title, array $bullets, string $note = '', string $icon = 'clipboard'): array
+    {
+        return $this->block('list-cards', [
+            'heading' => $heading,
+            'lead' => $lead,
+            'items' => [[
+                'icon' => $icon,
+                'title' => $title,
+                'bullets' => implode("\n", $bullets),
+                'note' => $note,
+            ]],
+        ]);
+    }
+
+    /**
+     * Kilka kart z wypunktowaniem — do list podzielonych na kategorie.
+     *
+     * @param  array<string, array<int, string>>  $groups
+     * @return array<string, mixed>
+     */
+    protected function groupedList(string $heading, string $lead, array $groups, string $icon = 'stethoscope'): array
+    {
+        return $this->block('list-cards', [
+            'heading' => $heading,
+            'lead' => $lead,
+            'items' => array_map(
+                fn (string $title, array $bullets): array => [
+                    'icon' => $icon,
+                    'title' => $title,
+                    'bullets' => implode("\n", $bullets),
+                    'note' => '',
+                ],
+                array_keys($groups),
+                $groups,
+            ),
+        ]);
+    }
+
+    /**
+     * Sekcja z samą prozą.
+     *
+     * @param  array<int, string>  $paragraphs
+     * @return array<string, mixed>
+     */
+    protected function prose(string $heading, array $paragraphs, string $width = 'narrow'): array
+    {
+        return $this->block('prose', [
+            'heading' => $heading,
+            'text' => [
+                'type' => 'doc',
+                'content' => array_map(
+                    fn (string $text): array => [
+                        'type' => 'paragraph',
+                        'content' => [['type' => 'text', 'text' => $text]],
+                    ],
+                    $paragraphs,
+                ),
+            ],
+            'width' => $width,
+        ]);
+    }
 }

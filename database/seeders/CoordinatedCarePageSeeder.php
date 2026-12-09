@@ -26,9 +26,11 @@ class CoordinatedCarePageSeeder extends Seeder
     {
         $content = [
             $this->header(),
+            $this->definition(),
             $this->areas(),
             $this->benefits(),
             $this->steps(),
+            $this->plan(),
             $this->easyRead(),
             $this->cta(),
         ];
@@ -74,6 +76,51 @@ class CoordinatedCarePageSeeder extends Seeder
                 ['icon' => 'pulse', 'name' => 'Pulmonologia'],
                 ['icon' => 'lab', 'name' => 'Nefrologia'],
             ],
+        ]);
+    }
+
+    /**
+     * Czym jest opieka koordynowana — definicja wprost od klienta.
+     *
+     * Makieta A3 zaczynała od pięciu obszarów, czyli od szczegółu.
+     * Pacjent, który pierwszy raz słyszy tę nazwę, potrzebuje najpierw
+     * zdania, co to w ogóle jest.
+     *
+     * @return array<string, mixed>
+     */
+    private function definition(): array
+    {
+        return $this->prose('Czym jest opieka koordynowana', [
+            'Opieka koordynowana to model organizacji świadczeń w podstawowej opiece '
+                .'zdrowotnej, który umożliwia rozszerzenie diagnostyki i leczenia '
+                .'wybranych chorób przewlekłych. Dzięki niej pacjent może skorzystać '
+                .'z szerszego zakresu badań, konsultacji specjalistycznych oraz porad '
+                .'edukacyjnych i dietetycznych w ramach POZ.',
+            'Poradnia Rodzinna systematycznie wdraża opiekę koordynowaną we wszystkich '
+                .'ścieżkach i wykorzystuje jej możliwości.',
+        ]);
+    }
+
+    /**
+     * Indywidualny Plan Opieki Medycznej i droga do opieki koordynowanej.
+     *
+     * @return array<string, mixed>
+     */
+    private function plan(): array
+    {
+        return $this->prose('Indywidualny Plan Opieki Medycznej', [
+            'Podstawą opieki koordynowanej jest Indywidualny Plan Opieki Medycznej '
+                .'(IPOM), opracowywany przez lekarza POZ. Określa on zalecane badania, '
+                .'konsultacje i kolejne etapy postępowania medycznego, dostosowane '
+                .'do potrzeb konkretnego pacjenta. Opiekę współrealizuje zespół '
+                .'koordynatorów, pielęgniarek, położnych, dietetyków i edukatorów.',
+            'Pierwszym krokiem jest konsultacja z lekarzem POZ. To lekarz, na podstawie '
+                .'rozpoznania, stanu zdrowia i potrzeb pacjenta, decyduje o objęciu go '
+                .'opieką koordynowaną oraz ustala zakres niezbędnej diagnostyki '
+                .'i leczenia.',
+            'Opieka koordynowana pozwala prowadzić diagnostykę i leczenie w sposób '
+                .'bardziej uporządkowany, zapewniając pacjentowi lepszą organizację '
+                .'świadczeń oraz ciągłość opieki.',
         ]);
     }
 
@@ -124,7 +171,9 @@ class CoordinatedCarePageSeeder extends Seeder
     {
         return $this->block('cards', [
             'heading' => 'Korzyści dla Ciebie',
-            'lead' => '',
+            'lead' => 'W ramach opieki koordynowanej lekarz POZ może zaplanować '
+                .'i zlecić dodatkowe badania diagnostyczne, a w uzasadnionych '
+                .'przypadkach również konsultację lekarza specjalisty.',
             'badges' => array_map(
                 fn (string $text): array => ['text' => $text],
                 ['Lekarz rodzinny', 'Koordynatorzy opieki', 'Pielęgniarki',
@@ -155,6 +204,17 @@ class CoordinatedCarePageSeeder extends Seeder
                     'icon' => 'clipboard',
                     'title' => 'Indywidualny plan opieki',
                     'text' => 'Badania, konsultacje i kontrole zaplanowane dla Ciebie.',
+                ],
+                [
+                    'icon' => 'check',
+                    'title' => 'Lepsza kontrola choroby',
+                    'text' => 'Regularne wizyty i badania trzymają chorobę przewlekłą '
+                        .'pod kontrolą.',
+                ],
+                [
+                    'icon' => 'search',
+                    'title' => 'Wczesne wykrywanie powikłań',
+                    'text' => 'Powikłania widać wcześniej, zanim zrobią się groźne.',
                 ],
             ],
         ]);
@@ -204,7 +264,7 @@ class CoordinatedCarePageSeeder extends Seeder
                 ['icon' => 'lab', 'text' => 'Robisz badania w przychodni. Rozmawiasz z lekarzem specjalistą.'],
                 ['icon' => 'people', 'text' => 'Nie musisz sam szukać specjalisty. Pomaga Ci zespół przychodni.'],
             ],
-            'link' => $this->urlLink('Wszystkie teksty łatwe do czytania', '#etr'),
+            'link' => $this->urlLink('Wszystkie teksty łatwe do czytania', '/dla-pacjenta#etr'),
         ]);
     }
 

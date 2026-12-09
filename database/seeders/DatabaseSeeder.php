@@ -52,6 +52,7 @@ class DatabaseSeeder extends Seeder
         $this->call(PrimaryCarePageSeeder::class);
         $this->call(PreventionPageSeeder::class);
         $this->call(PatientInfoPageSeeder::class);
+        $this->call(UltrasoundPrepPageSeeder::class);
         $this->call(ContactPageSeeder::class);
         $this->call(AboutPageSeeder::class);
 

@@ -235,7 +235,7 @@ class LabPageSeeder extends Seeder
                 ['icon' => 'check', 'text' => 'Na skierowanie badanie jest za darmo.'],
                 ['icon' => 'people', 'text' => 'Wynik odbierasz w rejestracji.'],
             ],
-            'link' => $this->urlLink('Wszystkie teksty łatwe do czytania', '#etr'),
+            'link' => $this->urlLink('Wszystkie teksty łatwe do czytania', '/dla-pacjenta#etr'),
         ]);
     }
 

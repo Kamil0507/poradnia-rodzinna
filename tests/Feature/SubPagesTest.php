@@ -15,6 +15,7 @@ use Database\Seeders\PatientInfoPageSeeder;
 use Database\Seeders\PreventionPageSeeder;
 use Database\Seeders\PrimaryCarePageSeeder;
 use Database\Seeders\SpecialistClinicsPageSeeder;
+use Database\Seeders\UltrasoundPrepPageSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -40,6 +41,9 @@ final class SubPagesTest extends TestCase
             'poradnie POZ' => [PrimaryCarePageSeeder::class, PrimaryCarePageSeeder::SLUG],
             'profilaktyka' => [PreventionPageSeeder::class, PreventionPageSeeder::SLUG],
             'dla pacjenta' => [PatientInfoPageSeeder::class, PatientInfoPageSeeder::SLUG],
+            'przygotowanie do USG' => [
+                UltrasoundPrepPageSeeder::class, UltrasoundPrepPageSeeder::SLUG,
+            ],
         ];
     }
 
@@ -285,5 +289,50 @@ final class SubPagesTest extends TestCase
         // Grupa bez badań prowadziłaby do pustej listy i wyglądała na awarię.
         $this->assertStringContainsString('data-lab-filter="tarczyca"', $html);
         $this->assertStringNotContainsString('data-lab-filter="hormony"', $html);
+    }
+
+    /**
+     * Instrukcja przed USG ma własną stronę, ale pacjent trafia na nią
+     * ze strony o sprawach formalnych — bez tego odnośnika byłaby
+     * osiągalna tylko z pamięci adresu.
+     */
+    public function test_dla_pacjenta_prowadzi_do_przygotowania_do_usg(): void
+    {
+        $this->seed(UltrasoundPrepPageSeeder::class);
+        $this->seed(PatientInfoPageSeeder::class);
+
+        $this->get('/'.PatientInfoPageSeeder::SLUG)
+            ->assertOk()
+            ->assertSee('href="/'.UltrasoundPrepPageSeeder::SLUG.'"', false);
+    }
+
+    /**
+     * Zalecenia, których pominięcie zmienia wynik badania.
+     */
+    public function test_przygotowanie_do_usg_ma_kluczowe_zalecenia(): void
+    {
+        $this->seed(UltrasoundPrepPageSeeder::class);
+
+        $this->get('/'.UltrasoundPrepPageSeeder::SLUG)
+            ->assertOk()
+            ->assertSee('nie jedz przez co najmniej 6 godzin przed badaniem')
+            ->assertSee('nie oddawaj moczu przed badaniem')
+            ->assertSee('poinformuj rejestrację o cukrzycy');
+    }
+
+    /**
+     * Opis opieki koordynowanej dostał od klienta definicję i akapit
+     * o IPOM — makieta A3 zaczynała od pięciu obszarów, czyli od szczegółu.
+     */
+    public function test_opieka_koordynowana_tlumaczy_czym_jest_i_czym_jest_ipom(): void
+    {
+        $this->seed(CoordinatedCarePageSeeder::class);
+
+        $this->get('/'.CoordinatedCarePageSeeder::SLUG)
+            ->assertOk()
+            ->assertSee('Czym jest opieka koordynowana')
+            ->assertSee('model organizacji świadczeń w podstawowej opiece')
+            ->assertSee('Indywidualny Plan Opieki Medycznej')
+            ->assertSee('zespół koordynatorów, pielęgniarek, położnych');
     }
 }
