@@ -1,0 +1,9 @@
+# Dane wewnetrzne aplikacji: logi, sesje, cache, pliki prywatne.
+# Przez adres /storage/... i tak sa nieosiagalne (ten prowadzi przez
+# dowiazanie wprost do storage/app/public), ale ta blokada dziala
+# bez mod_rewrite - wiec trzyma takze wtedy, gdyby przepisywanie
+# adresow kiedys przestalo dzialac.
+#
+# Blokady NIE ma w samym storage/, bo obejmowalaby takze
+# storage/app/public ze zdjeciami - sprawdzone, zdjecia wtedy znikaja.
+Require all denied

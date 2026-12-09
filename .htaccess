@@ -1,0 +1,53 @@
+# Korzen aplikacji Laravel w katalogu domeny.
+#
+# Dlaczego tak, skoro kod lezy pod katalogiem serwowanym przez WWW:
+# lh.pl pozwala PHP otwierac pliki wylacznie wewnatrz katalogu domeny.
+# Aplikacja trzymana obok (np. ~/poradnia) dostaje "Permission denied"
+# przy wczytywaniu vendor/autoload.php, mimo ze uprawnienia pliku sa
+# poprawne - blokuje to warstwa ochronna hostingu, nie system plikow.
+#
+# Skoro kod musi tu byc, dostep do niego zamykamy na dwa niezalezne
+# sposoby. Samo przepisanie do public/ to za malo: cala regula siedzi
+# w <IfModule mod_rewrite.c>, wiec gdyby modul kiedys zniknal, blok
+# zostalby po cichu pominiety i .env z haslem do bazy poszedlby
+# otwartym tekstem. Dlatego najpierw ida blokady dzialajace bez
+# mod_rewrite, a dopiero potem przepisywanie.
+
+# --- Warstwa 1: blokady niezalezne od mod_rewrite -------------------
+
+# Pliki zaczynajace sie kropka: .env, .env.backup, .git, .gitignore.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# Pliki konfiguracyjne i narzedzia w korzeniu projektu.
+<FilesMatch "^(composer\.(json|lock)|package(-lock)?\.json|artisan|phpunit\.xml|vite\.config\.js|README\.md)$">
+    Require all denied
+</FilesMatch>
+
+# Katalogi z kodem, zaleznosciami i danymi, oraz WSZYSTKO zaczynajace
+# sie kropka. Regula <FilesMatch> wyzej patrzy tylko na nazwe pliku,
+# wiec zadanie /.git/config widzialaby jako plik "config" i przepuscila
+# - a w .git/config jest adres repozytorium. Stad osobna regula na
+# sciezki, ktora lapie takze katalogi.
+# Uwaga: NIE ma tu "storage". Pod adresem /storage/... stoja publiczne
+# zdjecia (public/storage to dowiazanie do storage/app/public), wiec
+# zablokowanie tego przedrostka zdjelo by cala galerie. Prywatna czesc
+# katalogu storage zamyka osobny .htaccess polozony wprost w nim.
+RedirectMatch 404 ^/(\.|app|bootstrap|config|database|lang|resources|routes|scripts|tests|vendor)(/|$)
+
+# --- Warstwa 2: przepisanie ruchu do public/ ------------------------
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Wejscie wprost na /public/... zwracamy jako brak strony, zeby ta
+    # sama tresc nie byla osiagalna pod dwoma adresami naraz.
+    RewriteCond %{THE_REQUEST} \s/+public/ [NC]
+    RewriteRule ^ - [R=404,L]
+
+    RewriteRule ^$ public/ [L]
+
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule (.*) public/$1 [L]
+</IfModule>
