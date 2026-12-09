@@ -7,9 +7,17 @@
         display: grid;
         gap: var(--space-l);
         padding: var(--space-l);
+        // Bez tego element siatki nie zwęża się poniżej swojej
+        // najdłuższej niepodzielnej treści — a taką jest adres e-mail.
+        min-width: 0;
         background: var(--color-card);
         border: 1px solid var(--color-divider);
         border-radius: var(--radius-lg);
+    }
+
+    &__details,
+    &__map {
+        min-width: 0;
     }
 
     &__list {
@@ -39,6 +47,9 @@
     dd {
         margin: 0;
         font-weight: var(--weight-medium);
+        // Adres e-mail to jeden ciąg bez spacji — łamiemy go w dowolnym
+        // miejscu, bo inaczej wyznacza minimalną szerokość całej karty.
+        overflow-wrap: anywhere;
 
         a {
             color: inherit;
@@ -80,6 +91,13 @@
         aspect-ratio: 4 / 3;
         border: 0;
         border-radius: var(--radius);
+    }
+
+    // Na telefonie 48 px marginesu z każdej strony zjada połowę ekranu.
+    @media (max-width: 30rem) {
+        &__card {
+            padding: var(--space-m);
+        }
     }
 
     @media (min-width: 64rem) {

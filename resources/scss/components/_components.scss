@@ -4,6 +4,10 @@
     margin: 0 0 var(--space-s);
     line-height: 1.15;
     text-wrap: balance;
+    // hyphens: auto celowo NIE ma: Chromium nie ma słownika podziału
+    // dla polskiego i zachowuje się jak hyphens: none. Zamiast obiecywać
+    // dzielenie, którego nie będzie, dobieramy dolną granicę clamp() tak,
+    // żeby najdłuższy realny wyraz mieścił się przy 320 px.
 }
 
 // Po uwagach z 11.11: pogrubienie zostaje tylko w H1 i H2.

@@ -19,8 +19,17 @@
         min-width: 0;
         display: flex;
         flex-direction: column;
-        align-items: flex-start;
         gap: var(--space-m);
+        // Bez align-items: stretch dzieci dostają szerokość fit-content,
+        // która przy wąskim ekranie spada do min-content — a Chromium
+        // NIE wlicza dzielenia wyrazów do min-content, więc nagłówek
+        // „Poradnie specjalistyczne" rozpychał stronę mimo hyphens: auto.
+        align-items: stretch;
+    }
+
+    &__heading,
+    &__lead {
+        min-width: 0;
     }
 
     &__heading,
@@ -29,8 +38,11 @@
         margin: 0;
     }
 
-    &__heading {
-        font-size: clamp(2.25rem, 4vw, 3.625rem);
+    // .heading w selektorze celowo: reguła bazowa to h1.heading, czyli
+    // specyficzność (0,1,1). Samo &__heading (0,1,0) by przegrało
+    // i nagłówek trzymałby 40 px także przy 320 px.
+    &__heading.heading {
+        font-size: clamp(1.875rem, 4vw, 3.625rem);
         line-height: 1.08;
     }
 
