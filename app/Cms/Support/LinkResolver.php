@@ -60,13 +60,23 @@ final class LinkResolver
         };
     }
 
+    /**
+     * Adres strony — tylko opublikowanej.
+     *
+     * Szkic traktujemy jak stronę nieistniejącą: zwracamy null, a MenuService
+     * i tak pomija pozycje bez adresu. Dzięki temu odnośnik do dokumentu,
+     * którego jeszcze nie ma, nie pokazuje się pacjentowi i nie prowadzi
+     * w 404 — a pojawia się sam w dniu, w którym redakcja go opublikuje.
+     * Bez tego warunku cofnięcie strony do szkicu po cichu psuło każdy
+     * odnośnik do niej w menu i w treści innych stron.
+     */
     private function pageUrl(mixed $id): ?string
     {
         if (! is_numeric($id)) {
             return null;
         }
 
-        $slug = Page::query()->whereKey((int) $id)->value('slug');
+        $slug = Page::query()->published()->whereKey((int) $id)->value('slug');
 
         if ($slug === null) {
             return null;

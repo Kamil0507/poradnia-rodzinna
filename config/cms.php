@@ -42,6 +42,7 @@ return [
         App\Blocks\EasyReadBlock::class,
         App\Blocks\LabCatalogBlock::class,
         App\Blocks\ProseBlock::class,
+        App\Blocks\SiteMapBlock::class,
 
         // --- OVERRIDE: Hero z dwoma przyciskami i linią telefonu.
         //     Ten sam type 'hero', więc podmienia blok z biblioteki core. ---

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Cms\Media\MediaItem;
-use App\Cms\Menus\Menu;
 use App\Cms\Pages\Page;
 use App\Cms\Settings\SettingsRepository;
 use Illuminate\Database\Seeder;
@@ -44,7 +43,6 @@ class ClinicSeeder extends Seeder
         ];
 
         $this->settings();
-        $this->menus();
 
         $home->update([
             'title' => 'Poradnia Rodzinna',
@@ -69,70 +67,12 @@ class ClinicSeeder extends Seeder
             'footer_note' => 'Rejestracja telefoniczna. Nie prowadzimy zapisów online.',
             'footer_strip_text' => 'Projekt „Dostępność Plus dla AOS" współfinansowany '
                 .'ze środków Unii Europejskiej.',
-            'footer_strip_link' => '#postepowania',
-            'footer_strip_link_label' => 'Postępowania i projekty',
+            // Odnosnik pasa UE zostaje pusty, dopoki strona
+            // „Postepowania i projekty" jest szkicem — sam tekst
+            // o dofinansowaniu renderuje sie bez niego.
+            'footer_strip_link' => '',
+            'footer_strip_link_label' => '',
         ]);
-    }
-
-    /** Menu nagłówka i dwie kolumny stopki. */
-    private function menus(): void
-    {
-        // Kolejność z uwag z 11.11 — ta sama w nagłówku, w stopce
-        // i w menu mobilnym, bo to jedno menu, nie trzy.
-        $this->menu('main', 'Menu główne', [
-            'Strona główna' => '/',
-            'Poradnie specjalistyczne' => '/poradnie-specjalistyczne',
-            'Poradnie POZ' => '/poradnie-poz',
-            'Profilaktyka i szczepienia' => '/profilaktyka-i-szczepienia',
-            'Opieka koordynowana' => '/opieka-koordynowana',
-            'Laboratorium Vilab' => '/laboratorium-vilab',
-            'Dla pacjenta' => '/dla-pacjenta',
-            'Kontakt' => '/kontakt',
-        ]);
-
-        $this->menu('pasek-dostepnosci', 'Skróty dostępności', [
-            'Tekst łatwy do czytania' => '/dla-pacjenta#etr',
-            'Deklaracja dostępności' => '/dla-pacjenta',
-            'Mapa strony' => '#mapa-strony',
-        ]);
-
-        $this->menu('footer-skroty', 'Na skróty', [
-            'Poradnie specjalistyczne' => '/poradnie-specjalistyczne',
-            'Poradnie POZ' => '/poradnie-poz',
-            'Profilaktyka i szczepienia' => '/profilaktyka-i-szczepienia',
-            'Opieka koordynowana' => '/opieka-koordynowana',
-            'Laboratorium Vilab' => '/laboratorium-vilab',
-            'Dla pacjenta' => '/dla-pacjenta',
-            'Kontakt' => '/kontakt',
-        ]);
-
-        $this->menu('footer-informacje', 'Informacje', [
-            'Deklaracja dostępności' => '/dla-pacjenta',
-            'Mapa strony' => '#mapa-strony',
-            'RODO' => '/dla-pacjenta',
-            'Prawa pacjenta' => '/dla-pacjenta',
-            'Polityka prywatności' => '#prywatnosc',
-            'Postępowania i projekty' => '#postepowania',
-        ]);
-    }
-
-    /** @param array<string, string> $items etykieta => adres */
-    private function menu(string $handle, string $name, array $items): void
-    {
-        Menu::query()->updateOrCreate(
-            ['handle' => $handle],
-            [
-                'name' => $name,
-                'items' => array_values(array_map(
-                    fn (string $label, string $url): array => [
-                        'link' => $this->urlLink($label, $url),
-                        'children' => [],
-                    ],
-                    array_keys($items),
-                    $items,
-                )),
-            ],
-        );
     }
 
     /** @return array<string, mixed> */
@@ -148,7 +88,14 @@ class ClinicSeeder extends Seeder
             'variant' => 'default',
             'image' => $this->photo(ClinicPhotosSeeder::BUILDING),
             'cta' => $this->phoneLink('Zadzwoń do rejestracji'),
-            'cta_secondary' => $this->urlLink('Nasze poradnie', '#poradnie'),
+            // Kotwica #poradnie nigdy nie istniala — sekcja poradni
+            // na stronie glownej nie ma takiego identyfikatora, wiec
+            // przycisk nie robil nic. Prowadzi tam, gdzie pacjent
+            // i tak chce trafic: na pelna liste poradni.
+            'cta_secondary' => $this->urlLink(
+                'Nasze poradnie',
+                '/'.SpecialistClinicsPageSeeder::SLUG,
+            ),
             'phone_note' => 'Rejestracja telefoniczna: '.self::PHONE,
         ]);
     }

@@ -55,6 +55,12 @@ class DatabaseSeeder extends Seeder
         $this->call(UltrasoundPrepPageSeeder::class);
         $this->call(ContactPageSeeder::class);
         $this->call(AboutPageSeeder::class);
+        $this->call(SiteMapPageSeeder::class);
+        $this->call(LegalDraftPagesSeeder::class);
+
+        // Na samym koncu: menu wskazuje na page_id, wiec wszystkie
+        // strony musza juz istniec.
+        $this->call(MenuSeeder::class);
 
     }
 }

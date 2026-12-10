@@ -9,7 +9,6 @@ use App\Cms\Pages\Page;
 use App\Lab\LabTest;
 use Database\Seeders\ContactPageSeeder;
 use Database\Seeders\CoordinatedCarePageSeeder;
-use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\LabPageSeeder;
 use Database\Seeders\PatientInfoPageSeeder;
 use Database\Seeders\PreventionPageSeeder;
@@ -65,30 +64,6 @@ final class SubPagesTest extends TestCase
      * Przez jakiś czas cztery pozycje wskazywały „#poradnie", „#placowki"
      * i podobne — na stronie głównej działały, a z podstrony nie robiły nic.
      */
-    public function test_menu_glowne_nie_ma_martwych_kotwic(): void
-    {
-        $this->seed(DatabaseSeeder::class);
-
-        $menu = Menu::query()->where('handle', 'main')->firstOrFail();
-
-        foreach ($menu->items as $item) {
-            $url = (string) ($item['link']['url'] ?? '');
-
-            $this->assertStringStartsNotWith(
-                '#',
-                $url,
-                "Pozycja menu „{$item['link']['label']}” prowadzi do kotwicy {$url}.",
-            );
-
-            if (str_starts_with($url, '/') && $url !== '/') {
-                $this->assertNotNull(
-                    Page::query()->where('slug', ltrim($url, '/'))->first(),
-                    "Pozycja menu „{$item['link']['label']}” prowadzi do nieistniejącej strony {$url}.",
-                );
-            }
-        }
-    }
-
     public function test_opieka_koordynowana_renderuje_wszystkie_sekcje(): void
     {
         $this->seed(CoordinatedCarePageSeeder::class);

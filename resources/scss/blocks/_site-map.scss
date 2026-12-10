@@ -1,0 +1,48 @@
+.site-map {
+    padding-block: var(--space-section) 0;
+
+    &__heading {
+        margin-bottom: var(--space-l);
+    }
+
+    // auto-fit, nie sztywne kolumny: przy dwóch grupach nie zostaje
+    // puste miejsce, a przy pięciu lista zawija się sama.
+    &__groups {
+        display: grid;
+        gap: var(--space-l);
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    }
+
+    &__group-heading {
+        margin-bottom: var(--space-xs);
+    }
+
+    &__list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2xs);
+        list-style: none;
+        margin: 0;
+        padding: 0;
+
+        &--nested {
+            margin-top: var(--space-2xs);
+            padding-left: var(--space-s);
+        }
+    }
+
+    &__link {
+        color: var(--color-text);
+        text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+        text-underline-offset: 0.2em;
+
+        &:hover {
+            color: var(--color-accent);
+            text-decoration-color: currentColor;
+        }
+
+        &[aria-current='page'] {
+            font-weight: 600;
+        }
+    }
+}
