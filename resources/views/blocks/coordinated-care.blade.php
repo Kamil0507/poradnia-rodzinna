@@ -1,4 +1,4 @@
-<section class="care">
+<section class="care" aria-labelledby="{{ $headingId }}">
     <div class="container">
         <div class="care__box">
             <div class="care__content">
@@ -8,7 +8,7 @@
                     <p class="eyebrow">{{ $label }}</p>
                 @endif
 
-                <x-ui.heading :level="$level" class="care__heading">{{ $heading }}</x-ui.heading>
+                <x-ui.heading :level="$level" :id="$headingId" class="care__heading">{{ $heading }}</x-ui.heading>
 
                 @if ($lead !== '')
                     <p class="care__lead">{{ $lead }}</p>

@@ -44,4 +44,21 @@ final readonly class BlockContext
     {
         return $this->isFirst() ? 'h2' : 'h3';
     }
+
+    /**
+     * Identyfikator nagłówka bloku — stały w obrębie strony.
+     *
+     * Służy do powiązania sekcji z jej nagłówkiem (aria-labelledby).
+     * Bez tego powiązania <section> nie jest dla czytnika ekranu
+     * obszarem, tylko zwykłym pojemnikiem: na stronie złożonej
+     * z ośmiu klocków nie ma więc po czym skakać.
+     *
+     * Numer bierze się z pozycji bloku, bo ten sam typ klocka
+     * potrafi wystąpić na stronie kilka razy, a identyfikator
+     * musi być unikalny.
+     */
+    public function headingId(): string
+    {
+        return 'sekcja-'.($this->index + 1).'-naglowek';
+    }
 }

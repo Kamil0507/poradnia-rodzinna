@@ -7,7 +7,7 @@
     $ringCount = $ring->count();
 @endphp
 
-<section class="page-header">
+<section class="page-header" aria-labelledby="{{ $headingId }}">
     <div class="container">
         <div @class(['page-header__panel', 'page-header__panel--with-figure' => $ringCount > 0])>
             <div class="page-header__inner">
@@ -17,7 +17,7 @@
                     <p class="eyebrow">{{ $eyebrow }}</p>
                 @endif
 
-                <x-ui.heading :level="$level" class="page-header__heading">{{ $heading }}</x-ui.heading>
+                <x-ui.heading :level="$level" :id="$headingId" class="page-header__heading">{{ $heading }}</x-ui.heading>
 
                 @if ($lead !== '')
                     <p class="page-header__lead">{{ $lead }}</p>

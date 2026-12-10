@@ -5,12 +5,12 @@
     bez JS-a strona nadal pokazuje wszystkie badania — po prostu bez
     przycisków. To samo dotyczy wyszukiwarek: widzą pełną treść.
 --}}
-<section class="lab-catalog" id="badania">
+<section class="lab-catalog" id="badania" aria-labelledby="{{ $headingId }}">
     <div class="container">
         <div class="lab-catalog__card" data-lab-catalog>
             <div class="lab-catalog__head">
                 <div>
-                    <x-ui.heading :level="$level" class="lab-catalog__heading">{{ $heading }}</x-ui.heading>
+                    <x-ui.heading :level="$level" :id="$headingId" class="lab-catalog__heading">{{ $heading }}</x-ui.heading>
 
                     @if ($lead !== '')
                         <p class="lab-catalog__lead">{{ $lead }}</p>

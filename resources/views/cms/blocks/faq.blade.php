@@ -8,9 +8,9 @@
     Zmienne z FaqBlock::data():
       $heading (string), $items (Collection), $level (string)
 --}}
-<section class="faq">
+<section class="faq" aria-labelledby="{{ $headingId }}">
     <div class="container faq__inner">
-        <x-ui.heading :level="$level" class="faq__heading">{{ $heading }}</x-ui.heading>
+        <x-ui.heading :level="$level" :id="$headingId" class="faq__heading">{{ $heading }}</x-ui.heading>
 
         @if ($items->isNotEmpty())
             <div class="faq__list">

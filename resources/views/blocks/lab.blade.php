@@ -1,4 +1,4 @@
-<section class="lab">
+<section class="lab" aria-labelledby="{{ $headingId }}">
     <div class="container">
         <div class="lab__card">
             <div class="lab__content">
@@ -6,7 +6,7 @@
                     <x-ui.image :image="$logo" sizes="200px" class="lab__logo" />
                 @endif
 
-                <x-ui.heading :level="$level" class="lab__heading">{{ $heading }}</x-ui.heading>
+                <x-ui.heading :level="$level" :id="$headingId" class="lab__heading">{{ $heading }}</x-ui.heading>
 
                 @if ($text !== '')
                     <p class="lab__text">{{ $text }}</p>

@@ -10,7 +10,7 @@
     Na wąskich ekranach treść ląduje pod zdjęciem, bo tekst na małej
     fotografii jest nieczytelny niezależnie od welonu.
 --}}
-<section @class(['hero', 'hero--centered' => $variant->modifier() === 'centered'])>
+<section @class(['hero', 'hero--centered' => $variant->modifier() === 'centered']) aria-labelledby="{{ $headingId }}">
     @if ($image)
         {{-- Bez aria-hidden na całym kontenerze: podpis jest informacją
              dla odwiedzającego, a o tym, czy sama fotografia ma być
@@ -32,7 +32,7 @@
                 <p class="eyebrow">{{ $eyebrow }}</p>
             @endif
 
-            <x-ui.heading :level="$level" class="hero__heading">
+            <x-ui.heading :level="$level" :id="$headingId" class="hero__heading">
                 {{ $heading }}@if ($headingAccent !== '') <span class="hero__accent">{{ $headingAccent }}</span>@endif
             </x-ui.heading>
 

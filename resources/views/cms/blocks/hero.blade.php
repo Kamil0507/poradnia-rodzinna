@@ -9,10 +9,10 @@
       $heading (string), $lead (string), $image (?ImageData),
       $cta (?LinkData), $variant (HeroVariant), $level (string)
 --}}
-<section class="hero hero--{{ $variant->modifier() }}">
+<section class="hero hero--{{ $variant->modifier() }}" aria-labelledby="{{ $headingId }}">
     <div class="container hero__inner">
         <div class="hero__content">
-            <x-ui.heading :level="$level" class="hero__heading">{{ $heading }}</x-ui.heading>
+            <x-ui.heading :level="$level" :id="$headingId" class="hero__heading">{{ $heading }}</x-ui.heading>
 
             @if ($lead !== '')
                 <p class="hero__lead">{{ $lead }}</p>

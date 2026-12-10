@@ -57,7 +57,12 @@ final class BlockRenderer
                 return new RenderedBlock(
                     type: $definition->type(),
                     view: $this->resolveView($definition),
-                    data: $definition->data($data, $context),
+                    // headingId dokladamy tutaj, a nie w kazdym bloku
+                    // z osobna: zalezy wylacznie od pozycji na stronie.
+                    data: [
+                        ...$definition->data($data, $context),
+                        'headingId' => $context->headingId(),
+                    ],
                     schema: $definition->schemaOrg($data, $context),
                 );
             })

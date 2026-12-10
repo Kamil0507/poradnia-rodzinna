@@ -1,10 +1,10 @@
-<section class="contact" id="kontakt">
+<section class="contact" id="kontakt" aria-labelledby="{{ $headingId }}">
     <div class="container">
         {{-- Makieta A2: dane i mapa w jednej białej karcie z cienką ramką,
              a nie dwa osobne pudełka na kolorowym tle. --}}
         <div class="contact__card">
             <div class="contact__details">
-                <x-ui.heading :level="$level" class="contact__heading">{{ $heading }}</x-ui.heading>
+                <x-ui.heading :level="$level" :id="$headingId" class="contact__heading">{{ $heading }}</x-ui.heading>
 
                 <dl class="contact__list">
                     @if ($address !== '')

@@ -1,6 +1,6 @@
-<section class="list-cards">
+<section class="list-cards" aria-labelledby="{{ $headingId }}">
     <div class="container">
-        <x-ui.heading :level="$level" class="list-cards__heading">{{ $heading }}</x-ui.heading>
+        <x-ui.heading :level="$level" :id="$headingId" class="list-cards__heading">{{ $heading }}</x-ui.heading>
 
         @if ($lead !== '')
             <p class="list-cards__lead">{{ $lead }}</p>

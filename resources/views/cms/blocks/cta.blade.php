@@ -5,10 +5,10 @@
       $heading (string), $lead (string), $link (?LinkData),
       $tone (PanelTone), $level (string)
 --}}
-<section class="cta cta--{{ $tone->modifier() }}">
+<section class="cta cta--{{ $tone->modifier() }}" aria-labelledby="{{ $headingId }}">
     <div class="container cta__inner">
         <div class="cta__content">
-            <x-ui.heading :level="$level" class="cta__heading">{{ $heading }}</x-ui.heading>
+            <x-ui.heading :level="$level" :id="$headingId" class="cta__heading">{{ $heading }}</x-ui.heading>
 
             @if ($lead !== '')
                 <p class="cta__lead">{{ $lead }}</p>

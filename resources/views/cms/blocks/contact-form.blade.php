@@ -12,9 +12,9 @@
     aria-describedby i aria-invalid, a nad formularzem jest podsumowanie
     błędów z role="alert" — czytnik ekranu ogłosi je od razu po powrocie.
 --}}
-<section class="contact-form" id="{{ $anchor }}">
+<section class="contact-form" id="{{ $anchor }}" aria-labelledby="{{ $headingId }}">
     <div class="container contact-form__inner">
-        <x-ui.heading :level="$level" class="contact-form__heading">{{ $heading }}</x-ui.heading>
+        <x-ui.heading :level="$level" :id="$headingId" class="contact-form__heading">{{ $heading }}</x-ui.heading>
 
         @if ($lead !== '')
             <p class="contact-form__lead">{{ $lead }}</p>
