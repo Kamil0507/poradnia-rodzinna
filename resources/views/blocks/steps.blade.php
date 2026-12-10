@@ -1,4 +1,6 @@
-<section class="steps" aria-labelledby="{{ $headingId }}">
+@php($anchor = App\Blocks\StepsBlock::ANCHOR)
+
+<section class="steps" id="{{ $anchor }}" aria-labelledby="{{ $headingId }}">
     <div class="container">
         <x-ui.heading :level="$level" :id="$headingId" class="steps__heading">{{ $heading }}</x-ui.heading>
 

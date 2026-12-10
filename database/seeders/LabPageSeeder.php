@@ -126,7 +126,9 @@ class LabPageSeeder extends Seeder
             'note' => 'Na skierowanie lekarza (NFZ) badania są bezpłatne. Ceny dotyczą badań '
                 .'odpłatnych, bez skierowania. Część badań specjalistycznych realizuje '
                 .'laboratorium partnerskie.',
-            'price_list' => $this->urlLink('Cennik badań (PDF) – wkrótce', '#cennik'),
+            // Cennika w PDF jeszcze nie ma, a przycisk „wkrotce" celowal
+            // w kotwice #cennik, ktorej nigdzie nie bylo. Pole jest
+            // opcjonalne, wiec do czasu dostarczenia pliku zostaje puste.
         ]);
     }
 

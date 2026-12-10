@@ -21,6 +21,13 @@ use Filament\Support\Icons\Heroicon;
  */
 final class StepsBlock extends Block
 {
+    /**
+     * Sekcja ma staly identyfikator, bo przyciski w naglowkach stron
+     * prowadza do niej kotwica (#kroki). Ta sama konwencja co
+     * w ContactFormBlock.
+     */
+    public const ANCHOR = 'kroki';
+
     public function type(): string
     {
         return 'steps';
@@ -39,6 +46,11 @@ final class StepsBlock extends Block
     public function group(): string
     {
         return 'Bloki Poradni';
+    }
+
+    public function maxItems(): ?int
+    {
+        return 1;
     }
 
     public function schema(): array

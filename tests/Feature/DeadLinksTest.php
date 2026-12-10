@@ -42,10 +42,18 @@ final class DeadLinksTest extends TestCase
         return [
             'strona główna' => ['/'],
             'poradnie specjalistyczne' => ['/poradnie-specjalistyczne'],
-            'podstrona poradni' => ['/poradnia-kardiologiczna'],
+            'poradnie POZ' => ['/poradnie-poz'],
+            'profilaktyka i szczepienia' => ['/profilaktyka-i-szczepienia'],
+            'opieka koordynowana' => ['/opieka-koordynowana'],
+            'laboratorium' => ['/laboratorium-vilab'],
             'dla pacjenta' => ['/dla-pacjenta'],
+            'przygotowanie do USG' => ['/przygotowanie-do-usg'],
             'kontakt' => ['/kontakt'],
+            'o nas' => ['/o-nas'],
             'mapa strony' => ['/'.SiteMapPageSeeder::SLUG],
+            'podstrona poradni' => ['/poradnia-kardiologiczna'],
+            'poradnia logopedyczna' => ['/poradnia-logopedyczna'],
+            'poradnia medycyny sportowej' => ['/poradnia-medycyny-sportowej'],
         ];
     }
 
