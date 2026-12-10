@@ -22,17 +22,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Konto developerskie. NIE używać poza środowiskiem lokalnym —
-        // hasło produkcyjne ustawiamy osobno, przez artisan.
-        User::query()->updateOrCreate(
-            ['email' => 'admin@creospace.test'],
-            [
-                'name' => 'Creospace Admin',
-                'password' => Hash::make('password'),
-                'email_verified_at' => now(),
-                'role' => UserRole::Admin,
-            ],
-        );
+        $this->developerAccount();
 
         $this->call(CmsPocSeeder::class);
 
@@ -62,5 +52,43 @@ class DatabaseSeeder extends Seeder
         // strony musza juz istniec.
         $this->call(MenuSeeder::class);
 
+    }
+
+    /**
+     * Konto developerskie — tylko lokalnie.
+     *
+     * Hasło jest jawne i wpisane w repozytorium, więc na serwerze to konto
+     * nie może powstać pod żadnym pozorem. Wcześniej pilnował tego sam
+     * komentarz, a komentarz nie jest zabezpieczeniem: jedno
+     * `php artisan db:seed --force` na produkcji zakładało administratora
+     * z hasłem, które zna każdy, kto widział to repozytorium.
+     *
+     * Warunek jest na `local`, nie na „nie produkcja": środowisko staging
+     * albo demo jest wystawione do internetu tak samo jak produkcja.
+     * Hasło do panelu na serwerze ustawiamy osobno, przez artisan.
+     *
+     * Testy chodzą w środowisku `testing`, więc i tam konto nie powstaje —
+     * nic go nie potrzebuje, testy robią użytkowników fabryką.
+     */
+    private function developerAccount(): void
+    {
+        if (! app()->environment('local')) {
+            $this->command?->warn(
+                '  Pomijam konto developerskie — środowisko '
+                    .app()->environment().', nie local.',
+            );
+
+            return;
+        }
+
+        User::query()->updateOrCreate(
+            ['email' => 'admin@creospace.test'],
+            [
+                'name' => 'Creospace Admin',
+                'password' => Hash::make('password'),
+                'email_verified_at' => now(),
+                'role' => UserRole::Admin,
+            ],
+        );
     }
 }
