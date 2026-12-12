@@ -103,11 +103,8 @@ final class LlmsTxt
             trim(($location['postalCode'] ?? '').' '.($location['city'] ?? '')),
         ]));
 
-        $hours = implode('; ', array_map(
-            static fn (array $hours): string => implode(', ', array_map(
-                static fn (string $day): string => StructuredDataSettings::DAYS[$day],
-                $hours['days'],
-            )).' '.$hours['opens'].'–'.$hours['closes'],
+        $hours = implode(', ', array_map(
+            static fn (array $hours): string => self::days($hours['days']).' '.$hours['opens'].'–'.$hours['closes'],
             $location['hours'],
         ));
 
@@ -118,7 +115,41 @@ final class LlmsTxt
             $location['mapUrl'] === null ? null : '[mapa]('.$location['mapUrl'].')',
         ]);
 
-        return '**'.self::oneLine($location['name']).'**'.($parts === [] ? '' : ': '.implode('. ', $parts));
+        return '**'.self::oneLine($location['name']).'**'.($parts === [] ? '' : ': '.implode('; ', $parts));
+    }
+
+    /**
+     * Dni tygodnia z kolejnymi pozycjami zwiniętymi w zakres:
+     * „poniedziałek–piątek”, „poniedziałek, środa”.
+     *
+     * @param  array<int, string>  $days
+     */
+    private static function days(array $days): string
+    {
+        $order = array_keys(StructuredDataSettings::DAYS);
+        $indexes = array_values(array_intersect(array_keys($order), array_keys(array_intersect($order, $days))));
+        $groups = [];
+
+        foreach ($indexes as $index) {
+            $last = array_key_last($groups);
+
+            if ($last !== null && end($groups[$last]) === $index - 1) {
+                $groups[$last][] = $index;
+            } else {
+                $groups[] = [$index];
+            }
+        }
+
+        return implode(', ', array_map(static function (array $group) use ($order): string {
+            $first = StructuredDataSettings::DAYS[$order[$group[0]]];
+            $last = StructuredDataSettings::DAYS[$order[end($group)]];
+
+            return match (count($group)) {
+                1 => $first,
+                2 => $first.', '.$last,
+                default => $first.'–'.$last,
+            };
+        }, $groups));
     }
 
     /**

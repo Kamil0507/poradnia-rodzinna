@@ -80,7 +80,10 @@
         <x-cms::tracking-head :consent="$consent" />
     @endif
 </head>
-<body class="page" id="gora">
+{{-- page--etr: strona zbiorcza tekstu łatwego do czytania. Jej bloki
+     (karty, kroki, spis) są te same co na zwykłych stronach, ale dostają
+     oprawę ETR: większy tekst, duże piktogramy i numery, krótkie wiersze. --}}
+<body @class(['page', 'page--etr' => $page?->slug === 'tekst-latwy-do-czytania']) id="gora">
     <a class="skip-link" href="#main">Przejdź do treści</a>
 
     {{-- Baner zgód stoi w kodzie zaraz po skip linku: na ekranie jest

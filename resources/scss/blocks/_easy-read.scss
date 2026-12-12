@@ -1,5 +1,14 @@
-// Tekst łatwy do czytania. Jedno zdanie w wierszu, duży odstęp,
-// bez ściany tekstu — to sedno tej formy, nie ozdoba.
+// Tekst łatwy do czytania (ETR).
+//
+// Wytyczne Inclusion Europe „Informacja dla wszystkich":
+// - duży tekst (min. 1,25 rem) i interlinia co najmniej 1,5;
+// - wyrównanie do lewej, nigdy justowanie;
+// - krótkie wiersze (ok. 60 znaków) — każde zdanie w nowej linii;
+// - duży, spójny piktogram po LEWEJ stronie każdej myśli;
+// - dużo światła między grupami;
+// - bez kursywy, wersalików i podkreśleń poza linkami;
+// - link jako duży, wyraźny przycisk.
+// Kolory tylko z tokenów — tryb wysokiego kontrastu działa sam.
 
 .easy-read {
     padding-block: var(--space-section) 0;
@@ -7,70 +16,285 @@
     &__card {
         min-width: 0;
         padding: var(--space-l);
-        border: 1px solid var(--color-divider);
+        border: 2px solid var(--color-divider);
         border-radius: var(--radius-lg);
         background: var(--color-card);
     }
 
     &__head {
-        display: flex;
-        align-items: center;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: start;
         gap: var(--space-s);
-        margin-bottom: var(--space-m);
+        margin-bottom: var(--space-l);
     }
 
+    // Plakietka pełnymi słowami, nie skrótem. Obramowanie w kolorze
+    // tekstu, żeby była widoczna także w trybie wysokiego kontrastu,
+    // gdzie granatowe tło zlewa się z czarnym.
     &__tag {
-        flex: 0 0 auto;
-        padding: 0.25rem 0.5rem;
-        border-radius: 0.375rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        max-width: 100%;
+        margin: 0;
+        padding: 0.375rem 0.875rem;
+        border: 2px solid var(--color-text);
+        border-radius: var(--radius-pill);
         background: var(--color-navy);
         color: #fff;
-        font-size: 0.75rem;
-        font-weight: 700;
-        letter-spacing: 0.06em;
+        font-size: 1rem;
+        font-weight: var(--weight-strong);
+        line-height: 1.3;
     }
 
-    &__heading {
+    &__tag-icon {
+        flex: 0 0 auto;
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+
+    &__heading.heading {
         margin: 0;
         min-width: 0;
-        font-size: var(--text-h3);
+        font-size: clamp(1.625rem, 4vw, 2rem);
+        font-weight: var(--weight-strong);
+        line-height: 1.25;
+        letter-spacing: normal;
     }
 
     &__list {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
-        gap: var(--space-m);
         margin: 0;
         padding: 0;
         list-style: none;
     }
 
+    // Każda myśl to osobny wiersz: piktogram po lewej, zdania po prawej.
+    // Linia podziału i odstęp oddzielają grupy wyraźniej niż sam odstęp.
     &__item {
-        display: flex;
-        align-items: flex-start;
-        gap: var(--space-s);
-        line-height: 1.7;
+        display: grid;
+        grid-template-columns: 2.5rem minmax(0, 1fr);
+        gap: var(--space-m);
+        align-items: start;
+        padding-block: var(--space-m);
+        border-top: 1px solid var(--color-divider);
+
+        &:first-child {
+            border-top: 0;
+            padding-top: 0;
+        }
+
+        &:last-child {
+            padding-bottom: 0;
+        }
     }
 
     &__icon {
-        flex: 0 0 auto;
-        width: 1.5rem;
-        height: 1.5rem;
-        margin-top: 0.1875rem;
+        width: 2.5rem;
+        height: 2.5rem;
         color: var(--color-accent);
+    }
+
+    // Krótkie wiersze (ok. 60 znaków), każde zdanie od nowej linii.
+    &__text {
+        display: grid;
+        gap: 0.375rem;
+        // 28em przy tym kroju to ok. 58 znaków w wierszu.
+        max-width: 28em;
+        font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.375rem);
+        line-height: 1.55;
+        text-align: left;
+    }
+
+    &__sentence {
+        display: block;
     }
 
     &__more {
         margin: var(--space-l) 0 0;
+    }
 
-        a {
-            color: var(--color-accent);
+    // Link jako duży przycisk z ikoną, a nie drobny odnośnik w tekście.
+    &__button.btn {
+        min-height: 3.75rem;
+        padding: 0.875rem 1.5rem;
+        font-size: 1.25rem;
+        text-align: left;
+
+        svg {
+            flex: 0 0 auto;
+            width: 1.75rem;
+            height: 1.75rem;
         }
     }
 
     @media (max-width: 30rem) {
         &__card {
             padding: var(--space-m);
+        }
+
+        &__item {
+            gap: var(--space-s);
+        }
+    }
+}
+
+// --- Strona zbiorcza ETR (/tekst-latwy-do-czytania) ---------------------
+//
+// Bloki są te same co na zwykłych stronach (karty, kroki, spis, CTA),
+// więc oprawę dostają przez klasę na <body>, a nie osobne warianty.
+// Tokeny tekstu podmieniamy w <main> — komponenty liczą rozmiary z tych
+// zmiennych, więc wszystko rośnie spójnie, bez przepisywania bloków.
+
+.page--etr main {
+    --text-base: 1.3125rem;
+    --text-small: 1.25rem;
+    --text-lead: 1.375rem;
+    --text-h3: 1.5rem;
+
+    font-size: var(--text-base);
+    line-height: 1.6;
+
+    // Bez wersalików i rozstrzelenia — trudniejsze do czytania.
+    .eyebrow {
+        text-transform: none;
+        letter-spacing: normal;
+        font-size: 1.125rem;
+    }
+
+    // Krótkie wiersze we wstępach sekcji (ok. 60 znaków).
+    .list-cards__lead,
+    .steps__lead,
+    .clinics__lead,
+    .cta__lead,
+    .page-header__lead {
+        max-width: 29em;
+        color: var(--color-text);
+    }
+
+    // Karty: duży piktogram po lewej od tytułu, punkty dużym tekstem.
+    .list-cards__title {
+        gap: var(--space-s);
+        align-items: flex-start;
+    }
+
+    .list-cards__icon {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+
+    .list-cards__name.heading {
+        font-size: var(--text-h3);
+        font-weight: var(--weight-strong);
+        line-height: 1.3;
+        padding-top: 0.25rem;
+    }
+
+    .list-cards__bullets {
+        padding-left: 1.5rem;
+        color: var(--color-text);
+        line-height: 1.55;
+
+        li + li {
+            margin-top: var(--space-s);
+        }
+
+        li::marker {
+            color: var(--color-accent);
+            font-size: 1.25em;
+        }
+
+        // Jeden punkt (np. wyjaśnienie w słowniczku) to nie wyliczenie —
+        // znacznik listy byłby tylko szumem obok zdania.
+        &:has(> li:only-child) {
+            padding-left: 0;
+            list-style: none;
+        }
+    }
+
+    // Duży tekst w trzech kolumnach dawał po kilka słów w wierszu.
+    @media (min-width: 64rem) {
+        .list-cards__list {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    // Kroki: duża cyfra po lewej, treść po prawej — ten sam układ co
+    // piktogram przy zdaniu.
+    .steps__item {
+        display: grid;
+        grid-template-columns: 3.5rem minmax(0, 1fr);
+        column-gap: var(--space-m);
+        align-items: start;
+        padding: var(--space-m);
+
+        &::before {
+            position: static;
+            grid-row: 1 / span 2;
+            width: 3.5rem;
+            height: 3.5rem;
+            font-size: 1.75rem;
+        }
+    }
+
+    .steps__name.heading {
+        margin: 0.5rem 0 var(--space-s);
+        font-size: var(--text-h3);
+        font-weight: var(--weight-strong);
+        line-height: 1.3;
+    }
+
+    .steps__text {
+        color: var(--color-text);
+        line-height: 1.55;
+    }
+
+    @media (min-width: 48rem) {
+        .steps__list {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    @media (min-width: 64rem) {
+        .steps__list {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    // Spis tekstów ETR: kafle-linki jako duże przyciski z piktogramem.
+    .clinics__card {
+        min-height: 4.5rem;
+        border-width: 2px;
+    }
+
+    .clinics__icon {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+
+    .clinics__name {
+        font-size: var(--text-base);
+        font-weight: var(--weight-strong);
+        line-height: 1.3;
+    }
+
+    .cta__button {
+        min-height: 3.75rem;
+        font-size: 1.25rem;
+    }
+
+    @media (max-width: 30rem) {
+        .steps__item {
+            grid-template-columns: 2.75rem minmax(0, 1fr);
+            column-gap: var(--space-s);
+
+            &::before {
+                width: 2.75rem;
+                height: 2.75rem;
+                font-size: 1.375rem;
+            }
         }
     }
 }

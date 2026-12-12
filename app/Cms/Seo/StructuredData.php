@@ -69,12 +69,19 @@ final class StructuredData
             $this->webPage($page, $site, $websiteId, $pageSettings['pageType'] ?? 'webpage', $clinic['@id'] ?? null),
         ];
 
+        // Google zgłasza brak „image” przy każdej placówce i poradni jako
+        // problem niekrytyczny — bez własnych zdjęć dostają logo organizacji.
+        $image = $this->logoUrl($site);
+
         foreach ($organization->locations as $index => $location) {
-            $graph[] = $this->location($location, $locationIds[$index], $organization, $organizationId, $siteUrl);
+            $graph[] = [
+                ...$this->location($location, $locationIds[$index], $organization, $organizationId, $siteUrl),
+                'image' => $image,
+            ];
         }
 
         if ($clinic !== null) {
-            $graph[] = $clinic;
+            $graph[] = [...$clinic, 'image' => $image];
         }
 
         $faq = [];
@@ -157,10 +164,19 @@ final class StructuredData
             'medicalSpecialty' => $medical ? $organization->specialties : null,
             'isAcceptingNewPatients' => $medical ? $organization->acceptingNewPatients : null,
             'areaServed' => $organization->areaServed,
-            'department' => array_map(
-                static fn (string $departmentId): array => ['@id' => $departmentId],
-                [...$locationIds, ...array_column($this->clinicsOtherThan($page), 'id')],
-            ),
+            // Placówki są pełnymi węzłami w tym samym grafie, więc wystarczy
+            // odwołanie. Poradnie z innych podstron opisujemy krótko na miejscu:
+            // samo @id wskazywałoby węzeł, którego na tej stronie nie ma.
+            'department' => [
+                ...array_map(static fn (string $locationId): array => ['@id' => $locationId], $locationIds),
+                ...array_map(static fn (array $clinic): array => [
+                    '@type' => 'MedicalClinic',
+                    '@id' => $clinic['id'],
+                    'name' => $clinic['name'],
+                    'url' => $clinic['url'],
+                    'medicalSpecialty' => $clinic['specialties'],
+                ], $this->clinicsOtherThan($page)),
+            ],
         ];
     }
 

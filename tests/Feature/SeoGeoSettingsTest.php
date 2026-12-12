@@ -51,6 +51,7 @@ final class SeoGeoSettingsTest extends TestCase
         $this->assertSame(['@id' => $organization['@id']], $location['parentOrganization']);
         $this->assertSame(['@type' => 'GeoCoordinates', 'latitude' => 50.444437, 'longitude' => 23.415587], $location['geo']);
         $this->assertSame('https://www.google.com/maps?cid=6311628929815410427', $location['hasMap']);
+        $this->assertSame(asset('images/logo-poradni.png'), $location['image']);
         $this->assertSame(
             [['@type' => 'OpeningHoursSpecification', 'dayOfWeek' => ['https://schema.org/Monday', 'https://schema.org/Friday'],
                 'opens' => '08:00', 'closes' => '18:00']],
@@ -89,7 +90,14 @@ final class SeoGeoSettingsTest extends TestCase
 
         // Na innej stronie ta sama poradnia jest działem organizacji.
         $department = $this->node($this->graph('/o-nas'), '#organization')['department'];
-        $this->assertContains(['@id' => $clinicId], $department);
+        // Opisana na miejscu, bo na tej stronie nie ma jej pełnego węzła.
+        $this->assertContains([
+            '@type' => 'MedicalClinic',
+            '@id' => $clinicId,
+            'name' => 'Poradnia Kardiologiczna',
+            'url' => url('/poradnia-kardiologiczna'),
+            'medicalSpecialty' => ['https://schema.org/Cardiovascular'],
+        ], $department);
     }
 
     /**
@@ -209,10 +217,26 @@ final class SeoGeoSettingsTest extends TestCase
         $this->assertStringStartsWith("# Poradnia Rodzinna\n\n> Przychodnia w Tomaszowie Lubelskim.\n", $text);
         $this->assertStringContainsString('Rejestracja wyłącznie telefonicznie.', $text);
         $this->assertStringContainsString('- NIP: 9211766755', $text);
-        $this->assertStringContainsString('- **Tomaszów Lubelski**: ul. Janusza Petera 3, 22-600 Tomaszów Lubelski', $text);
+        $this->assertStringContainsString('- **Tomaszów Lubelski**: ul. Janusza Petera 3, 22-600 Tomaszów Lubelski; '
+            .'godziny: poniedziałek, piątek 08:00–18:00; [mapa](https://www.google.com/maps?cid=6311628929815410427)', $text);
         $this->assertStringContainsString("## Poradnie specjalistyczne\n\n- [Poradnia Kardiologiczna](".url('/poradnia-kardiologiczna').'): Kardiolog w ramach NFZ.', $text);
         $this->assertStringContainsString('- [Dla pacjenta]('.url('/dla-pacjenta').'#etr)', $text);
         $this->assertStringNotContainsString('Ukryta', $text);
+    }
+
+    public function test_llms_txt_zwija_kolejne_dni_w_zakres(): void
+    {
+        $this->settings(['locations' => [[
+            'name' => 'Krynice',
+            'hours' => [
+                ['days' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], 'opens' => '08:00', 'closes' => '15:00'],
+                ['days' => ['Saturday'], 'opens' => '09:00', 'closes' => '12:00'],
+            ],
+        ]]]);
+
+        $text = $this->get('/llms.txt')->assertOk()->getContent();
+
+        $this->assertStringContainsString('- **Krynice**: godziny: poniedziałek–piątek 08:00–15:00, sobota 09:00–12:00', $text);
     }
 
     /**
