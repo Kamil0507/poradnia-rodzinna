@@ -57,7 +57,8 @@ final class StructuredDataTest extends TestCase
 
         $this->assertSame('Poradnia Rodzinna', $organization['name']);
         $this->assertSame('rejestracja@poradnia.example', $organization['email']);
-        $this->assertSame('+48 500 600 700', $organization['telephone']);
+        // Zapis międzynarodowy bez spacji, jakiego oczekuje schema.org.
+        $this->assertSame('+48500600700', $organization['telephone']);
         $this->assertSame(['https://facebook.com/poradnia'], $organization['sameAs']);
     }
 

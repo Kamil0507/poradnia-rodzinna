@@ -19,6 +19,8 @@ use App\Cms\Support\ImageData;
  */
 final class SeoBuilder
 {
+    public const FALLBACK_OG_IMAGE = 'images/og-domyslny.png';
+
     public function __construct(
         private readonly MediaResolver $media,
         private readonly SettingsRepository $settings,
@@ -32,15 +34,19 @@ final class SeoBuilder
         $title = $this->firstFilled($page->meta_title, $page->title);
         $ogTitle = $this->firstFilled($page->og_title, $title);
 
+        // Opis domyślny z ustawień zastępuje brak opisu strony — lepiej
+        // ogólne zdanie o placówce niż fragment menu wycięty przez Google.
+        $description = $this->clean($page->meta_description) ?? $settings->defaultDescription;
+
         return new SeoData(
-            title: $this->withSuffix($title, $settings->siteName),
+            title: $settings->pageTitle($title),
             siteName: $settings->siteName,
-            description: $this->clean($page->meta_description),
+            description: $description,
             canonical: $this->firstFilled($page->canonical_url, $page->url()),
             robots: $this->robots($page, $noindex),
             ogTitle: $ogTitle,
-            ogDescription: $this->clean($page->og_description) ?? $this->clean($page->meta_description),
-            ogImage: $this->ogImage($page, $settings->defaultOgImageId),
+            ogDescription: $this->clean($page->og_description) ?? $description,
+            ogImage: $this->ogImage($page, $settings->defaultOgImageId) ?? $this->fallbackOgImage($settings->siteName),
             ogUrl: $page->url(),
         );
     }
@@ -74,13 +80,27 @@ final class SeoBuilder
         return $item === null ? null : ImageData::fromMediaItem($item);
     }
 
-    private function withSuffix(string $title, string $siteName): string
+    /**
+     * Statyczny kafel z logo (public/images), gdy ani strona, ani ustawienia
+     * nie mają obrazu udostępniania. Link bez obrazka wygląda w komunikatorze
+     * jak spam, a kafel 1200×630 to rozmiar, którego oczekuje Facebook.
+     */
+    private function fallbackOgImage(string $siteName): ?ImageData
     {
-        if ($siteName === '' || $title === $siteName) {
-            return $title;
+        if (! is_file(public_path(self::FALLBACK_OG_IMAGE))) {
+            return null;
         }
 
-        return "{$title} — {$siteName}";
+        $url = asset(self::FALLBACK_OG_IMAGE);
+
+        return new ImageData(
+            url: $url,
+            alt: $siteName,
+            decorative: false,
+            width: 1200,
+            height: 630,
+            fullUrl: $url,
+        );
     }
 
     private function firstFilled(?string ...$values): string

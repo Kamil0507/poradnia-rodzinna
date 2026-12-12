@@ -85,6 +85,18 @@ abstract class Block
     }
 
     /**
+     * Czy blok pokazuje coś na stronie.
+     *
+     * Blok bez treści (np. dane strukturalne) nie zajmuje pozycji
+     * w dokumencie: nie dostaje h1 i nie przesuwa numeracji nagłówków
+     * bloków, które widać.
+     */
+    public function rendersContent(): bool
+    {
+        return true;
+    }
+
+    /**
      * Identyfikator sekcji wpisany na stałe w widoku bloku albo null.
      *
      * Prowadzą do niego menu i przyciski (#kroki, #formularz), więc ma
@@ -149,10 +161,10 @@ abstract class Block
             })
             // Kotwica jest wspólna dla wszystkich bloków, więc dokładamy ją
             // tutaj, a nie w schema() każdego z osobna.
-            ->schema([
-                ...$this->schema(),
-                app(BlockAnchor::class)->field($this),
-            ]);
+            // Blok bez treści nie ma sekcji, do której kotwica mogłaby prowadzić.
+            ->schema($this->rendersContent()
+                ? [...$this->schema(), app(BlockAnchor::class)->field($this)]
+                : $this->schema());
 
         if ($icon = $this->icon()) {
             $block->icon($icon);

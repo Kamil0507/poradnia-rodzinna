@@ -45,3 +45,22 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# Pamiec podreczna przegladarki dla plikow statycznych.
+#
+# Warunek -f: naglowek dostaje tylko istniejacy plik serwowany wprost
+# przez Apache. Brakujacy plik konczy w index.php (404 z Laravela), a ten
+# nie moze zostac zapamietany na rok. HTML idzie przez index.php, wiec
+# tez go to nie dotyczy. Wzorce bez zakotwiczenia na poczatku, bo na
+# lh.pl sciezka ma tu juz przedrostek /public/ z glownego .htaccess.
+<IfModule mod_headers.c>
+    # /build/assets: nazwy z hashem tresci (Vite), wiec plik pod danym
+    # adresem nigdy sie nie zmienia - rok i immutable.
+    # Fonty .woff2: to samo. Fonty Manrope w /fonts nie maja hasha
+    # w nazwie, wiec podmiana fontu wymaga NOWEJ nazwy pliku.
+    Header set Cache-Control "public, max-age=31536000, immutable" "expr=-f %{REQUEST_FILENAME} && (%{REQUEST_URI} =~ m#/build/assets/# || %{REQUEST_URI} =~ m#\.woff2$#)"
+
+    # /storage: zdjecia z Biblioteki mediow. Plik pod tym samym adresem
+    # moze zostac podmieniony, wiec 30 dni i bez immutable.
+    Header set Cache-Control "public, max-age=2592000" "expr=-f %{REQUEST_FILENAME} && %{REQUEST_URI} =~ m#/storage/#"
+</IfModule>

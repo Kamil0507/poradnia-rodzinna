@@ -305,6 +305,9 @@ h4.heading {
         // Nazwa łamie się na dwie linijki jak na makiecie, bez <br>
         // wpisanego w treść — tę szerokość dyktuje layout, nie redakcja.
         max-width: 7ch;
+        // 7ch jest celowo węższe niż „PORADNIA” w wersalikach. Globalne
+        // łamanie długich słów (body) cięłoby nazwę w środku wyrazu.
+        overflow-wrap: normal;
     }
 
     &__address {
@@ -397,6 +400,19 @@ h4.heading {
 
     &__nav.is-open {
         display: block;
+    }
+
+    // Ze skryptem menu mobilne jest zwinięte od pierwszego malowania,
+    // a rozwija je dopiero przycisk (is-expanded). Bez skryptu zostaje
+    // rozwinięte dzięki is-open z HTML-a.
+    @media (max-width: 63.9375rem) {
+        .js &__nav {
+            display: none;
+        }
+
+        .js &__nav.is-expanded {
+            display: block;
+        }
     }
 
     @media (min-width: 64rem) {
@@ -554,6 +570,7 @@ h4.heading {
         letter-spacing: 0.04em;
         text-transform: uppercase;
         max-width: 7ch;
+        overflow-wrap: normal;
     }
 
     &__legal {

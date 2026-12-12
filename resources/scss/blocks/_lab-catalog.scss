@@ -105,6 +105,13 @@
         }
     }
 
+    // Stan startowy „Popularne" zanim skrypt ustawi [hidden] na pozycjach.
+    // Po pierwszym przebiegu filtra skrypt dodaje .is-ready i dalej
+    // rządzą już atrybuty hidden.
+    .js &__card--popular-first:not(.is-ready) [data-lab-popular='0'] {
+        display: none;
+    }
+
     &__filters {
         display: flex;
         flex-wrap: wrap;

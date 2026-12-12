@@ -181,13 +181,19 @@ final class SeoTest extends TestCase
         $this->assertStringContainsString('name="twitter:card" content="summary_large_image"', $html);
     }
 
-    public function test_bez_obrazu_karta_twittera_jest_mala(): void
+    /**
+     * Bez obrazu strony i bez domyślnego w ustawieniach link dostaje
+     * statyczny kafel z logo — podgląd bez obrazka wygląda jak spam.
+     */
+    public function test_bez_obrazu_strony_i_ustawien_jest_kafel_domyslny(): void
     {
         $this->publish([]);
 
         $this->get('/o-nas')
             ->assertOk()
-            ->assertSee('name="twitter:card" content="summary"', escape: false);
+            ->assertSee('property="og:image" content="'.asset('images/og-domyslny.png').'"', escape: false)
+            ->assertSee('property="og:image:width" content="1200"', escape: false)
+            ->assertSee('name="twitter:card" content="summary_large_image"', escape: false);
     }
 
     /** @param array<string, mixed> $attributes */

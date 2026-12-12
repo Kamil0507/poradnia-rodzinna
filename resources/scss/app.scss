@@ -5,6 +5,7 @@
 @use 'base/fonts';
 @use 'base/base';
 @use 'components/components';
+@use 'components/consent';
 
 // Jeden partial na blok — tak samo jak jeden widok Blade na blok.
 @use 'blocks/hero';

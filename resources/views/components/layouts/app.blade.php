@@ -18,6 +18,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
+    {{-- Znak Poradni na białym tle: Google pokazuje faviconę w wynikach
+         na telefonie, a iOS bierze apple-touch-icon na ekran główny. --}}
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon-32.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
+
     @if ($page)
         {{-- Tytuł, opis, canonical, robots i Open Graph.
              W podglądzie szkicu robots wymusza noindex. --}}
@@ -26,7 +31,7 @@
     @elseif ($title)
         {{-- Strona spoza panelu: tytuł w tym samym formacie co SEO stron,
              a wyszukiwarka nie ma jej indeksować. --}}
-        <title>{{ $site->siteName !== '' && $title !== $site->siteName ? $title.' — '.$site->siteName : $title }}</title>
+        <title>{{ $site->pageTitle($title) }}</title>
         <meta name="robots" content="noindex">
     @endif
 
@@ -34,8 +39,28 @@
         Ustawienia dostępności nakładamy przed pierwszym malowaniem, zanim
         pobierze się moduł. Inaczej osoba, która wybrała wysoki kontrast,
         dostawałaby przy każdym wejściu błysk zwykłej strony.
+
+        Klasa „js" też musi być od pierwszego malowania: przy niej CSS od
+        razu zwija menu mobilne i pokazuje kontrolki działające tylko ze
+        skryptem. Gdyby robił to dopiero moduł, treść skakałaby o kilkaset
+        pikseli w dół i w górę (CLS) — i uciekała spod palca.
+    --}}
+    {{--
+        Zabezpieczenie: moduł po podpięciu menu ustawia „js-ready". Moduły
+        wykonują się zawsze przed DOMContentLoaded, więc jeśli wtedy tej
+        klasy nie ma, moduł się nie wczytał albo wywrócił. Zdejmujemy „js"
+        i wraca widok bez skryptu — rozwinięte menu, pełna lista badań —
+        zamiast zwiniętego menu bez działającego przycisku.
     --}}
     <script>
+        document.documentElement.classList.add('js');
+        document.addEventListener('DOMContentLoaded', function () {
+            setTimeout(function () {
+                if (!document.documentElement.classList.contains('js-ready')) {
+                    document.documentElement.classList.remove('js');
+                }
+            }, 0);
+        });
         try {
             var p = JSON.parse(localStorage.getItem('poradnia:dostepnosc')) || {};
             if (['large', 'largest'].indexOf(p.textSize) > -1) {
@@ -49,12 +74,22 @@
 
     @vite(['resources/scss/app.scss', 'resources/js/app.js'])
 
+    {{-- Skrypty z panelu (Skrypty i zgody), w tym GA. Spoza kategorii
+         „niezbędne" wychodzą uśpione i budzi je dopiero zgoda. --}}
     @if (! $preview)
-        @include('cms::partials.analytics')
+        <x-cms::tracking-head :consent="$consent" />
     @endif
 </head>
 <body class="page" id="gora">
     <a class="skip-link" href="#main">Przejdź do treści</a>
+
+    {{-- Baner zgód stoi w kodzie zaraz po skip linku: na ekranie jest
+         na dole, ale klawiatura trafia na niego od razu, zamiast
+         przechodzić całą stronę, żeby podjąć decyzję. W podglądzie
+         szkicu go nie ma — tam nic nie śledzimy. --}}
+    @unless ($preview)
+        <x-consent-banner :consent="$consent ?? null" />
+    @endunless
 
     @if ($preview)
         <p class="preview-bar" role="status">
@@ -97,7 +132,7 @@
                 </ul>
 
                 <div class="topbar__tools">
-                    <div class="a11y" role="group" aria-labelledby="rozmiar-tekstu" data-a11y-controls hidden>
+                    <div class="a11y js-only" role="group" aria-labelledby="rozmiar-tekstu" data-a11y-controls>
                         <span class="a11y__label" id="rozmiar-tekstu">Rozmiar tekstu</span>
 
                         @foreach ([
@@ -117,7 +152,7 @@
                         @endforeach
                     </div>
 
-                    <div class="a11y" data-a11y-controls hidden>
+                    <div class="a11y js-only" data-a11y-controls>
                         <button type="button" class="a11y__btn a11y__btn--wide" data-contrast-toggle aria-pressed="false">
                             <x-ui.icon name="contrast" />
                             Wysoki kontrast
@@ -156,15 +191,14 @@
                         </a>
                     @endif
 
-                    {{-- Ukryty do czasu podpięcia obsługi: bez JS-a menu i tak
-                         jest rozwinięte, więc przycisk nie miałby co zwijać. --}}
+                    {{-- Tylko ze skryptem (js-only): bez JS-a menu i tak jest
+                         rozwinięte, więc przycisk nie miałby co zwijać. --}}
                     <button
                         type="button"
-                        class="site-header__toggle"
+                        class="site-header__toggle js-only"
                         data-nav-toggle
                         aria-expanded="false"
                         aria-controls="menu-glowne"
-                        hidden
                     >
                         <x-ui.icon name="menu" />
                         Menu
@@ -192,7 +226,7 @@
         </nav>
     @endif
 
-    <main id="main">
+    <main id="main" tabindex="-1">
         {{ $slot }}
     </main>
 
@@ -259,6 +293,11 @@
             <div class="container site-footer__bottom">
                 <p>&copy; {{ now()->year }} {{ $site->siteName }}. Wszystkie prawa zastrzeżone.</p>
 
+                {{-- Przycisk, nie odnośnik: otwiera panel zgód na tej samej
+                     stronie. Bez skryptu nie miałby czego otworzyć, więc
+                     do tego czasu jest ukryty. --}}
+                <button type="button" class="site-footer__consent" data-consent-manage hidden>Ustawienia cookies</button>
+
                 <a class="site-footer__top-link" href="#gora">
                     Wróć na górę strony
                     <x-ui.icon name="arrow-up" />
@@ -290,5 +329,9 @@
             </div>
         @endif
     </footer>
+
+    @if (! $preview)
+        <x-cms::tracking-body :consent="$consent" />
+    @endif
 </body>
 </html>

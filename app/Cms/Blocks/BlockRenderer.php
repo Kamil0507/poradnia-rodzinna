@@ -41,11 +41,15 @@ final class BlockRenderer
                 || $this->handleUnknown($item['type']))
             ->values();
 
-        $total = $items->count();
+        // Pozycję w dokumencie liczymy tylko wśród bloków, które coś
+        // pokazują — inaczej klocek danych strukturalnych na początku
+        // strony zabrałby h1 widocznemu nagłówkowi.
+        $total = $items->filter(fn (array $item): bool => $this->registry->get($item['type'])->rendersContent())->count();
+        $position = 0;
         $usedAnchors = [];
 
         return $items
-            ->map(function (array $item, int $index) use ($total, $page, &$usedAnchors): RenderedBlock {
+            ->map(function (array $item) use ($total, $page, &$usedAnchors, &$position): RenderedBlock {
                 $definition = $this->registry->get($item['type']);
 
                 $data = new BlockData(
@@ -54,7 +58,11 @@ final class BlockRenderer
                     $this->media,
                 );
 
-                $context = new BlockContext($index, $total, $page);
+                $context = new BlockContext(min($position, max($total - 1, 0)), max($total, 1), $page);
+
+                if ($definition->rendersContent()) {
+                    $position++;
+                }
 
                 return new RenderedBlock(
                     type: $definition->type(),

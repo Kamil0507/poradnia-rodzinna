@@ -7,7 +7,11 @@
 --}}
 <section class="lab-catalog" id="badania" aria-labelledby="{{ $headingId }}">
     <div class="container">
-        <div class="lab-catalog__card" data-lab-catalog>
+        {{-- --popular-first: ze skryptem lista startuje od popularnych.
+             CSS chowa resztę już przy pierwszym malowaniu, zamiast czekać,
+             aż zrobi to skrypt — inaczej lista skracałaby się po wczytaniu
+             o kilkadziesiąt pozycji (CLS). --}}
+        <div @class(['lab-catalog__card', 'lab-catalog__card--popular-first' => $showPopular]) data-lab-catalog>
             <div class="lab-catalog__head">
                 <div>
                     <x-ui.heading :level="$level" :id="$headingId" class="lab-catalog__heading">{{ $heading }}</x-ui.heading>
@@ -49,9 +53,9 @@
                 </div>
             </div>
 
-            {{-- Filtry grup. Bez JS-a nie mają co robić, więc skrypt
-                 zdejmuje z nich [hidden] dopiero po podpięciu obsługi. --}}
-            <div class="lab-catalog__filters" role="group" aria-label="Grupy badań" data-lab-filters hidden>
+            {{-- Filtry grup. Bez JS-a nie mają co robić, więc są js-only:
+                 widoczne od pierwszego malowania, gdy skrypt jest dostępny. --}}
+            <div class="lab-catalog__filters js-only" role="group" aria-label="Grupy badań" data-lab-filters>
                 @if ($showPopular)
                     <button type="button" class="lab-catalog__chip" data-lab-filter="popular" aria-pressed="true">
                         Popularne

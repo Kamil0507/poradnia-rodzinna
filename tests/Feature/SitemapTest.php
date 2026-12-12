@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Cms\Pages\Page;
 use App\Cms\Pages\PageStatus;
+use App\Cms\Settings\SettingsRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
@@ -84,6 +85,47 @@ final class SitemapTest extends TestCase
         $this->assertStringContainsString('Disallow: /admin', $content);
         $this->assertStringContainsString('Disallow: /_preview', $content);
         $this->assertStringContainsString('Sitemap: '.url('/sitemap.xml'), $content);
+    }
+
+    public function test_robots_domyslnie_wpuszcza_roboty_ai_i_wskazuje_llms_txt(): void
+    {
+        $this->app->detectEnvironment(fn (): string => 'production');
+        config(['cms.search_indexing' => true, 'app.url' => url('/')]);
+
+        $content = $this->get('/robots.txt')->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('User-agent: GPTBot', $content);
+        $this->assertStringContainsString('# Opis serwisu dla asystentów AI: '.url('/llms.txt'), $content);
+    }
+
+    public function test_robots_zamyka_serwis_robotom_ai_gdy_wylaczono_zgode(): void
+    {
+        $this->app->detectEnvironment(fn (): string => 'production');
+        config(['cms.search_indexing' => true, 'app.url' => url('/')]);
+        app(SettingsRepository::class)->save(['ai_bots_allowed' => false]);
+
+        $content = $this->get('/robots.txt')->assertOk()->getContent();
+
+        foreach (['GPTBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended'] as $agent) {
+            $this->assertStringContainsString("User-agent: {$agent}\nDisallow: /\n", $content);
+        }
+
+        $this->assertStringContainsString("User-agent: *\nDisallow: /admin", $content);
+    }
+
+    /**
+     * Przy wyłączonym indeksowaniu robot musi móc pobrać stronę, żeby
+     * zobaczyć noindex — przełącznik AI niczego tu nie dopisuje.
+     */
+    public function test_przelacznik_ai_nie_zmienia_robots_przy_wylaczonym_indeksowaniu(): void
+    {
+        $this->app->detectEnvironment(fn (): string => 'production');
+        app(SettingsRepository::class)->save(['ai_bots_allowed' => false]);
+
+        $content = $this->get('/robots.txt')->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('GPTBot', $content);
+        $this->assertStringNotContainsString('llms.txt', $content);
     }
 
     private function page(

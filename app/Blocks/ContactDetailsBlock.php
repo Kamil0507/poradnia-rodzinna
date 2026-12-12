@@ -7,6 +7,8 @@ namespace App\Blocks;
 use App\Cms\Blocks\Block;
 use App\Cms\Blocks\BlockContext;
 use App\Cms\Blocks\BlockData;
+use App\Cms\Consent\ConsentCategory;
+use App\Cms\Consent\ConsentRepository;
 use App\Cms\Fields\ImageField;
 use App\Cms\Fields\LinkField;
 use Closure;
@@ -31,6 +33,10 @@ use Filament\Support\Icons\Heroicon;
  */
 final class ContactDetailsBlock extends Block
 {
+    public function __construct(
+        private readonly ConsentRepository $consent,
+    ) {}
+
     public function type(): string
     {
         return 'contact-details';
@@ -143,7 +149,11 @@ final class ContactDetailsBlock extends Block
                 ->helperText('W Mapach Google: Udostępnij → Umieść mapę → skopiuj '
                     .'sam adres z src="...". Przyjmujemy tylko Mapy Google '
                     .'i OpenStreetMap.')
-                ->rule(static function (string $attribute, mixed $value, Closure $fail): void {
+                // Domknięcie zwracające regułę, a nie sama reguła: Filament
+                // wywołuje domknięcie podane do ->rule() ze wstrzykiwaniem
+                // parametrów i nie umie podać $attribute — zapis strony
+                // kończył się wtedy wyjątkiem.
+                ->rule(static fn (): Closure => static function (string $attribute, mixed $value, Closure $fail): void {
                     if (blank($value)) {
                         return;
                     }
@@ -203,8 +213,34 @@ final class ContactDetailsBlock extends Block
             // Ramka bez tytułu jest dla czytnika ekranu anonimową „ramką".
             'mapTitle' => $data->string('map_title', 'Mapa dojazdu do przychodni'),
             'mapLink' => $data->link('map_link'),
+            // Przy włączonym banerze zgód ramka Google czeka na zgodę na
+            // „zewnętrzne media”. Do tego czasu jest zastępnik z odnośnikiem,
+            // który działa bez zgody i bez JavaScriptu.
+            'mapConsent' => $this->consent->current()->gates(ConsentCategory::Media)
+                ? ConsentCategory::Media->value
+                : null,
+            'mapOpenUrl' => self::mapOpenUrl($data),
             'level' => $context->headingLevel(),
         ];
+    }
+
+    /**
+     * Adres „Otwórz mapę w Google Maps” dla zastępnika ramki: odnośnik do
+     * nawigacji z panelu, a bez niego wyszukiwanie adresu w Mapach Google.
+     */
+    private static function mapOpenUrl(BlockData $data): ?string
+    {
+        $link = $data->link('map_link');
+
+        if ($link !== null) {
+            return $link->href;
+        }
+
+        $address = trim((string) preg_replace('/\s+/', ' ', $data->string('address')));
+
+        return $address === ''
+            ? null
+            : 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($address);
     }
 
     /**

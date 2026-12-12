@@ -1,0 +1,185 @@
+// Baner zgód na pliki cookies.
+//
+// Region na dole ekranu, nie modal — strona pod nim zostaje dostępna.
+// Wysokość banera JS wpisuje do --consent-height: strona dostaje tyle
+// miejsca na dole, a scroll-padding sprawia, że element z fokusem nie
+// chowa się pod banerem (WCAG 2.4.11). Gdy ekran jest niski (zoom 200 %
+// na laptopie, telefon poziomo), baner przestaje być przyklejony i staje
+// się zwykłą częścią strony — nie zabiera większości widoku (WCAG 1.4.10).
+//
+// Kolory wyłącznie z tokenów, więc tryb wysokiego kontrastu działa sam.
+// Animacji nie ma: baner po prostu jest.
+
+.has-consent-banner {
+    scroll-padding-bottom: var(--consent-height, 0);
+
+    body {
+        padding-bottom: var(--consent-height, 0);
+    }
+}
+
+.consent {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    max-height: 60vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--color-bg);
+    color: var(--color-text);
+    border-top: 3px solid var(--color-border);
+    box-shadow: 0 -8px 24px rgb(23 50 77 / 12%);
+
+    &__inner {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-s);
+        padding-block: var(--space-m);
+    }
+
+    &__title {
+        margin: 0;
+        font-size: var(--text-h3);
+        font-weight: var(--weight-strong);
+        line-height: 1.2;
+    }
+
+    &__text {
+        margin: 0;
+        max-width: 60rem;
+
+        a {
+            color: var(--color-accent);
+        }
+    }
+
+    // „Akceptuję" i „Odrzucam" mają identyczny wygląd i rozmiar — także
+    // szerokość, niezależnie od długości napisu (równe kolumny siatki).
+    // Wybór ma być wolny, a nie podpowiedziany wyglądem (RODO/UODO).
+    //
+    // Na telefonie zgoda i odmowa stoją obok siebie w dwóch równych
+    // kolumnach (napis może się złamać), a „Ustawienia" pod nimi na całą
+    // szerokość — trzy przyciski jeden pod drugim zabierały pół ekranu.
+    &__actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-s);
+        max-width: 48rem;
+        margin-top: var(--space-s);
+
+        .btn {
+            padding-inline: 1rem;
+            text-align: center;
+        }
+
+        [data-consent-open-settings] {
+            grid-column: 1 / -1;
+        }
+
+        @media (min-width: 48rem) {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+
+            [data-consent-open-settings] {
+                grid-column: auto;
+            }
+        }
+    }
+
+    &__settings {
+        margin-top: var(--space-s);
+        padding-top: var(--space-m);
+        border-top: 1px solid var(--color-divider);
+    }
+
+    &__fieldset {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-m);
+        margin: 0 0 var(--space-m);
+        padding: 0;
+        border: 0;
+    }
+
+    &__legend {
+        margin-bottom: var(--space-s);
+        padding: 0;
+        font-weight: var(--weight-strong);
+    }
+
+    &__option {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 0.25rem var(--space-s);
+        align-items: start;
+
+        input {
+            // Cel dotykowy: pole 1,5 rem plus etykieta, która też je przełącza.
+            width: 1.5rem;
+            height: 1.5rem;
+            margin: 0.125rem 0 0;
+            accent-color: var(--color-accent);
+        }
+
+        label {
+            font-weight: var(--weight-medium);
+            cursor: pointer;
+        }
+
+        input:disabled + label {
+            cursor: default;
+        }
+    }
+
+    &__description {
+        grid-column: 2;
+        margin: 0;
+        font-size: var(--text-small);
+        color: var(--color-muted);
+    }
+
+    // Niski ekran: baner w przepływie strony zamiast przyklejonego.
+    @media (max-height: 40rem) {
+        position: static;
+        max-height: none;
+        overflow: visible;
+        box-shadow: none;
+    }
+
+    @media print {
+        display: none;
+    }
+}
+
+@media (max-height: 40rem) {
+    .has-consent-banner {
+        scroll-padding-bottom: 0;
+
+        body {
+            padding-bottom: 0;
+        }
+    }
+}
+
+// Przycisk w stopce wygląda jak pozostałe odnośniki stopki, ale jest
+// przyciskiem — otwiera panel na tej samej stronie, nigdzie nie prowadzi.
+.site-footer__consent {
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-decoration: underline;
+    background: none;
+    border: 0;
+    cursor: pointer;
+
+    // Hover grubszym podkreśleniem, nie kolorem: działa na granatowej
+    // stopce i w trybie wysokiego kontrastu bez osobnej wartości.
+    &:hover {
+        text-decoration-thickness: 3px;
+    }
+}
+
+// Cel skip linku i powrotu fokusu z banera. Programowy fokus na <main>
+// nie potrzebuje ramki — to nie jest kontrolka.
+#main:focus {
+    outline: none;
+}

@@ -65,6 +65,33 @@
                 --}}
                 @if ($map)
                     <x-ui.image :image="$map" sizes="(min-width: 64rem) 50vw, 100vw" class="contact__map-image" />
+                @elseif ($mapEmbed && $mapConsent)
+                    {{-- Baner zgód włączony: ramka bez src, więc nie łączy się
+                         z Google. Skrypt banera po zgodzie przenosi data-src
+                         do src, zdejmuje hidden i chowa zastępnik. --}}
+                    <iframe
+                        class="contact__map-frame"
+                        data-consent="{{ $mapConsent }}"
+                        data-src="{{ $mapEmbed }}"
+                        title="{{ $mapTitle }}"
+                        loading="lazy"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allowfullscreen
+                        hidden
+                    ></iframe>
+
+                    <div class="contact__map-placeholder" data-consent-placeholder="{{ $mapConsent }}">
+                        <p>Mapa Google wyświetli się po wyrażeniu zgody na treści z zewnętrznych serwisów.</p>
+
+                        {{-- js-only: bez JS-a przycisk nie miałby co zrobić, więc CSS
+                             go chowa; z JS-em jest od pierwszego malowania, bez skoku
+                             układu. Zgodę na „zewnętrzne media” zapisuje skrypt banera. --}}
+                        <button type="button" class="btn btn--secondary js-only" data-consent-allow>Pokaż mapę</button>
+
+                        @if ($mapOpenUrl)
+                            <p><a href="{{ $mapOpenUrl }}">Otwórz mapę w Google Maps</a></p>
+                        @endif
+                    </div>
                 @elseif ($mapEmbed)
                     <iframe
                         class="contact__map-frame"

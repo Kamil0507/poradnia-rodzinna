@@ -199,6 +199,10 @@ final class PageRenderingTest extends TestCase
      * być niewidoczny — przycisk, który nic nie robi, jest gorszy niż
      * jego brak. Menu odwrotnie: bez skryptu zostaje rozwinięte, bo
      * strona bez nawigacji jest nie do przejścia.
+     *
+     * O widoczności decyduje klasa „js" ustawiana inline w <head> i CSS
+     * (.js-only), a nie atrybut hidden zdejmowany po wczytaniu modułu —
+     * wtedy treść skakała po załadowaniu (CLS).
      */
     public function test_strona_bez_javascriptu_ma_menu_i_nie_ma_martwych_przelacznikow(): void
     {
@@ -208,8 +212,13 @@ final class PageRenderingTest extends TestCase
 
         $html = $this->get('/o-nas')->assertOk()->getContent();
 
-        $this->assertStringContainsString('data-a11y-controls hidden', $html);
-        $this->assertStringContainsString('data-nav-toggle', $html);
+        $this->assertStringContainsString("document.documentElement.classList.add('js')", $html);
+        // Zabezpieczenie: gdy moduł nie zgłosi gotowości, wraca widok bez JS.
+        $this->assertStringContainsString("classList.contains('js-ready')", $html);
+        $this->assertStringContainsString("document.documentElement.classList.remove('js')", $html);
+        $this->assertSame(2, substr_count($html, 'class="a11y js-only"'));
+        $this->assertMatchesRegularExpression('/<button[^>]*class="site-header__toggle js-only"[^>]*data-nav-toggle/s', $html);
+        $this->assertDoesNotMatchRegularExpression('/<button[^>]*data-nav-toggle[^>]*\shidden[\s>]/s', $html);
         $this->assertStringContainsString('class="container site-header__nav is-open"', $html);
 
         // Stan przycisków jest w aria-pressed, a nie tylko w kolorze.

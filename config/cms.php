@@ -27,6 +27,7 @@ return [
         App\Cms\Library\CtaBlock::class,
         App\Cms\Library\FaqBlock::class,
         App\Cms\Library\ContactFormBlock::class,
+        App\Cms\Library\StructuredDataBlock::class,
 
         // --- PROJEKT: bloki tej konkretnej realizacji ---
         App\Blocks\InfoStripBlock::class,

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\ContactFormController;
+use App\Http\Controllers\LlmsTxtController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PagePreviewController;
 use App\Http\Controllers\RobotsController;
@@ -13,6 +14,7 @@ Route::get('/', PageController::class)->name('cms.home');
 
 Route::get('/sitemap.xml', SitemapController::class)->name('cms.sitemap');
 Route::get('/robots.txt', RobotsController::class)->name('cms.robots');
+Route::get('/llms.txt', LlmsTxtController::class)->name('cms.llms');
 
 Route::post('/formularz-kontaktowy/{page}', ContactFormController::class)
     ->middleware('throttle:cms-contact')

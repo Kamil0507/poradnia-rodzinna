@@ -89,6 +89,23 @@
         justify-self: start;
     }
 
+    // Zastępnik mapy przed zgodą na zewnętrzne media. Bez JS-a ma zwykły
+    // odnośnik do Google Maps; ze skryptem dochodzi przycisk zgody.
+    &__map-placeholder {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-s);
+        justify-items: start;
+        padding: var(--space-m);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius);
+        background: var(--color-surface);
+
+        p {
+            margin: 0;
+        }
+    }
+
     &__map-frame {
         display: block;
         width: 100%;

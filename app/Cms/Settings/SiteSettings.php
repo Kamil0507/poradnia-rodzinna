@@ -13,6 +13,11 @@ namespace App\Cms\Settings;
 final readonly class SiteSettings
 {
     /**
+     * Wzór tytułu karty: {tytuł} to tytuł strony, {nazwa} to nazwa serwisu.
+     */
+    public const DEFAULT_TITLE_PATTERN = '{tytuł} — {nazwa}';
+
+    /**
      * @param  array<int, array{platform: string, url: string}>  $socials
      * @param  array{url: string, label: string}|null  $footerStripLink
      */
@@ -32,6 +37,10 @@ final readonly class SiteSettings
         public ?string $footerStripText,
         public ?array $footerStripLink,
         public ?int $footerStripImageId,
+        public string $titlePattern = self::DEFAULT_TITLE_PATTERN,
+        public ?string $defaultDescription = null,
+        public bool $aiBotsAllowed = true,
+        public ?string $llmsIntro = null,
     ) {}
 
     /** @param array<string, mixed> $values */
@@ -63,7 +72,31 @@ final readonly class SiteSettings
             footerStripText: self::text($values, 'footer_strip_text'),
             footerStripLink: self::stripLink($values),
             footerStripImageId: self::id($values, 'footer_strip_image_id'),
+            titlePattern: self::titlePattern(self::text($values, 'seo_title_pattern')),
+            defaultDescription: self::text($values, 'seo_default_description'),
+            // Brak wartości = zgoda: domyślnie serwis jest widoczny dla
+            // asystentów AI tak samo jak dla wyszukiwarek.
+            aiBotsAllowed: ! in_array($values['ai_bots_allowed'] ?? true, [false, 0, '0'], true),
+            llmsIntro: self::text($values, 'llms_intro'),
         );
+    }
+
+    /**
+     * Tytuł karty przeglądarki według wzoru z ustawień.
+     *
+     * Strona, której tytuł jest nazwą serwisu (zwykle główna), dostaje
+     * samą nazwę — „Poradnia Rodzinna — Poradnia Rodzinna” to szum
+     * w wynikach wyszukiwania.
+     */
+    public function pageTitle(string $title): string
+    {
+        $title = trim($title);
+
+        if ($this->siteName === '' || $title === '' || $title === $this->siteName) {
+            return $title !== '' ? $title : $this->siteName;
+        }
+
+        return trim(strtr($this->titlePattern, ['{tytuł}' => $title, '{nazwa}' => $this->siteName]));
     }
 
     public function hasContactDetails(): bool
@@ -145,6 +178,17 @@ final readonly class SiteSettings
         }
 
         return $resolved;
+    }
+
+    /**
+     * Wzór bez {tytuł} dawałby wszystkim stronom ten sam tytuł karty,
+     * więc taki wpis ignorujemy i zostaje wzór domyślny.
+     */
+    private static function titlePattern(?string $pattern): string
+    {
+        return $pattern !== null && str_contains($pattern, '{tytuł}')
+            ? $pattern
+            : self::DEFAULT_TITLE_PATTERN;
     }
 
     /** @param array<string, mixed> $values */

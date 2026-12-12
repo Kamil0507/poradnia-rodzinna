@@ -125,7 +125,8 @@ class PageForm
                     ->columnSpanFull()
                     ->description('Wszystko tu jest opcjonalne. Puste pola uzupełniamy sami '
                         .'na podstawie tytułu i treści strony — jeśli nie masz pewności, '
-                        .'nie wypełniaj.')
+                        .'nie wypełniaj. Typ strony dla wyszukiwarek, dane poradni i własny '
+                        .'JSON-LD ustawisz klockiem „Dane strukturalne (JSON-LD)” w treści strony.')
                     ->collapsed()
                     ->columns(2)
                     ->schema([

@@ -6,6 +6,7 @@ namespace App\Cms;
 
 use App\Cms\Blocks\Block;
 use App\Cms\Blocks\BlockRegistry;
+use App\Cms\Consent\ConsentRepository;
 use App\Cms\Console\ClearCacheCommand;
 use App\Cms\Console\ListBlocksCommand;
 use App\Cms\Console\MigrateMediaCommand;
@@ -85,6 +86,8 @@ final class CmsServiceProvider extends ServiceProvider
                         'media_id' => $settings->footerStripImageId,
                         'decorative' => false,
                     ]),
+                // Skrypty śledzące i baner zgód (Ustawienia → Skrypty i zgody).
+                'consent' => app(ConsentRepository::class)->current(),
             ]);
         });
 

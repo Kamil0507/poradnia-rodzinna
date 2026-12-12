@@ -19,6 +19,13 @@ body {
     overflow-wrap: break-word;
 }
 
+// Kontrolki działające tylko ze skryptem. Klasę „js" na <html> ustawia
+// skrypt inline w <head>, więc decyzja zapada przed pierwszym malowaniem
+// i nic nie wskakuje na stronę po wczytaniu modułu (CLS).
+html:not(.js) .js-only {
+    display: none !important;
+}
+
 // Atrybut hidden ma wygrywać z display z komponentu. Dotyczy kontrolek,
 // które odsłania dopiero JS — bez tego byłyby widoczne i martwe.
 [hidden] {

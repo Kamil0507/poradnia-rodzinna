@@ -24,6 +24,11 @@ final class SettingsRepository
         return SiteSettings::fromArray($this->values());
     }
 
+    public function structuredData(): StructuredDataSettings
+    {
+        return StructuredDataSettings::fromArray($this->values());
+    }
+
     /** @param array<string, mixed> $values */
     public function save(array $values): void
     {

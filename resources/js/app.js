@@ -10,6 +10,8 @@
  * opuszcza przeglądarki i nie wymaga zgody na ciasteczka.
  */
 
+import { initConsent } from './consent';
+
 const STORAGE_KEY = 'poradnia:dostepnosc';
 const TEXT_SIZES = ['base', 'large', 'largest'];
 
@@ -76,12 +78,6 @@ function initAccessibilityBar() {
 
     applyPreferences(preferences);
 
-    // Przełączniki są ukryte w HTML i odsłaniamy je dopiero tutaj.
-    // Bez JS-a nic by nie zmieniały, a przycisk, który nic nie robi,
-    // jest gorszy niż jego brak.
-    document.querySelectorAll('[data-a11y-controls]').forEach((group) => {
-        group.hidden = false;
-    });
 }
 
 function initMobileNav() {
@@ -92,13 +88,12 @@ function initMobileNav() {
         return;
     }
 
-    // Bez JS-a menu jest w HTML rozwinięte — inaczej strona bez skryptu
-    // nie miałaby nawigacji. Dopiero tutaj je zwijamy i pokazujemy przycisk.
-    nav.classList.remove('is-open');
-    toggle.hidden = false;
-
+    // Bez JS-a menu jest w HTML rozwinięte (is-open) — inaczej strona bez
+    // skryptu nie miałaby nawigacji. Ze skryptem CSS zwija je już przy
+    // pierwszym malowaniu (klasa „js" z <head>), a tu tylko przełączamy
+    // is-expanded. Nic nie zmienia się po wczytaniu, więc treść nie skacze.
     toggle.addEventListener('click', () => {
-        const open = nav.classList.toggle('is-open');
+        const open = nav.classList.toggle('is-expanded');
 
         toggle.setAttribute('aria-expanded', String(open));
     });
@@ -108,11 +103,11 @@ function initMobileNav() {
     // Nasłuch na dokumencie, nie na liście: zaraz po otwarciu fokus
     // stoi jeszcze na przycisku „Menu" i tam Escape też ma działać.
     document.addEventListener('keydown', (event) => {
-        if (event.key !== 'Escape' || !nav.classList.contains('is-open') || toggle.offsetParent === null) {
+        if (event.key !== 'Escape' || !nav.classList.contains('is-expanded') || toggle.offsetParent === null) {
             return;
         }
 
-        nav.classList.remove('is-open');
+        nav.classList.remove('is-expanded');
         toggle.setAttribute('aria-expanded', 'false');
         toggle.focus();
     });
@@ -120,6 +115,11 @@ function initMobileNav() {
 
 initAccessibilityBar();
 initMobileNav();
+
+// Sygnał dla zabezpieczenia w <head>: menu ma działający przycisk.
+// „js" dokładamy na wypadek, gdyby zabezpieczenie zdążyło je zdjąć
+// (moduł wczytany z opóźnieniem) — wtedy kontrolki wracają.
+document.documentElement.classList.add('js', 'js-ready');
 
 /*
  * Katalog badań: filtr grup i szukanie po nazwie.
@@ -216,8 +216,6 @@ function initLabCatalog() {
     }
 
     if (filters) {
-        filters.hidden = false;
-
         filters.addEventListener('click', (event) => {
             const button = event.target.closest('[data-lab-filter]');
 
@@ -238,6 +236,10 @@ function initLabCatalog() {
     search?.addEventListener('input', () => apply(400));
 
     apply(null);
+
+    // Od teraz widoczność pozycji ustalają atrybuty hidden, a nie
+    // startowa reguła CSS dla „Popularnych".
+    root.classList.add('is-ready');
 }
 
 initLabCatalog();
@@ -285,3 +287,5 @@ function initEasyReadLink() {
 }
 
 initEasyReadLink();
+
+initConsent();
