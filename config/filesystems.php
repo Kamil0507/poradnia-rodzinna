@@ -33,7 +33,11 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Bez serwowania: 'serve' => true rejestrowało trasę GET
+            // /storage/{path} poza grupą web, nachodzącą na adres
+            // publicznych mediów. Nic w projekcie nie wystawia plików
+            // z dysku prywatnego (podgląd uploadów Livewire ma własną trasę).
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

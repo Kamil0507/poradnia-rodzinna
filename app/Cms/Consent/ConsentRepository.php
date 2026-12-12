@@ -46,8 +46,9 @@ final class ConsentRepository
             version: $text('consent_version', '1'),
             title: $text('consent_title', 'Szanujemy Twoją prywatność'),
             text: $text('consent_text', 'Używamy plików cookies niezbędnych do działania strony. '
-                .'Za Twoją zgodą użyjemy też innych: do statystyk odwiedzin i do wyświetlania '
-                .'map. Zgodę możesz w każdej chwili zmienić.'),
+                .'Za Twoją zgodą możemy użyć też innych, na przykład do statystyk odwiedzin '
+                .'albo do wyświetlenia mapy Google. Wybór kategorii znajdziesz w ustawieniach, '
+                .'a zgodę możesz w każdej chwili zmienić przyciskiem „Ustawienia cookies” na dole strony.'),
             acceptLabel: $text('consent_accept_label', 'Akceptuję wszystkie'),
             rejectLabel: $text('consent_reject_label', 'Odrzucam'),
             settingsLabel: $text('consent_settings_label', 'Ustawienia'),

@@ -43,9 +43,16 @@
         border-radius: var(--radius);
         font-size: var(--text-small);
         font-weight: var(--weight-medium);
+
+        // Napis jest elementem flex: bez min-width: 0 nie zwęża się poniżej
+        // najdłuższego słowa — „Pulmonologia" przy 320 px z A++ wystawała.
+        > :not(svg) {
+            min-width: 0;
+        }
     }
 
     &__icon {
+        flex: 0 0 auto;
         width: 1.25rem;
         height: 1.25rem;
         color: var(--color-accent);

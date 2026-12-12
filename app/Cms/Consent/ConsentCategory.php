@@ -35,11 +35,16 @@ enum ConsentCategory: string implements HasLabel
     public function defaultDescription(): string
     {
         return match ($this) {
-            self::Necessary => 'Zapewniają działanie strony, na przykład zapamiętanie ustawień '
-                .'dostępności i Twojej decyzji o zgodach. Nie można ich wyłączyć.',
-            self::Analytics => 'Pomagają nam zrozumieć, jak korzystasz ze strony, '
-                .'żeby ją ulepszać. Dane są zbierane anonimowo.',
-            self::Marketing => 'Służą do mierzenia skuteczności ogłoszeń i dopasowania reklam.',
+            self::Necessary => 'Zapewniają działanie strony: bezpieczne wysłanie formularza kontaktowego '
+                .'oraz zapamiętanie ustawień dostępności i Twojej decyzji o zgodach. '
+                .'Nie można ich wyłączyć.',
+            // Bez obietnicy „anonimowo”: narzędzia statystyk (np. Google
+            // Analytics) używają identyfikatorów przeglądarki, więc to
+            // zapewnienie byłoby nieprawdziwe.
+            self::Analytics => 'Pomagają nam sprawdzić, które podstrony są odwiedzane i jak działa strona, '
+                .'żeby ją ulepszać. Mogą je zapisywać zewnętrzni dostawcy statystyk, na przykład Google.',
+            self::Marketing => 'Służą do mierzenia skuteczności ogłoszeń i dopasowania reklam. '
+                .'Mogą je zapisywać zewnętrzni dostawcy reklam.',
             self::Media => 'Pozwalają wyświetlić treści z innych serwisów, na przykład mapę Google. '
                 .'Te serwisy mogą zapisywać własne pliki cookies.',
         };

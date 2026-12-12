@@ -68,6 +68,29 @@ final class RedirectTest extends TestCase
         $this->get('/category/bez-kategorii')->assertNotFound();
     }
 
+    /**
+     * Brakujący plik pod /storage trafia do naszej trasy awaryjnej w grupie
+     * web (reguły przekierowań, X-Robots-Tag, polska strona błędu), a nie
+     * do trasy serwowania prywatnego dysku Laravela, która stała poza nią.
+     */
+    public function test_brakujacy_plik_w_storage_przechodzi_przez_404_serwisu(): void
+    {
+        $response = $this->get('/storage/nie-ma.jpg');
+
+        $response->assertNotFound();
+        $response->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
+
+    public function test_stary_adres_pliku_w_storage_moze_miec_przekierowanie(): void
+    {
+        $page = $this->page('o-nas');
+        $this->redirect('storage/stary-cennik.pdf', $page);
+
+        $this->get('/storage/stary-cennik.pdf')
+            ->assertMovedPermanently()
+            ->assertRedirect($page->url());
+    }
+
     public function test_wylaczone_przekierowanie_nie_dziala(): void
     {
         $page = $this->page('o-nas');

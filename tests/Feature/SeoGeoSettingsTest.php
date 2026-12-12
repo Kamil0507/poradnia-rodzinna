@@ -215,6 +215,24 @@ final class SeoGeoSettingsTest extends TestCase
         $this->assertStringNotContainsString('Ukryta', $text);
     }
 
+    /**
+     * Stan sprzed rozbicia adresu na pola: nazwa prawna kończy się kropką,
+     * a adres to tekst z wierszami.
+     */
+    public function test_llms_txt_z_danych_kontaktowych_nie_skleja_wierszy_ani_kropek(): void
+    {
+        app(SettingsRepository::class)->save([
+            'site_name' => 'Poradnia Rodzinna',
+            'legal_name' => 'Poradnia Rodzinna sp. j.',
+            'address' => "ul. Janusza Petera 3\n22-600 Tomaszów Lubelski",
+        ]);
+
+        $text = $this->get('/llms.txt')->assertOk()->getContent();
+
+        $this->assertStringContainsString("Pełna nazwa: Poradnia Rodzinna sp. j.\n", $text);
+        $this->assertStringContainsString('- Adres siedziby: ul. Janusza Petera 3, 22-600 Tomaszów Lubelski', $text);
+    }
+
     public function test_zapis_ustawien_nie_kasuje_kluczy_innych_stron_ani_robotow_ai(): void
     {
         app(SettingsRepository::class)->save(['consent_enabled' => true, 'site_name' => 'Poradnia Rodzinna']);

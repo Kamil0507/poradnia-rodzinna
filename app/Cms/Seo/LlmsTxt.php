@@ -43,7 +43,8 @@ final class LlmsTxt
         }
 
         if (($legalName = $organization->legalName ?? $site->legalName) !== null) {
-            $lines[] = 'Pełna nazwa: '.self::oneLine($legalName).'.';
+            // „sp. j.” kończy się już kropką — bez drugiej.
+            $lines[] = 'Pełna nazwa: '.rtrim(self::oneLine($legalName), '.').'.';
             $lines[] = '';
         }
 
@@ -80,7 +81,9 @@ final class LlmsTxt
             ($organization->email ?? $email) === null ? null : 'E-mail: '.($organization->email ?? $email),
             match (true) {
                 $street !== '' => 'Adres siedziby: '.$street,
-                $address !== null => 'Adres siedziby: '.self::oneLine($address),
+                // Stary adres z jednego pola ma wiersze — w jednej linii
+                // rozdzielamy je przecinkiem, jak w JSON-LD.
+                $address !== null => 'Adres siedziby: '.trim((string) preg_replace('/\s*\R\s*/u', ', ', trim($address))),
                 default => null,
             },
             $organization->taxId === null ? null : 'NIP: '.$organization->taxId,
