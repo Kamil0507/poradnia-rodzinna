@@ -6,14 +6,18 @@
     --}}
     <section class="info-strip" aria-label="Najważniejsze informacje">
         <div class="container">
-            <ul class="info-strip__list">
+            {{-- role="list", bo Safari zdejmuje semantykę listy z <ul>
+                 bez punktorów — czytnik nie zapowiedziałby liczby kafli. --}}
+            <ul class="info-strip__list" role="list">
                 @foreach ($items as $item)
                     <li class="info-strip__item">
                         <x-ui.icon :name="$item['icon']->value" class="info-strip__icon" />
 
                         <p class="info-strip__title">{{ $item['title'] }}</p>
 
-                        @if ($item['highlight'] !== '')
+                        @if ($item['highlightPhone'])
+                            <p class="info-strip__highlight">{{ $item['highlightPhone']->before }}<a href="{{ $item['highlightPhone']->href() }}">{{ $item['highlightPhone']->number }}</a>{{ $item['highlightPhone']->after }}</p>
+                        @elseif ($item['highlight'] !== '')
                             <p class="info-strip__highlight">{{ $item['highlight'] }}</p>
                         @endif
 
@@ -29,7 +33,7 @@
                                     target="{{ $item['link']->target() }}"
                                     rel="{{ $item['link']->rel() }}"
                                 @endif
-                            >{{ $item['link']->label }}</a>
+                            >{{ $item['link']->label }}<x-ui.new-tab-hint :target="$item['link']->target()" /></a>
                         @endif
                     </li>
                 @endforeach

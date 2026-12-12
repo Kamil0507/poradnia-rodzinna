@@ -73,7 +73,8 @@ final class ClinicHeroBlock extends HeroBlock
 
         $schema[] = TextInput::make('phone_note')
             ->label('Linijka pod przyciskami')
-            ->helperText('Zwykle numer do rejestracji. Zostaw puste, żeby jej nie było.')
+            ->helperText('Zwykle numer do rejestracji. Numer telefonu sam staje się '
+                .'odnośnikiem do zadzwonienia. Zostaw puste, żeby jej nie było.')
             ->placeholder('Rejestracja telefoniczna: 84 664 22 49')
             ->maxLength(120)
             ->columnSpanFull();
@@ -120,6 +121,7 @@ final class ClinicHeroBlock extends HeroBlock
             'imageCaption' => $data->string('image_caption'),
             'ctaSecondary' => $data->link('cta_secondary'),
             'phoneNote' => $data->string('phone_note'),
+            'phoneNoteNumber' => PhoneNumber::find($data->string('phone_note')),
         ];
     }
 }

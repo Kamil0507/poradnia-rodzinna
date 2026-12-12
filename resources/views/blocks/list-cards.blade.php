@@ -7,7 +7,7 @@
         @endif
 
         @if ($items->isNotEmpty())
-            <ul class="list-cards__list">
+            <ul class="list-cards__list" role="list">
                 @foreach ($items as $item)
                     <li class="list-cards__card">
                         {{-- div, nie p: w środku siedzi nagłówek, a akapit

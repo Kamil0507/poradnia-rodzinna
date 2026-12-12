@@ -19,8 +19,8 @@ use Filament\Support\Icons\Heroicon;
  *
  * Numer telefonu jest tu osobnym polem, a nie linkiem: na makiecie to
  * przycisk z ikoną słuchawki, a adres `tel:` składamy sami. Redakcja
- * wpisuje numer w czytelnej postaci, a my zdejmujemy spacje przy
- * budowaniu odnośnika.
+ * wpisuje numer w czytelnej postaci, a odnośnik w postaci tel:+48…
+ * buduje PhoneNumber::telHref().
  */
 final class LocationsBlock extends Block
 {
@@ -123,12 +123,18 @@ final class LocationsBlock extends Block
                     'primary' => $item->bool('primary'),
                     'address' => $item->string('address'),
                     'phone' => $item->string('phone'),
-                    'phoneHref' => 'tel:'.preg_replace('/\s+/', '', $item->string('phone')),
+                    'phoneHref' => PhoneNumber::telHref($item->string('phone')),
                     'map' => $item->link('map'),
+                ])
+                ->map(fn (array $item): array => [
+                    ...$item,
+                    'mapNeedsName' => $item['map'] !== null
+                        && ! str_contains(mb_strtolower($item['map']->label), mb_strtolower($item['name'])),
                 ])
                 ->filter(fn (array $item): bool => $item['name'] !== '')
                 ->values(),
             'level' => $context->headingLevel(),
+            'cardLevel' => $context->subHeadingLevel(),
         ];
     }
 }

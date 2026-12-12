@@ -28,6 +28,7 @@
                     >
                         <x-ui.icon name="document" />
                         {{ $priceList->label }}
+                        <x-ui.new-tab-hint :target="$priceList->target()" />
                     </a>
                 @endif
             </div>
@@ -74,6 +75,12 @@
                 @endforeach
             </div>
 
+            {{-- Liczba widocznych badań po zwężeniu listy. Pusty na starcie,
+                 tekst wstawia skrypt dopiero po zmianie filtra lub frazy —
+                 dzięki temu czytnik ekranu nie odzywa się przy wejściu na
+                 stronę, a po każdej zmianie mówi, ile zostało. --}}
+            <p class="sr-only" role="status" data-lab-count></p>
+
             @if ($showPopular)
                 <p class="lab-catalog__subhead" data-lab-subhead>Najczęściej wybierane badania</p>
             @endif
@@ -116,9 +123,10 @@
                     @endforeach
                 </ul>
 
-                {{-- Komunikat o pustym wyniku. role="status", żeby czytnik
-                     ekranu powiedział o nim bez przenoszenia fokusu. --}}
-                <p class="lab-catalog__empty" role="status" data-lab-empty hidden>
+                {{-- Komunikat o pustym wyniku, widoczny. Czytnikowi ekranu
+                     ogłasza go skrypt przez data-lab-count — jeden region
+                     ogłoszeń zamiast dwóch, które mówiłyby jednocześnie. --}}
+                <p class="lab-catalog__empty" data-lab-empty hidden>
                     Nie znaleźliśmy badania o takiej nazwie. Zadzwoń do rejestracji — sprawdzimy.
                 </p>
             @endif

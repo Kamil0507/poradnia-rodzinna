@@ -50,6 +50,19 @@
     // w środku element jest czytelny, więc krawędź może być jasna.
     --color-button-border: #d5dce4;
 
+    // Obrys fokusu. Bordo ma na bieli 11,2:1, ale na granacie tylko
+    // 1,2:1 — dlatego ciemne sekcje (stopka, CTA granatowe) podmieniają
+    // ten token na biały, a nie kolor obrysu w każdym komponencie.
+    --color-focus: var(--color-accent);
+
+    // Komunikaty formularza. Tokeny, a nie kolory w bloku, żeby tryb
+    // wysokiego kontrastu mógł je podmienić — jasne tło komunikatu
+    // z białym tekstem tego trybu dawało 1,1:1.
+    --color-error: #b3261e;
+    --color-error-bg: #fdecea;
+    --color-success: #0f7a5a;
+    --color-success-bg: #e8f5f0;
+
     // Manrope wg arkusza, hostowany lokalnie — patrz base/_fonts.scss.
     --font-sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
@@ -131,6 +144,14 @@
 
     --color-border: #ffe14d;
     --color-divider: #ffe14d;
+
+    --color-focus: #ffe14d;
+
+    // Jasnoczerwony na czerni 9,2:1; zielony #7ee2b8 13,5:1.
+    --color-error: #ff8a80;
+    --color-error-bg: #000000;
+    --color-success: #7ee2b8;
+    --color-success-bg: #000000;
 
     --shadow-card: none;
 }

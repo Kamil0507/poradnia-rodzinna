@@ -18,7 +18,7 @@
             </div>
 
             @if ($items->isNotEmpty())
-                <ul class="care__list">
+                <ul class="care__list" role="list">
                     @foreach ($items as $item)
                         <li class="care__item">
                             <x-ui.icon :name="$item['icon']->value" class="care__icon" />

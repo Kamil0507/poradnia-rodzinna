@@ -22,7 +22,7 @@
                                     target="{{ $link->target() }}"
                                     rel="{{ $link->rel() }}"
                                 @endif
-                            >{{ $link->label }}</a>
+                            >{{ $link->label }}<x-ui.new-tab-hint :target="$link->target()" /></a>
                         @endforeach
                     </p>
                 @endif

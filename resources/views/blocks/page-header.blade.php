@@ -26,7 +26,7 @@
                 @if ($badges->isNotEmpty())
                     {{-- Lista, nie zestaw divów: to kilka równorzędnych warunków,
                          więc czytnik ekranu powinien zapowiedzieć ich liczbę. --}}
-                    <ul class="page-header__badges">
+                    <ul class="page-header__badges" role="list">
                         @foreach ($badges as $badge)
                             <li class="page-header__badge">
                                 @if ($badge['icon'])

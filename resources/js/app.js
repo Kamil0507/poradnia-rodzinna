@@ -105,8 +105,10 @@ function initMobileNav() {
 
     // Escape zamyka menu i wraca fokusem na przycisk — inaczej osoba
     // korzystająca z klawiatury zostaje uwięziona w rozwiniętej liście.
-    nav.addEventListener('keydown', (event) => {
-        if (event.key !== 'Escape') {
+    // Nasłuch na dokumencie, nie na liście: zaraz po otwarciu fokus
+    // stoi jeszcze na przycisku „Menu" i tam Escape też ma działać.
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || !nav.classList.contains('is-open') || toggle.offsetParent === null) {
             return;
         }
 
@@ -139,6 +141,7 @@ function initLabCatalog() {
     const items = Array.from(root.querySelectorAll('[data-lab-category]'));
     const empty = root.querySelector('[data-lab-empty]');
     const subhead = root.querySelector('[data-lab-subhead]');
+    const count = root.querySelector('[data-lab-count]');
 
     if (items.length === 0) {
         return;
@@ -146,7 +149,33 @@ function initLabCatalog() {
 
     let group = filters?.querySelector('[aria-pressed="true"]')?.dataset.labFilter || 'all';
 
-    function apply() {
+    let announceTimer;
+
+    /**
+     * Ogłoszenie przez region role="status". Najpierw czyścimy, a tekst
+     * wpisujemy w następnej klatce — inaczej przy tej samej liczbie
+     * wyników treść regionu się nie zmienia i czytnik milczy.
+     */
+    function announce(text) {
+        if (!count) {
+            return;
+        }
+
+        count.textContent = '';
+        window.requestAnimationFrame(() => {
+            count.textContent = text;
+        });
+    }
+
+    /**
+     * Lista filtruje się od razu. Opóźniamy tylko komunikat dla czytnika
+     * ekranu — przy wpisywaniu nazwy nie ma ogłaszać liczby po każdej
+     * literze. Przy pierwszym przebiegu (delay = null) nic nie ogłaszamy:
+     * nikt jeszcze niczego nie szukał.
+     *
+     * @param {number|null} delay
+     */
+    function apply(delay = 0) {
         const phrase = (search?.value || '').trim().toLowerCase();
         let visible = 0;
 
@@ -173,6 +202,17 @@ function initLabCatalog() {
         if (subhead) {
             subhead.hidden = group !== 'popular' || phrase !== '';
         }
+
+        if (delay === null) {
+            return;
+        }
+
+        const message = visible > 0
+            ? `Znaleziono badań: ${visible}`
+            : (empty?.textContent || '').trim();
+
+        window.clearTimeout(announceTimer);
+        announceTimer = window.setTimeout(() => announce(message), delay);
     }
 
     if (filters) {
@@ -195,21 +235,24 @@ function initLabCatalog() {
         });
     }
 
-    search?.addEventListener('input', apply);
+    search?.addEventListener('input', () => apply(400));
 
-    apply();
+    apply(null);
 }
 
 initLabCatalog();
 
 /*
- * Przycisk „Tekst łatwy do czytania" w pasku dostępności.
+ * Odnośniki do sekcji tekstu łatwego do czytania (#etr) na tej samej stronie.
  *
- * Bez JS-a odnośnik prowadzi na /dla-pacjenta#etr i tam sekcja jest —
- * przycisk działa więc także przy wyłączonych skryptach. JS dodaje
- * jedną rzecz: jeśli sekcja ETR jest już na TEJ stronie, nie wysyłamy
- * nikogo na inną. Przewijamy do niej tutaj i przenosimy fokus, bo samo
- * przewinięcie nie przestawia czytnika ekranu.
+ * Skrót „Tekst łatwy do czytania" w pasku zawsze prowadzi na osobną
+ * stronę /tekst-latwy-do-czytania — skrypt go nie przechwytuje. Odbiorca
+ * ETR ma za każdym razem trafić w to samo miejsce, niezależnie od tego,
+ * czy bieżąca strona ma własną sekcję (WCAG 3.2.3).
+ *
+ * Przechwytujemy tylko odnośniki do #etr na TEJ stronie: przewijamy
+ * i przenosimy fokus, bo samo przewinięcie nie przestawia czytnika
+ * ekranu. Odnośnik na inną stronę nawiguje normalnie.
  *
  * Płynne przewijanie ustępuje, gdy system prosi o ograniczenie ruchu:
  * dla części osób animacja przewijania wywołuje zawroty głowy.
@@ -224,6 +267,10 @@ function initEasyReadLink() {
     const gentle = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     document.querySelectorAll('a[href$="#etr"]').forEach((link) => {
+        if (new URL(link.href, window.location.href).pathname !== window.location.pathname) {
+            return;
+        }
+
         link.addEventListener('click', (event) => {
             event.preventDefault();
 

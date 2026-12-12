@@ -53,6 +53,11 @@ final class StepsBlock extends Block
         return 1;
     }
 
+    public function fixedAnchor(): ?string
+    {
+        return self::ANCHOR;
+    }
+
     public function schema(): array
     {
         return [

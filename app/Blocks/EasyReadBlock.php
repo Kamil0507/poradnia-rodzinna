@@ -54,6 +54,11 @@ final class EasyReadBlock extends Block
         return 1;
     }
 
+    public function fixedAnchor(): ?string
+    {
+        return 'etr';
+    }
+
     public function schema(): array
     {
         return [

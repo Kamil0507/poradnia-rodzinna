@@ -9,16 +9,18 @@
         @if ($items->isNotEmpty())
             <ul class="locations__list">
                 @foreach ($items as $item)
+                    @php($placowkaId = $headingId.'-placowka-'.$loop->iteration)
+
                     <li class="locations__card">
                         <x-ui.icon name="pin" class="locations__pin" />
 
-                        <h3 class="locations__name">
-                            {{ $item['name'] }}
+                        <x-ui.heading :level="$cardLevel" class="locations__name">
+                            <span id="{{ $placowkaId }}">{{ $item['name'] }}</span>
 
                             @if ($item['primary'])
                                 <span class="locations__badge">{{ $badgeLabel }}</span>
                             @endif
-                        </h3>
+                        </x-ui.heading>
 
                         @if ($item['address'] !== '')
                             <address class="locations__address">{!! nl2br(e($item['address'])) !!}</address>
@@ -26,22 +28,32 @@
 
                         @if ($item['phone'] !== '')
                             {{-- Numer w czytelnej postaci dla człowieka,
-                                 bez spacji w adresie tel: dla telefonu. --}}
+                                 w adresie tel: same cyfry z +48. --}}
                             <a href="{{ $item['phoneHref'] }}" class="locations__phone">
                                 <x-ui.icon name="phone" />
-                                {{ $item['phone'] }}
+                                <span class="sr-only">Zadzwoń: </span>{{ $item['phone'] }}
                             </a>
                         @endif
 
                         @if ($item['map'])
+                            {{-- Napis bez miejscowości („Zobacz na mapie") byłby
+                                 na liście odnośników czytnika ekranu taki sam
+                                 w każdej karcie. Wtedy aria-labelledby dokleja
+                                 widoczną nazwę miejscowości. Napis, który już ją
+                                 zawiera („Podhorce – mapa dojazdu"), zostaje
+                                 nietknięty, żeby nazwa nie brzmiała podwójnie. --}}
                             <a
                                 href="{{ $item['map']->href }}"
                                 class="locations__map"
+                                @if ($item['mapNeedsName'])
+                                    id="{{ $placowkaId }}-mapa"
+                                    aria-labelledby="{{ $placowkaId }}-mapa {{ $placowkaId }}"
+                                @endif
                                 @if ($item['map']->target())
                                     target="{{ $item['map']->target() }}"
                                     rel="{{ $item['map']->rel() }}"
                                 @endif
-                            >{{ $item['map']->label }}</a>
+                            >{{ $item['map']->label }}<x-ui.new-tab-hint :target="$item['map']->target()" /></a>
                         @endif
                     </li>
                 @endforeach

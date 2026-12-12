@@ -50,6 +50,7 @@
 
     &__search {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: 0.5rem;
         min-width: 0;
         margin-bottom: var(--space-m);
@@ -72,8 +73,12 @@
         border-radius: var(--radius-pill);
         background: var(--color-bg);
 
+        // Samo pole ma wyłączony obrys, więc fokus pokazuje cała pigułka —
+        // zmiana koloru jednopikselowej krawędzi nie wystarczała (WCAG 2.4.7).
         &:focus-within {
             border-color: var(--color-navy);
+            outline: 3px solid var(--color-focus);
+            outline-offset: 2px;
         }
 
         svg {
@@ -139,6 +144,7 @@
 
     &__list {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: 1px;
         margin: 0;
         padding: 0;
@@ -151,6 +157,7 @@
 
     &__item {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: var(--space-s);
         padding: var(--space-m);
         background: var(--color-card);
@@ -209,7 +216,7 @@
 
     @media (min-width: 48rem) {
         &__item {
-            grid-template-columns: 1fr 1.4fr;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
             align-items: baseline;
         }
     }

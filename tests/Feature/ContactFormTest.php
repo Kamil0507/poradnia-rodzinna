@@ -40,7 +40,7 @@ final class ContactFormTest extends TestCase
         $page = $this->pageWithForm();
 
         $this->post($this->url($page), $this->payload())
-            ->assertRedirect($page->url().'#formularz')
+            ->assertRedirect($page->url().'#formularz-wynik')
             ->assertSessionHas('cms.contact.sent', true);
 
         $submission = Submission::query()->sole();
@@ -92,6 +92,80 @@ final class ContactFormTest extends TestCase
 
         $this->assertSame(0, Submission::query()->count());
         Notification::assertNothingSent();
+    }
+
+    public function test_podsumowanie_bledow_prowadzi_do_pol_z_bledem(): void
+    {
+        $page = $this->pageWithForm();
+
+        $response = $this->from($page->url())
+            ->followingRedirects()
+            ->post($this->url($page), $this->payload(['name' => '', 'email' => 'to-nie-email']));
+
+        $response->assertOk();
+        $response->assertSee('<a href="#contact-name">', escape: false);
+        $response->assertSee('<a href="#contact-email">', escape: false);
+        $response->assertDontSee('<a href="#contact-message">', escape: false);
+        $response->assertSee('aria-invalid="true" aria-describedby="contact-name-error"', escape: false);
+    }
+
+    public function test_blad_pola_ukrytego_nie_jest_odnosnikiem(): void
+    {
+        $page = $this->pageWithForm();
+
+        $response = $this->from($page->url())
+            ->followingRedirects()
+            ->post($this->url($page), $this->payload(['form_started_at' => 'cokolwiek']));
+
+        $response->assertOk();
+        $response->assertSee('class="contact-form__errors"', escape: false);
+        $response->assertDontSee('href="#contact-', escape: false);
+        $response->assertDontSee('href="#form_started_at"', escape: false);
+    }
+
+    public function test_klauzula_rodo_opisuje_przycisk_wysylki(): void
+    {
+        $page = $this->pageWithForm(extra: [
+            'privacy_note' => 'Dane wykorzystamy tylko do odpowiedzi.',
+            'privacy_link' => ['type' => 'url', 'url' => '/polityka-prywatnosci', 'label' => 'Polityka prywatności'],
+        ]);
+
+        $response = $this->get('/'.$page->slug);
+
+        $response->assertOk();
+        $response->assertSee('id="contact-privacy"', escape: false);
+        $response->assertSee('Dane wykorzystamy tylko do odpowiedzi.');
+        $response->assertSee('href="/polityka-prywatnosci"', escape: false);
+        $response->assertSee('aria-describedby="contact-privacy"', escape: false);
+    }
+
+    public function test_bez_klauzuli_przycisk_nie_wskazuje_w_proznie(): void
+    {
+        $page = $this->pageWithForm();
+
+        $response = $this->get('/'.$page->slug);
+
+        $response->assertOk();
+        $response->assertDontSee('contact-privacy', escape: false);
+    }
+
+    /**
+     * Przekierowanie na fragment przenosi fokus tylko wtedy, gdy element
+     * o tym id istnieje i przyjmuje fokus (tabindex).
+     */
+    public function test_po_wyslaniu_fokus_trafia_na_podziekowanie(): void
+    {
+        Notification::fake();
+
+        $page = $this->pageWithForm();
+
+        $this->post($this->url($page), $this->payload())
+            ->assertRedirect($page->url().'#formularz-wynik');
+
+        $html = $this->get('/'.$page->slug)->assertOk()->getContent();
+
+        $this->assertSame(1, preg_match('/<p[^>]*\bid="formularz-wynik"[^>]*>\s*Dziękujemy za wiadomość\.<\/p>/', $html, $match));
+        $this->assertStringContainsString('tabindex="-1"', $match[0]);
     }
 
     public function test_wypelniona_pulapka_blokuje_zgloszenie(): void
@@ -204,7 +278,8 @@ final class ContactFormTest extends TestCase
         return route('cms.contact.store', ['page' => $page]);
     }
 
-    private function pageWithForm(?string $recipient = null): Page
+    /** @param array<string, mixed> $extra */
+    private function pageWithForm(?string $recipient = null, array $extra = []): Page
     {
         $content = [[
             'type' => 'contact-form',
@@ -214,6 +289,7 @@ final class ContactFormTest extends TestCase
                 'button_label' => 'Wyślij wiadomość',
                 'recipient' => $recipient,
                 'success_message' => 'Dziękujemy za wiadomość.',
+                ...$extra,
             ],
         ]];
 

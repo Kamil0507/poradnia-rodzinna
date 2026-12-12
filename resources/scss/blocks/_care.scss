@@ -5,6 +5,7 @@
 
     &__box {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: var(--space-l);
         padding: var(--space-l);
         background: var(--color-surface);
@@ -52,7 +53,7 @@
 
     @media (min-width: 64rem) {
         &__box {
-            grid-template-columns: 1.1fr 1fr;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
             align-items: center;
             padding: var(--space-xl);
         }

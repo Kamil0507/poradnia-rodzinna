@@ -32,3 +32,14 @@ Route::get('/_preview/{page}', PagePreviewController::class)
 Route::get('/{slug}', PageController::class)
     ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')
     ->name('cms.page');
+
+/*
+ * Każdy inny adres (np. wielosegmentowe /category/bez-kategorii ze starego
+ * WordPressa) to 404 — ale zwrócone Z WNĘTRZA grupy web. Bez tej trasy
+ * router rzuca 404, zanim uruchomi jakikolwiek middleware grupy, więc
+ * HandleRedirects nie miałby szansy sprawdzić tabeli przekierowań,
+ * a strona błędu nie dostałaby sesji ani współdzielonych zmiennych widoku.
+ */
+Route::fallback(static function (): never {
+    abort(404);
+});

@@ -105,6 +105,39 @@ final class PageRenderingTest extends TestCase
         $this->assertSame(1, substr_count($html, '</h1>'));
     }
 
+    /**
+     * Placówki jako pierwszy blok mają nagłówek h1, więc nazwy placówek
+     * muszą być h2 — h3 przeskoczyłoby poziom w strukturze nagłówków.
+     */
+    public function test_nazwy_placowek_schodza_o_jeden_poziom_pod_naglowek_bloku(): void
+    {
+        $locations = fn (string $heading): array => $this->block('locations', [
+            'heading' => $heading,
+            'items' => [['name' => 'Podhorce', 'address' => 'ul. Główna 1', 'phone' => '84 000 00 00']],
+        ]);
+
+        $this->publish('placowki', 'Placówki', [$locations('Pierwszy'), $locations('Drugi')]);
+
+        $html = $this->get('/placowki')->assertOk()->getContent();
+
+        $this->assertSame(1, preg_match_all('/<h2 class="heading locations__name">/', $html));
+        $this->assertSame(1, preg_match_all('/<h3 class="heading locations__name">/', $html));
+    }
+
+    public function test_strona_glowna_pod_wlasnym_slugiem_przekierowuje_na_stale_na_korzen(): void
+    {
+        $homeSlug = (string) config('cms.home_slug');
+        $this->publish($homeSlug, 'Strona główna', [
+            $this->block('hero', ['heading' => 'Witamy', 'variant' => 'default']),
+        ]);
+
+        $response = $this->get('/'.$homeSlug.'?utm_source=ulotka');
+
+        $response->assertMovedPermanently();
+        $response->assertRedirect(url('/').'?utm_source=ulotka');
+        $this->get('/')->assertOk()->assertSee('Witamy');
+    }
+
     public function test_obraz_dekoracyjny_ma_pusty_alt(): void
     {
         $media = $this->mediaItem(alt: 'To nie powinno trafić do HTML');

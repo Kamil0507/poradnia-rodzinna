@@ -5,16 +5,39 @@
         margin-bottom: var(--space-l);
     }
 
-    // auto-fit, nie sztywne kolumny: przy dwóch grupach nie zostaje
-    // puste miejsce, a przy pięciu lista zawija się sama.
+    // Kafle grup. Jedna kolumna na telefonie, dwie od tabletu, trzy na
+    // szerokim ekranie. minmax(0, 1fr), a nie samo 1fr: długi wyraz
+    // („Pulmonologiczna”) nie rozpycha wtedy kolumny poza ekran.
+    // align-items: start — kafel z dziewięcioma poradniami jest wyższy
+    // od reszty i nie powinien rozciągać sąsiadów w wierszu.
     &__groups {
         display: grid;
-        gap: var(--space-l);
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-m);
+        align-items: start;
+
+        @media (min-width: 48rem) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @media (min-width: 64rem) {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
     }
 
-    &__group-heading {
-        margin-bottom: var(--space-xs);
+    &__group {
+        padding: var(--space-m);
+        border-radius: var(--radius-lg);
+        background: var(--color-surface);
+    }
+
+    // .heading w selektorze jak w cards: gdy blok stoi pierwszy, grupy są
+    // h2, a h2.heading przebijałoby rozmiar ustawiony samą klasą.
+    &__group-heading.heading {
+        margin: 0 0 var(--space-s);
+        font-size: 1.125rem;
+        font-weight: var(--weight-strong);
+        letter-spacing: normal;
     }
 
     &__list {
@@ -25,9 +48,14 @@
         margin: 0;
         padding: 0;
 
+        // Hierarchia widoczna także bez czytnika: wcięcie i linia
+        // prowadząca po lewej, jak gałąź drzewa.
         &--nested {
             margin-top: var(--space-2xs);
+            margin-left: 0.25rem;
             padding-left: var(--space-s);
+            border-left: 2px solid var(--color-divider);
+            font-size: var(--text-small);
         }
     }
 
@@ -35,6 +63,7 @@
         color: var(--color-text);
         text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
         text-underline-offset: 0.2em;
+        overflow-wrap: anywhere;
 
         &:hover {
             color: var(--color-accent);

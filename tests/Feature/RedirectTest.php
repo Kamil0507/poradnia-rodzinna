@@ -47,6 +47,27 @@ final class RedirectTest extends TestCase
         $this->get('/blog')->assertRedirect('https://example.com/blog');
     }
 
+    /**
+     * Wielosegmentowy adres nie pasuje do trasy /{slug}. Bez trasy
+     * awaryjnej middleware przekierowań w ogóle się nie uruchamiał.
+     */
+    public function test_wielosegmentowy_stary_adres_prowadzi_do_nowej_strony(): void
+    {
+        $page = $this->page('o-nas');
+        $this->redirect('category/bez-kategorii', $page);
+
+        $this->get('/category/bez-kategorii')
+            ->assertMovedPermanently()
+            ->assertRedirect($page->url());
+    }
+
+    public function test_wielosegmentowy_adres_bez_reguly_daje_404(): void
+    {
+        $this->page('o-nas');
+
+        $this->get('/category/bez-kategorii')->assertNotFound();
+    }
+
     public function test_wylaczone_przekierowanie_nie_dziala(): void
     {
         $page = $this->page('o-nas');

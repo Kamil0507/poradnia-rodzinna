@@ -41,6 +41,18 @@ RedirectMatch 404 ^/(\.|app|bootstrap|config|database|lang|resources|routes|scri
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # --- www -> bez www ---------------------------------------------
+    #
+    # Pod www dzialala pelna kopia serwisu, czyli dwa adresy tej samej
+    # tresci. Regula nie zna nazwy domeny (bierze ja z HTTP_HOST), wiec
+    # zadziala bez zmian takze po przepieciu na docelowa domene.
+    # Stoi przed regula HTTPS i od razu prowadzi na https://, zeby
+    # http://www... konczylo sie jednym przekierowaniem, a nie dwoma.
+    # Stoi tez przed przepisaniem do public/, wiec REQUEST_URI jest
+    # jeszcze pierwotnym adresem. Query string Apache dokleja sam.
+    RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+    RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+
     # --- HTTPS ------------------------------------------------------
     #
     # Formularz kontaktowy zbiera od pacjentow imie, adres e-mail

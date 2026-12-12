@@ -17,14 +17,16 @@
                     @if ($phone !== '')
                         <div class="contact__row">
                             <dt><x-ui.icon name="phone" /><span>{{ $labels['phone'] }}</span></dt>
-                            <dd><a href="{{ $phoneHref }}">{{ $phone }}</a></dd>
+                            {{-- Dopisek dla czytnika ekranu: na liście odnośników
+                                 sam numer nie mówi, co się stanie po kliknięciu. --}}
+                            <dd><a href="{{ $phoneHref }}"><span class="sr-only">Zadzwoń: </span>{{ $phone }}</a></dd>
                         </div>
                     @endif
 
                     @if ($email !== '')
                         <div class="contact__row">
                             <dt><x-ui.icon name="mail" /><span>{{ $labels['email'] }}</span></dt>
-                            <dd><a href="mailto:{{ $email }}">{{ $email }}</a></dd>
+                            <dd><a href="mailto:{{ $email }}"><span class="sr-only">Napisz e-mail: </span>{{ $email }}</a></dd>
                         </div>
                     @endif
 
@@ -67,7 +69,7 @@
                     <iframe
                         class="contact__map-frame"
                         src="{{ $mapEmbed }}"
-                        title="Mapa dojazdu do przychodni"
+                        title="{{ $mapTitle }}"
                         loading="lazy"
                         referrerpolicy="strict-origin-when-cross-origin"
                         allowfullscreen

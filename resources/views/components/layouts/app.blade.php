@@ -2,12 +2,14 @@
     'page' => null,
     'preview' => false,
     'blocks' => null,
+    // Tytuł strony, która nie jest rekordem z panelu (np. strona błędu).
+    'title' => null,
 ])
 
 @php
-    $phoneHref = $site->contactPhone
-        ? 'tel:'.preg_replace('/\s+/', '', $site->contactPhone)
-        : null;
+    // tel:+48… — wspólny helper z blokami, żeby numer działał też
+    // z zagranicznej karty SIM.
+    $phoneHref = \App\Blocks\PhoneNumber::telHref((string) $site->contactPhone);
 @endphp
 
 <!DOCTYPE html>
@@ -21,6 +23,11 @@
              W podglądzie szkicu robots wymusza noindex. --}}
         <x-seo :page="$page" :preview="$preview" />
         <x-schema :page="$page" :blocks="$blocks" />
+    @elseif ($title)
+        {{-- Strona spoza panelu: tytuł w tym samym formacie co SEO stron,
+             a wyszukiwarka nie ma jej indeksować. --}}
+        <title>{{ $site->siteName !== '' && $title !== $site->siteName ? $title.' — '.$site->siteName : $title }}</title>
+        <meta name="robots" content="noindex">
     @endif
 
     {{--
@@ -57,110 +64,117 @@
     @endif
 
     {{--
-        Pasek dostępności. Narzędzia (rozmiar tekstu, wysoki kontrast) są
-        przyciskami sterującymi wyglądem, odnośniki obok prowadzi redakcja
-        w menu „pasek-dostepnosci" — to są podstrony, nie funkcje.
+        Pasek dostępności i nagłówek tworzą razem jeden landmark banner.
+        Pasek stał wcześniej poza landmarkami, więc osoba przechodząca
+        po regionach czytnikiem ekranu omijała telefon i przełączniki.
     --}}
-    <div class="topbar">
-        <div class="container topbar__inner">
-            <ul class="topbar__contact">
-                @if ($phoneHref)
-                    <li>
-                        <a href="{{ $phoneHref }}">
-                            <x-ui.icon name="phone" />
-                            Rejestracja: {{ $site->contactPhone }}
-                        </a>
-                    </li>
-                @endif
+    <header>
+        {{--
+            Pasek dostępności. Narzędzia (rozmiar tekstu, wysoki kontrast) są
+            przyciskami sterującymi wyglądem, odnośniki obok prowadzi redakcja
+            w menu „pasek-dostepnosci" — to są podstrony, nie funkcje.
+        --}}
+        <div class="topbar">
+            <div class="container topbar__inner">
+                <ul class="topbar__contact">
+                    @if ($phoneHref)
+                        <li>
+                            <a href="{{ $phoneHref }}">
+                                <x-ui.icon name="phone" />
+                                Rejestracja: {{ $site->contactPhone }}
+                            </a>
+                        </li>
+                    @endif
 
-                @if ($site->contactEmail)
-                    <li>
-                        <a href="mailto:{{ $site->contactEmail }}">
-                            <x-ui.icon name="mail" />
-                            {{ $site->contactEmail }}
-                        </a>
-                    </li>
-                @endif
-            </ul>
+                    @if ($site->contactEmail)
+                        <li>
+                            <a href="mailto:{{ $site->contactEmail }}">
+                                <x-ui.icon name="mail" />
+                                {{ $site->contactEmail }}
+                            </a>
+                        </li>
+                    @endif
+                </ul>
 
-            <div class="topbar__tools">
-                <div class="a11y" role="group" aria-label="Rozmiar tekstu" data-a11y-controls hidden>
-                    <span class="a11y__label" aria-hidden="true">Rozmiar tekstu</span>
+                <div class="topbar__tools">
+                    <div class="a11y" role="group" aria-labelledby="rozmiar-tekstu" data-a11y-controls hidden>
+                        <span class="a11y__label" id="rozmiar-tekstu">Rozmiar tekstu</span>
 
-                    @foreach ([
-                        'base' => 'Rozmiar standardowy',
-                        'large' => 'Tekst powiększony',
-                        'largest' => 'Tekst mocno powiększony',
-                    ] as $size => $description)
-                        <button
-                            type="button"
-                            class="a11y__btn a11y__btn--size-{{ $size }}"
-                            data-text-size-option="{{ $size }}"
-                            aria-pressed="{{ $size === 'base' ? 'true' : 'false' }}"
-                        >
-                            <span aria-hidden="true">A</span>
-                            <span class="sr-only">{{ $description }}</span>
+                        @foreach ([
+                            'base' => 'Rozmiar standardowy',
+                            'large' => 'Tekst powiększony',
+                            'largest' => 'Tekst mocno powiększony',
+                        ] as $size => $description)
+                            <button
+                                type="button"
+                                class="a11y__btn a11y__btn--size-{{ $size }}"
+                                data-text-size-option="{{ $size }}"
+                                aria-pressed="{{ $size === 'base' ? 'true' : 'false' }}"
+                            >
+                                <span aria-hidden="true">A</span>
+                                <span class="sr-only">{{ $description }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+
+                    <div class="a11y" data-a11y-controls hidden>
+                        <button type="button" class="a11y__btn a11y__btn--wide" data-contrast-toggle aria-pressed="false">
+                            <x-ui.icon name="contrast" />
+                            Wysoki kontrast
                         </button>
-                    @endforeach
-                </div>
+                    </div>
 
-                <div class="a11y" data-a11y-controls hidden>
-                    <button type="button" class="a11y__btn a11y__btn--wide" data-contrast-toggle aria-pressed="false">
-                        <x-ui.icon name="contrast" />
-                        Wysoki kontrast
+                    <x-nav handle="pasek-dostepnosci" label="Skróty dostępności" :current="false" />
+                </div>
+            </div>
+        </div>
+
+        <div class="site-header">
+            <div class="container site-header__top">
+                <a class="site-header__logo" href="{{ url('/') }}">
+                    <x-ui.logo />
+                    <span class="site-header__wordmark">{{ $site->siteName }}</span>
+                </a>
+
+                @if ($site->address)
+                    <address class="site-header__address">
+                        <x-ui.icon name="pin" />
+                        <span>{!! nl2br(e($site->address)) !!}</span>
+                    </address>
+                @endif
+
+                <div class="site-header__actions">
+                    @if ($phoneHref)
+                        <a class="site-header__call" href="{{ $phoneHref }}">
+                            <x-ui.icon name="phone" />
+                            <span class="sr-only">{{ $site->headerCtaLabel }}: {{ $site->contactPhone }}</span>
+                        </a>
+
+                        <a class="btn btn--primary site-header__cta" href="{{ $phoneHref }}">
+                            <x-ui.icon name="phone" />
+                            {{ $site->headerCtaLabel }}
+                        </a>
+                    @endif
+
+                    {{-- Ukryty do czasu podpięcia obsługi: bez JS-a menu i tak
+                         jest rozwinięte, więc przycisk nie miałby co zwijać. --}}
+                    <button
+                        type="button"
+                        class="site-header__toggle"
+                        data-nav-toggle
+                        aria-expanded="false"
+                        aria-controls="menu-glowne"
+                        hidden
+                    >
+                        <x-ui.icon name="menu" />
+                        Menu
                     </button>
                 </div>
-
-                <x-nav handle="pasek-dostepnosci" label="Skróty dostępności" :current="false" />
             </div>
-        </div>
-    </div>
 
-    <header class="site-header">
-        <div class="container site-header__top">
-            <a class="site-header__logo" href="{{ url('/') }}">
-                <x-ui.logo />
-                <span class="site-header__wordmark">{{ $site->siteName }}</span>
-            </a>
-
-            @if ($site->address)
-                <address class="site-header__address">
-                    <x-ui.icon name="pin" />
-                    <span>{!! nl2br(e($site->address)) !!}</span>
-                </address>
-            @endif
-
-            <div class="site-header__actions">
-                @if ($phoneHref)
-                    <a class="site-header__call" href="{{ $phoneHref }}">
-                        <x-ui.icon name="phone" />
-                        <span class="sr-only">{{ $site->headerCtaLabel }}: {{ $site->contactPhone }}</span>
-                    </a>
-
-                    <a class="btn btn--primary site-header__cta" href="{{ $phoneHref }}">
-                        <x-ui.icon name="phone" />
-                        {{ $site->headerCtaLabel }}
-                    </a>
-                @endif
-
-                {{-- Ukryty do czasu podpięcia obsługi: bez JS-a menu i tak
-                     jest rozwinięte, więc przycisk nie miałby co zwijać. --}}
-                <button
-                    type="button"
-                    class="site-header__toggle"
-                    data-nav-toggle
-                    aria-expanded="false"
-                    aria-controls="menu-glowne"
-                    hidden
-                >
-                    <x-ui.icon name="menu" />
-                    Menu
-                </button>
+            <div class="container site-header__nav is-open" id="menu-glowne">
+                <x-nav handle="main" label="Menu główne" />
             </div>
-        </div>
-
-        <div class="container site-header__nav is-open" id="menu-glowne">
-            <x-nav handle="main" label="Menu główne" />
         </div>
     </header>
 
@@ -233,6 +247,7 @@
                                 <li>
                                     <a href="{{ $social['url'] }}" target="_blank" rel="noopener noreferrer me">
                                         {{ $social['platform'] }}
+                                        <x-ui.new-tab-hint target="_blank" />
                                     </a>
                                 </li>
                             @endforeach

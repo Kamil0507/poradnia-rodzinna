@@ -213,8 +213,43 @@ final class MenuTest extends TestCase
 
         // Ten sam serwis menu, inny układ — bez duplikowania logiki.
         $this->assertStringContainsString('class="nav-column"', $html);
-        $this->assertStringContainsString('class="nav-column__title">Na skróty<', $html);
+        $this->assertStringContainsString('class="nav-column__title" id="nav-footer-skroty-tytul">Na skróty<', $html);
         $this->assertStringContainsString('>Poradnie</a>', $html);
+    }
+
+    /**
+     * Nazwa landmarku pochodzi z widocznego tytułu, a nie z kopii
+     * w aria-label, która mogłaby się z nim rozjechać.
+     */
+    public function test_kolumna_w_stopce_bierze_nazwe_z_widocznego_tytulu(): void
+    {
+        $about = $this->page('o-nas');
+
+        Menu::query()->create([
+            'name' => 'Na skróty',
+            'handle' => 'footer-skroty',
+            'items' => [['link' => $this->link('Poradnie', $about)]],
+        ]);
+
+        $html = $this->get('/o-nas')->assertOk()->getContent();
+
+        $this->assertStringContainsString('<nav class="nav-column" aria-labelledby="nav-footer-skroty-tytul">', $html);
+        $this->assertStringContainsString('id="nav-footer-skroty-tytul"', $html);
+    }
+
+    public function test_pozycja_otwierana_w_nowej_karcie_zapowiada_to_czytnikowi(): void
+    {
+        $about = $this->page('o-nas');
+
+        $this->menu([
+            ['link' => ['type' => 'url', 'url' => 'https://example.com', 'label' => 'Rejestracja online', 'new_tab' => true]],
+            ['link' => $this->link('O nas', $about)],
+        ]);
+
+        $nav = $this->mainNav($this->get('/o-nas')->assertOk()->getContent());
+
+        $this->assertStringContainsString('Rejestracja online<span class="sr-only"> (otwiera się w nowej karcie)</span></a>', $nav);
+        $this->assertSame(1, substr_count($nav, 'otwiera się w nowej karcie'));
     }
 
     public function test_brak_menu_nie_renderuje_pustej_nawigacji(): void

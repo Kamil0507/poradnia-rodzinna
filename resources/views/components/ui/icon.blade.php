@@ -1,5 +1,8 @@
 @props([
     'name' => null,
+    // Etykieta tylko dla ikony, która niesie znaczenie, a obok nie ma
+    // tekstu. Domyślnie ikona jest dekoracją i znika z drzewa dostępności.
+    'label' => null,
 ])
 
 @php
@@ -41,17 +44,23 @@
 @endphp
 
 @if ($path)
-    {{-- Ikona jest dekoracją obok tekstu, więc ukrywamy ją przed
-         czytnikami ekranu — nazwa i tak jest w treści kafla. --}}
+    {{-- Domyślnie ikona jest dekoracją obok tekstu, więc ukrywamy ją przed
+         czytnikami ekranu — nazwa i tak jest w treści kafla. Z etykietą
+         staje się obrazem z dostępną nazwą. --}}
     <svg
-        {{ $attributes->class(['icon']) }}
+        {{ $attributes->except(['aria-hidden', 'aria-label', 'aria-labelledby', 'aria-describedby', 'title', 'role'])->class(['icon']) }}
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
         stroke-width="1.5"
         stroke-linecap="round"
         stroke-linejoin="round"
-        aria-hidden="true"
+        @if (filled($label))
+            role="img"
+            aria-label="{{ $label }}"
+        @else
+            aria-hidden="true"
+        @endif
         focusable="false"
     >
         <path d="{{ $path }}" />

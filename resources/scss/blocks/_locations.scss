@@ -11,6 +11,7 @@
 
     &__list {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: var(--space-m);
         margin: 0;
         padding: 0;
@@ -32,7 +33,10 @@
         color: var(--color-muted);
     }
 
-    &__name {
+    // .heading w selektorze celowo — jak w page-header. Gdy blok stoi
+    // pierwszy, nazwy kart są h2, a h2.heading (0,1,1) przebijało
+    // samo &__name (0,1,0) i karta dostawała rozmiar nagłówka sekcji.
+    &__name.heading {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -40,6 +44,7 @@
         margin: 0.5rem 0;
         font-size: 1.125rem;
         font-weight: var(--weight-medium);
+        letter-spacing: normal;
     }
 
     &__badge {
@@ -89,13 +94,13 @@
 
     @media (min-width: 48rem) {
         &__list {
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 
     @media (min-width: 64rem) {
         &__list {
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(4, minmax(0, 1fr));
         }
     }
 }

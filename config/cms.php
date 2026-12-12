@@ -43,6 +43,7 @@ return [
         App\Blocks\LabCatalogBlock::class,
         App\Blocks\ProseBlock::class,
         App\Blocks\SiteMapBlock::class,
+        App\Blocks\AccessibilityStatementBlock::class,
 
         // --- OVERRIDE: Hero z dwoma przyciskami i linią telefonu.
         //     Ten sam type 'hero', więc podmienia blok z biblioteki core. ---
@@ -123,6 +124,20 @@ return [
     */
 
     'preview_ttl_hours' => 24,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Indeksowanie przez wyszukiwarki
+    |--------------------------------------------------------------------------
+    |
+    | Domyślnie WYŁĄCZONE: strony mają meta „noindex, nofollow”, a odpowiedzi
+    | nagłówek X-Robots-Tag. Włączamy dopiero na docelowej domenie: działa
+    | tylko na produkcji i tylko pod hostem z APP_URL
+    | (App\Cms\Seo\SearchIndexing).
+    |
+    */
+
+    'search_indexing' => (bool) env('CMS_SEARCH_INDEXING', false),
 
     /*
     |--------------------------------------------------------------------------

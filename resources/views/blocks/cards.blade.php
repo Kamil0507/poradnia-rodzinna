@@ -10,7 +10,7 @@
             </div>
 
             @if ($badges->isNotEmpty())
-                <ul class="cards__badges">
+                <ul class="cards__badges" role="list">
                     @foreach ($badges as $badge)
                         <li class="cards__badge">{{ $badge }}</li>
                     @endforeach
@@ -19,7 +19,7 @@
         </div>
 
         @if ($items->isNotEmpty())
-            <ul class="cards__list">
+            <ul class="cards__list" role="list">
                 @foreach ($items as $item)
                     <li class="cards__card">
                         @if ($item['icon'])

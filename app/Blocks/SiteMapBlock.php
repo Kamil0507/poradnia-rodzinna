@@ -27,8 +27,19 @@ use Illuminate\Support\Collection;
  * rozjechałaby się z serwisem przy pierwszej dodanej podstronie —
  * a mapa strony, która kłamie, jest gorsza niż jej brak.
  *
- * Wybiera się tylko, które menu pokazać i pod jakim tytułem.
- * MenuService sam pomija pozycje wskazujące na usunięte strony.
+ * Wybiera się tylko:
+ *  - które menu pokazać i pod jakim tytułem (każde menu to jedna grupa),
+ *  - które strony przypiąć pod inną stronę. Model stron jest płaski,
+ *    więc hierarchię („dziewięć poradni pod Poradniami specjalistycznymi")
+ *    trzeba wskazać wprost. Wskazanie idzie po identyfikatorze strony,
+ *    nie po slugu, więc przetrwa jego zmianę.
+ *
+ * Reszta dzieje się sama:
+ *  - każda strona pojawia się w mapie raz, w pierwszym właściwym miejscu
+ *    (przypięta pod swoją stronę nadrzędną, inaczej w pierwszej grupie,
+ *    w której występuje),
+ *  - opublikowana strona spoza menu trafia do „Pozostałych stron”,
+ *  - szkic nie pojawia się nigdzie — LinkResolver nie daje mu adresu.
  */
 final class SiteMapBlock extends Block
 {
@@ -92,11 +103,35 @@ final class SiteMapBlock extends Block
                 ])
                 ->columnSpanFull(),
 
+            Repeater::make('attach')
+                ->label('Strony przypięte pod inną stronę')
+                ->helperText('Na przykład podstrony poradni pod „Poradnie specjalistyczne”. '
+                    .'Przypięte strony pokazują się w mapie jako lista pod stroną nadrzędną, '
+                    .'gdziekolwiek ta strona w mapie wystąpi. Szkice pojawią się same po publikacji.')
+                ->addActionLabel('Przypnij strony')
+                ->itemLabel(fn (array $state): ?string => $this->pageOptions()[(int) ($state['parent'] ?? 0)] ?? null)
+                ->collapsible()
+                ->defaultItems(0)
+                ->schema([
+                    Select::make('parent')
+                        ->label('Strona nadrzędna')
+                        ->options(fn (): array => $this->pageOptions())
+                        ->searchable()
+                        ->required(),
+
+                    Select::make('pages')
+                        ->label('Strony pod nią')
+                        ->options(fn (): array => $this->pageOptions())
+                        ->multiple()
+                        ->searchable()
+                        ->required(),
+                ])
+                ->columnSpanFull(),
+
             Toggle::make('rest')
                 ->label('Dołącz pozostałe opublikowane strony')
-                ->helperText('Strony, których nie ma w żadnym z wybranych menu — '
-                    .'na przykład podstrony poszczególnych poradni. Bez tego mapa '
-                    .'pomijałaby część serwisu.')
+                ->helperText('Strony, których nie ma w żadnym z wybranych menu ani wśród '
+                    .'przypiętych. Bez tego mapa pomijałaby część serwisu.')
                 ->default(true)
                 ->columnSpanFull(),
         ];
@@ -114,60 +149,158 @@ final class SiteMapBlock extends Block
                 'title' => $group->string('title'),
                 'items' => $this->menus->get($group->string('menu')),
             ])
-            ->filter(fn (array $group): bool => $group['items']->isNotEmpty())
             ->values();
 
-        if ($data->bool('rest', true)) {
-            $rest = $this->remainingPages($groups);
+        $rest = $data->bool('rest', true) ? $this->publishedPages() : collect();
 
-            if ($rest->isNotEmpty()) {
-                $groups->push(['title' => 'Pozostałe strony', 'items' => $rest]);
+        // Przypięcia liczą się tylko wtedy, gdy strona nadrzędna w ogóle
+        // jest w mapie. Inaczej przypięte strony zniknęłyby razem z nią.
+        $present = $groups
+            ->flatMap(fn (array $group): array => $this->flatten($group['items']->all()))
+            ->merge($rest)
+            ->map(fn (MenuNode $node): string => self::key($node->href))
+            ->flip();
+
+        $attached = $this->attachments($data)
+            ->filter(fn (array $children, string $parent): bool => $present->has($parent));
+
+        $reserved = $attached
+            ->flatten(1)
+            ->map(fn (MenuNode $node): string => self::key($node->href))
+            ->flip();
+
+        // Zwykła pętla, nie map(): $seen musi przechodzić z grupy do grupy,
+        // a funkcja strzałkowa dostałaby jego kopię.
+        $seen = [];
+        $placed = [];
+
+        foreach ([...$groups->all(), ['title' => 'Pozostałe strony', 'items' => $rest]] as $group) {
+            $items = $this->place($group['items']->all(), $attached, $reserved, $seen);
+
+            if ($items !== []) {
+                $placed[] = ['title' => $group['title'], 'items' => $items];
             }
         }
 
         return [
             'heading' => $data->string('heading'),
-            'groups' => $groups,
+            'groups' => collect($placed),
             'level' => $context->headingLevel(),
             'groupLevel' => $context->subHeadingLevel(),
         ];
     }
 
     /**
-     * Strony opublikowane, których nie ma w żadnym pokazanym menu.
+     * Pozycje do pokazania, bez powtórzeń w obrębie całej mapy.
      *
-     * Dziewięć podstron poradni i przygotowanie do USG są osiągalne
-     * z siatki albo z odnośnika w treści, a nie z menu — bez tego
-     * mapa strony pomijałaby je po cichu.
+     * Strona przypięta pod inną nie pojawia się nigdzie indziej. Pozostałe
+     * zajmują pierwsze miejsce, w którym wystąpią — kolejność grup w panelu
+     * decyduje więc o tym, gdzie trafi strona obecna w dwóch menu.
      *
-     * Strona główna wypada z listy: jest pozycją menu głównego.
+     * @param  array<int, MenuNode>  $nodes
+     * @param  Collection<string, array<int, MenuNode>>  $attached
+     * @param  Collection<string, int>  $reserved
+     * @param  array<string, true>  $seen
+     * @return array<int, MenuNode>
+     */
+    private function place(array $nodes, Collection $attached, Collection $reserved, array &$seen, bool $asAttached = false): array
+    {
+        $placed = [];
+
+        foreach ($nodes as $node) {
+            $key = self::key($node->href);
+
+            if (isset($seen[$key]) || (! $asAttached && $reserved->has($key))) {
+                continue;
+            }
+
+            $seen[$key] = true;
+
+            $children = $this->place($node->children, $attached, $reserved, $seen);
+
+            // Przypięte strony nie dostają już własnych przypiętych — jeden
+            // poziom wystarcza, a wykluczamy w ten sposób pętle.
+            if (! $asAttached && $attached->has($key)) {
+                $children = [
+                    ...$children,
+                    ...$this->place($attached->get($key), $attached, $reserved, $seen, asAttached: true),
+                ];
+            }
+
+            $placed[] = new MenuNode(
+                label: $node->label,
+                href: $node->href,
+                newTab: $node->newTab,
+                isActive: $node->isActive,
+                children: $children,
+            );
+        }
+
+        return $placed;
+    }
+
+    /**
+     * Przypięcia z panelu: klucz adresu strony nadrzędnej => strony pod nią.
      *
-     * @param  Collection<int, array{title: string, items: Collection<int, MenuNode>}>  $groups
+     * Strona nieopublikowana (nadrzędna albo przypięta) nie ma adresu
+     * i po prostu wypada — wraca sama w dniu publikacji.
+     *
+     * @return Collection<string, array<int, MenuNode>>
+     */
+    private function attachments(BlockData $data): Collection
+    {
+        $result = collect();
+
+        foreach ($data->items('attach') as $item) {
+            $parent = $this->node($item->int('parent'));
+
+            if ($parent === null) {
+                continue;
+            }
+
+            $children = collect((array) $item->get('pages', []))
+                ->map(fn (mixed $id): ?MenuNode => is_numeric($id) ? $this->node((int) $id) : null)
+                ->filter()
+                ->values()
+                ->all();
+
+            $key = self::key($parent->href);
+            $result->put($key, [...$result->get($key, []), ...$children]);
+        }
+
+        return $result;
+    }
+
+    /**
+     * Wszystkie opublikowane strony poza główną (ta jest w menu głównym
+     * jako „Strona główna”). Te, które już są w mapie, odsieje place().
+     *
      * @return Collection<int, MenuNode>
      */
-    private function remainingPages(Collection $groups): Collection
+    private function publishedPages(): Collection
     {
-        $pokazane = $groups
-            ->flatMap(fn (array $group): Collection => $group['items'])
-            ->map(fn (MenuNode $node): string => $node->href)
-            ->all();
-
         return Page::query()
             ->published()
             ->where('slug', '!=', (string) config('cms.home_slug'))
             ->orderBy('title')
-            ->get(['id', 'slug', 'title'])
-            ->map(fn (Page $page): ?MenuNode => $this->node($page))
+            ->get(['id', 'title'])
+            ->map(fn (Page $page): ?MenuNode => $this->pageNode($page))
             ->filter()
-            ->reject(fn (MenuNode $node): bool => in_array($node->href, $pokazane, true))
             ->values();
+    }
+
+    private function node(int $pageId): ?MenuNode
+    {
+        $page = Page::query()->published()->find($pageId, ['id', 'title']);
+
+        return $page === null ? null : $this->pageNode($page);
     }
 
     /**
      * Adres bierzemy z LinkResolvera, a nie z url('/'.$slug): to ta sama
      * droga, którą idą pozycje menu, więc porównanie z nimi jest wiarygodne.
      */
-    private function node(Page $page): ?MenuNode
+    private function pageNode(Page $page): ?MenuNode
     {
         $href = $this->links->href([
             'type' => LinkType::Page->value,
@@ -178,8 +311,55 @@ final class SiteMapBlock extends Block
             label: $page->title,
             href: $href,
             newTab: false,
-            isActive: false,
+            isActive: self::isCurrent($href),
         );
+    }
+
+    /**
+     * @param  array<int, MenuNode>  $nodes
+     * @return array<int, MenuNode>
+     */
+    private function flatten(array $nodes): array
+    {
+        $flat = [];
+
+        foreach ($nodes as $node) {
+            $flat[] = $node;
+            array_push($flat, ...$this->flatten($node->children));
+        }
+
+        return $flat;
+    }
+
+    /**
+     * Klucz porównania adresów. Menu trzyma adresy raz bezwzględne
+     * („https://…/kontakt”), raz względne („/kontakt”) — dla mapy to ten
+     * sam cel. Kotwica zostaje w kluczu: „/dla-pacjenta#etr” to inne
+     * miejsce niż sama strona.
+     */
+    private static function key(string $href): string
+    {
+        $parts = parse_url($href);
+
+        if ($parts === false) {
+            return $href;
+        }
+
+        if (isset($parts['host']) && $parts['host'] !== request()->getHost()) {
+            return $href;
+        }
+
+        return '/'.trim($parts['path'] ?? '', '/')
+            .(isset($parts['query']) ? '?'.$parts['query'] : '')
+            .(isset($parts['fragment']) ? '#'.$parts['fragment'] : '');
+    }
+
+    /** Ta sama reguła co w MenuService: ścieżka adresu = ścieżka żądania. */
+    private static function isCurrent(string $href): bool
+    {
+        $path = parse_url($href, PHP_URL_PATH);
+
+        return is_string($path) && trim($path, '/') === trim(request()->path(), '/');
     }
 
     /**
@@ -193,6 +373,20 @@ final class SiteMapBlock extends Block
         return Menu::query()
             ->orderBy('handle')
             ->pluck('name', 'handle')
+            ->all();
+    }
+
+    /**
+     * Wszystkie strony, także szkice: redakcja może przypiąć dokument,
+     * który dopiero opublikuje.
+     *
+     * @return array<int, string>
+     */
+    private function pageOptions(): array
+    {
+        return Page::query()
+            ->orderBy('title')
+            ->pluck('title', 'id')
             ->all();
     }
 }

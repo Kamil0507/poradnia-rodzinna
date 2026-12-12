@@ -56,6 +56,11 @@ final class ContactDetailsBlock extends Block
         return 1;
     }
 
+    public function fixedAnchor(): ?string
+    {
+        return 'kontakt';
+    }
+
     public function schema(): array
     {
         return [
@@ -150,6 +155,14 @@ final class ContactDetailsBlock extends Block
                 ->maxLength(2048)
                 ->columnSpanFull(),
 
+            TextInput::make('map_title')
+                ->label('Opis mapy dla czytnika ekranu')
+                ->helperText('Tytuł osadzonej mapy. Czytnik ekranu odczyta go '
+                    .'zamiast samej mapy. Puste = „Mapa dojazdu do przychodni".')
+                ->placeholder('Mapa dojazdu do przychodni przy ul. …')
+                ->maxLength(160)
+                ->columnSpanFull(),
+
             LinkField::make('map_link', 'Odnośnik do nawigacji'),
         ];
     }
@@ -167,7 +180,7 @@ final class ContactDetailsBlock extends Block
             'heading' => $data->string('heading'),
             'address' => $data->string('address'),
             'phone' => $phone,
-            'phoneHref' => $phone === '' ? null : 'tel:'.preg_replace('/\s+/', '', $phone),
+            'phoneHref' => PhoneNumber::telHref($phone),
             'email' => $data->string('email'),
             'hours' => $data->string('hours'),
             'accessibility' => $data->string('accessibility'),
@@ -187,6 +200,8 @@ final class ContactDetailsBlock extends Block
             // JSON bloku da się podmienić z pominięciem panelu, a adres
             // wchodzi prosto do src ramki.
             'mapEmbed' => self::embedUrl($data->string('map_embed')),
+            // Ramka bez tytułu jest dla czytnika ekranu anonimową „ramką".
+            'mapTitle' => $data->string('map_title', 'Mapa dojazdu do przychodni'),
             'mapLink' => $data->link('map_link'),
             'level' => $context->headingLevel(),
         ];

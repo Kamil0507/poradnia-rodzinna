@@ -11,6 +11,9 @@
 
     &__list {
         display: grid;
+        // Jawna kolumna minmax(0, 1fr): niejawna kolumna „auto" rosła do
+        // najdłuższego słowa i karty wystawały przy 320 px (WCAG 1.4.10).
+        grid-template-columns: minmax(0, 1fr);
         gap: var(--space-m);
         margin: 0;
         padding: 0;
@@ -40,8 +43,16 @@
         color: var(--color-accent);
     }
 
-    &__name {
+    // .heading w selektorze celowo — jak w page-header. Gdy blok stoi
+    // pierwszy, nazwy kart są h2, a h2.heading (0,1,1) przebijało
+    // samo &__name (0,1,0) i karta dostawała rozmiar nagłówka sekcji.
+    &__name.heading {
         margin: 0;
+        font-size: var(--text-h3);
+        font-weight: var(--weight-medium);
+        letter-spacing: normal;
+        // Długie nazwy poradni nie mogą rozpychać karty przy 320 px.
+        overflow-wrap: anywhere;
     }
 
     &__bullets {

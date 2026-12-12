@@ -17,11 +17,28 @@
         max-width: 48rem;
     }
 
+    // Przy align-items: flex-start treść ma szerokość najdłuższego słowa.
+    // „Ginekologiczna" w nagłówku przy 320 px z „Tekst mocno powiększony"
+    // albo odstępami z WCAG 1.4.12 wychodziła poza ekran — słowo, które
+    // się nie mieści, może się złamać.
+    &__content {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    @media (max-width: 47.9375rem) {
+        &__inner {
+            padding: var(--space-m);
+        }
+    }
+
     // Wariant granatowy: ten sam układ, odwrócone kolory. Przycisk
     // robi się biały, bo bordo na granacie ma 1,6:1 i znika.
     &--navy &__inner {
         background: var(--color-navy);
         color: #fff;
+        // Bordowy obrys fokusu ginie na granacie (1,2:1), biały ma 13,1:1.
+        --color-focus: #fff;
     }
 
     &--navy &__lead {

@@ -16,12 +16,17 @@
             <div class="faq__list">
                 @foreach ($items as $item)
                     <details class="faq__item">
-                        {{-- Pytanie jest nagłówkiem wewnątrz <summary>:
-                             dzięki temu trafia do nawigacji czytnika ekranu
-                             po nagłówkach, a <details> nadal obsługuje
-                             Tab, Enter i Spację bez JavaScriptu. --}}
+                        {{-- W <summary> celowo zwykły tekst, a nie nagłówek.
+                             <summary> jest dla czytnika ekranu przyciskiem,
+                             a zawartość przycisku traci własną rolę: część
+                             czytników (np. Firefox z NVDA) gubiła wtedy
+                             nagłówek albo zapowiadała go zamiast przycisku
+                             „zwinięty/rozwinięty". Pewna rola i stan przycisku
+                             są ważniejsze niż skok do pytania klawiszem H.
+                             Do bloku nadal prowadzi nagłówek sekcji, a pytania
+                             są osiągalne nawigacją po przyciskach. --}}
                         <summary class="faq__question">
-                            <x-ui.heading :level="$questionLevel" class="faq__question-text">{{ $item['question'] }}</x-ui.heading>
+                            <span class="faq__question-text">{{ $item['question'] }}</span>
                         </summary>
 
                         @if ($item['answer'])

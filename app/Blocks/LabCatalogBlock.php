@@ -53,6 +53,11 @@ final class LabCatalogBlock extends Block
         return 1;
     }
 
+    public function fixedAnchor(): ?string
+    {
+        return 'badania';
+    }
+
     public function schema(): array
     {
         return [

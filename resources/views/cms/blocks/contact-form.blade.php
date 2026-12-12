@@ -21,14 +21,43 @@
         @endif
 
         @if ($sent)
-            <p class="contact-form__success" role="status">{{ $successMessage }}</p>
+            {{-- Komunikat pojawia się po przeładowaniu strony, a region
+                 role="status" obecny od wczytania nie zawsze jest odczytywany.
+                 Kontroler przekierowuje wprost na #formularz-wynik, więc
+                 przeglądarka przewija do komunikatu i przenosi na niego
+                 fokus (dzięki tabindex="-1"), a czytnik ekranu go odczytuje. --}}
+            <p
+                class="contact-form__success"
+                id="{{ ContactFormBlock::RESULT_ANCHOR }}"
+                role="status"
+                tabindex="-1"
+            >{{ $successMessage }}</p>
         @else
             @if ($errors->any())
-                <div class="contact-form__errors" role="alert">
+                @php
+                    // Pola widoczne dla człowieka. Błąd pułapki albo znacznika
+                    // czasu nie ma do czego prowadzić, więc zostaje samym tekstem.
+                    $fieldIds = [
+                        'name' => 'contact-name',
+                        'email' => 'contact-email',
+                        'phone' => 'contact-phone',
+                        'message' => 'contact-message',
+                    ];
+                @endphp
+
+                <div class="contact-form__errors" role="alert" tabindex="-1" autofocus>
                     <p>Nie udało się wysłać wiadomości. Popraw zaznaczone pola:</p>
                     <ul>
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
+                        @foreach ($errors->getMessages() as $field => $messages)
+                            @foreach ($messages as $error)
+                                <li>
+                                    @isset($fieldIds[$field])
+                                        <a href="#{{ $fieldIds[$field] }}">{{ $error }}</a>
+                                    @else
+                                        {{ $error }}
+                                    @endisset
+                                </li>
+                            @endforeach
                         @endforeach
                     </ul>
                 </div>
@@ -49,6 +78,11 @@
                 </div>
 
                 <input type="hidden" name="form_started_at" value="{{ Crypt::encryptString((string) now()->getTimestamp()) }}">
+
+                {{-- Gwiazdka przy etykietach jest ukryta przed czytnikiem
+                     (pole i tak ma required), ale widzący muszą wiedzieć,
+                     co znaczy. --}}
+                <p class="contact-form__required-note">Pola oznaczone gwiazdką (*) są wymagane.</p>
 
                 <div class="contact-form__field">
                     <label for="contact-name">Imię i nazwisko <span aria-hidden="true">*</span></label>
@@ -111,7 +145,30 @@
                     @enderror
                 </div>
 
-                <button type="submit" class="btn btn--primary">{{ $buttonLabel }}</button>
+                {{-- Klauzula informacyjna RODO. Powiązana z przyciskiem przez
+                     aria-describedby, żeby czytnik ekranu powiedział ją tuż
+                     przed wysłaniem, a nie tylko przy czytaniu całej strony. --}}
+                @if ($privacyNote !== '' || $privacyLink)
+                    <p class="contact-form__privacy" id="contact-privacy">
+                        {{ $privacyNote }}
+
+                        @if ($privacyLink)
+                            <a
+                                href="{{ $privacyLink->href }}"
+                                @if ($privacyLink->target())
+                                    target="{{ $privacyLink->target() }}"
+                                    rel="{{ $privacyLink->rel() }}"
+                                @endif
+                            >{{ $privacyLink->label }}<x-ui.new-tab-hint :target="$privacyLink->target()" /></a>
+                        @endif
+                    </p>
+                @endif
+
+                <button
+                    type="submit"
+                    class="btn btn--primary"
+                    @if ($privacyNote !== '' || $privacyLink) aria-describedby="contact-privacy" @endif
+                >{{ $buttonLabel }}</button>
             </form>
         @endif
     </div>

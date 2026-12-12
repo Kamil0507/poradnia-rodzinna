@@ -34,7 +34,7 @@ final class ContactFormController extends Controller
         $this->notifyRecipient($submission, $page);
 
         return redirect()
-            ->to($page->url().'#'.ContactFormBlock::ANCHOR)
+            ->to($page->url().'#'.ContactFormBlock::RESULT_ANCHOR)
             ->with('cms.contact.sent', true);
     }
 

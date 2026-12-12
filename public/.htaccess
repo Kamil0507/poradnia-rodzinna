@@ -25,10 +25,20 @@
     RewriteCond %{HTTP:x-xsrf-token} .
     RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 
-    # Redirect Trailing Slashes If Not A Folder...
+    # Adres ze slashem na koncu (/kontakt/) -> ten sam adres bez slasha.
+    #
+    # Cel budujemy z THE_REQUEST, czyli z pierwotnego wiersza zadania,
+    # a nie z REQUEST_URI. Na lh.pl glowny .htaccess przepisuje wczesniej
+    # ruch na /public/..., wiec REQUEST_URI ma juz ten przedrostek
+    # i przekierowanie trafialoby na /public/kontakt -> 404. Dotyczy to
+    # m.in. wszystkich adresow ze starego WordPressa, ktore koncza sie /.
+    #
+    # Query string dokleja Apache sam (cel nie zawiera "?"). NE, bo
+    # THE_REQUEST jest juz zakodowany - bez tego %C3%B3 zamienialoby
+    # sie w %25C3%25B3. Sam "/" nie lapie sie na wzorzec.
     RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteCond %{REQUEST_URI} (.+)/$
-    RewriteRule ^ %1 [L,R=301]
+    RewriteCond %{THE_REQUEST} \s(/[^?\s]*?)/+[\s?]
+    RewriteRule ^ %1 [L,R=301,NE]
 
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d

@@ -80,6 +80,47 @@ class SiteMapPageSeeder extends Seeder
                     'title' => 'Dostępność',
                 ],
             ],
+            // Model stron jest płaski, więc hierarchię wskazujemy wprost —
+            // po identyfikatorach, żeby zmiana sluga jej nie rozsypała.
+            'attach' => array_values(array_filter([
+                $this->attach(SpecialistClinicsPageSeeder::SLUG, [
+                    'poradnia-kardiologiczna',
+                    'poradnia-chorob-metabolicznych',
+                    'poradnia-endokrynologiczna',
+                    'poradnia-neurologiczna',
+                    'poradnia-reumatologiczna',
+                    'poradnia-ginekologiczna',
+                    'poradnia-chorob-pluc',
+                    'poradnia-logopedyczna',
+                    'poradnia-medycyny-sportowej',
+                ]),
+                $this->attach(PatientInfoPageSeeder::SLUG, [UltrasoundPrepPageSeeder::SLUG]),
+            ])),
+            'rest' => true,
         ]);
+    }
+
+    /**
+     * Przypięcie w formacie bloku albo null, gdy strony nadrzędnej nie ma.
+     *
+     * @param  array<int, string>  $slugs
+     * @return array{parent: int, pages: array<int, int>}|null
+     */
+    private function attach(string $parentSlug, array $slugs): ?array
+    {
+        $ids = Page::query()->whereIn('slug', [$parentSlug, ...$slugs])->pluck('id', 'slug');
+
+        if (! $ids->has($parentSlug)) {
+            return null;
+        }
+
+        return [
+            'parent' => (int) $ids[$parentSlug],
+            'pages' => collect($slugs)
+                ->filter(fn (string $slug): bool => $ids->has($slug))
+                ->map(fn (string $slug): int => (int) $ids[$slug])
+                ->values()
+                ->all(),
+        ];
     }
 }

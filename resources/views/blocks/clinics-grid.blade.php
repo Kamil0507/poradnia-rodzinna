@@ -31,6 +31,7 @@
                         >
                             <x-ui.icon :name="$item['icon']->value" class="clinics__icon" />
                             <span class="clinics__name">{{ $item['link']->label }}</span>
+                            <x-ui.new-tab-hint :target="$item['link']->target()" />
                         </a>
                     </li>
                 @endforeach

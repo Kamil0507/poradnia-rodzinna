@@ -13,8 +13,10 @@
                 Lista uporządkowana, bo kolejność jest tu treścią, a nie
                 dekoracją. Numer rysuje CSS z licznika listy — redakcja
                 przestawia kroki przeciąganiem i numeracja idzie za nimi.
+                role="list" przywraca semantykę, którą Safari zdejmuje
+                z listy bez punktorów — tak samo w pozostałych blokach.
             --}}
-            <ol class="steps__list">
+            <ol class="steps__list" role="list">
                 @foreach ($items as $item)
                     <li class="steps__item">
                         <x-ui.heading :level="$stepLevel" class="steps__name">{{ $item['title'] }}</x-ui.heading>

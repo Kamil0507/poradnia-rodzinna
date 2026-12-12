@@ -16,7 +16,9 @@
              dla odwiedzającego, a o tym, czy sama fotografia ma być
              zapowiadana, decyduje flaga „obraz dekoracyjny" w panelu. --}}
         <div class="hero__media">
-            <x-ui.image :image="$image" sizes="100vw" class="hero__image" />
+            {{-- Zdjęcie hero to największy element pierwszego ekranu (LCP),
+                 więc pobiera się od razu i przed resztą obrazów. --}}
+            <x-ui.image :image="$image" sizes="100vw" loading="eager" fetchpriority="high" class="hero__image" />
 
             @if ($imageCaption !== '')
                 <p class="hero__caption">{{ $imageCaption }}</p>
@@ -47,7 +49,9 @@
                 </p>
             @endif
 
-            @if ($phoneNote !== '')
+            @if ($phoneNoteNumber)
+                <p class="hero__note">{{ $phoneNoteNumber->before }}<a href="{{ $phoneNoteNumber->href() }}">{{ $phoneNoteNumber->number }}</a>{{ $phoneNoteNumber->after }}</p>
+            @elseif ($phoneNote !== '')
                 <p class="hero__note">{{ $phoneNote }}</p>
             @endif
         </div>

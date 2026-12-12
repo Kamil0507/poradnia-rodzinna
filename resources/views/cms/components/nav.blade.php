@@ -16,7 +16,7 @@
                             target="{{ $item->target() }}"
                             rel="{{ $item->rel() }}"
                         @endif
-                    >{{ $item->label }}</a>
+                    >{{ $item->label }}<x-ui.new-tab-hint :target="$item->target()" /></a>
 
                     @if ($item->hasChildren())
                         <ul class="nav__sublist">
@@ -30,7 +30,7 @@
                                             target="{{ $child->target() }}"
                                             rel="{{ $child->rel() }}"
                                         @endif
-                                    >{{ $child->label }}</a>
+                                    >{{ $child->label }}<x-ui.new-tab-hint :target="$child->target()" /></a>
                                 </li>
                             @endforeach
                         </ul>

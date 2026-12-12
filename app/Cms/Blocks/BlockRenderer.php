@@ -25,6 +25,7 @@ final class BlockRenderer
         private readonly ViewFactory $views,
         private readonly LinkResolver $links,
         private readonly MediaResolver $media,
+        private readonly BlockAnchor $anchors,
     ) {}
 
     /**
@@ -41,9 +42,10 @@ final class BlockRenderer
             ->values();
 
         $total = $items->count();
+        $usedAnchors = [];
 
         return $items
-            ->map(function (array $item, int $index) use ($total, $page): RenderedBlock {
+            ->map(function (array $item, int $index) use ($total, $page, &$usedAnchors): RenderedBlock {
                 $definition = $this->registry->get($item['type']);
 
                 $data = new BlockData(
@@ -64,9 +66,37 @@ final class BlockRenderer
                         'headingId' => $context->headingId(),
                     ],
                     schema: $definition->schemaOrg($data, $context),
+                    anchor: $this->anchorFor($definition, $item, $usedAnchors),
                 );
             })
             ->values();
+    }
+
+    /**
+     * Kotwica wpisana przez redakcję, o ile wolno jej użyć.
+     *
+     * Panel waliduje to samo, ale JSON strony da się zmienić z pominięciem
+     * panelu, a zła wartość trafiłaby prosto do atrybutu id. Druga sekcja
+     * z tą samą kotwicą jej nie dostaje — powtórzony identyfikator rozstraja
+     * każde powiązanie, bo przeglądarka bierze pod uwagę tylko pierwszy.
+     *
+     * @param  array<string, mixed>  $item
+     * @param  array<string, true>  $usedAnchors
+     */
+    private function anchorFor(Block $definition, array $item, array &$usedAnchors): ?string
+    {
+        $anchor = $item['data'][BlockAnchor::FIELD] ?? null;
+
+        if ($definition->fixedAnchor() !== null
+            || ! is_string($anchor)
+            || isset($usedAnchors[$anchor])
+            || ! $this->anchors->isUsable($anchor)) {
+            return null;
+        }
+
+        $usedAnchors[$anchor] = true;
+
+        return $anchor;
     }
 
     /**

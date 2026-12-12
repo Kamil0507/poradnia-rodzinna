@@ -84,6 +84,17 @@ abstract class Block
         return null;
     }
 
+    /**
+     * Identyfikator sekcji wpisany na stałe w widoku bloku albo null.
+     *
+     * Prowadzą do niego menu i przyciski (#kroki, #formularz), więc ma
+     * pierwszeństwo przed kotwicą wpisaną przez redakcję — patrz BlockAnchor.
+     */
+    public function fixedAnchor(): ?string
+    {
+        return null;
+    }
+
     /** Etykieta konkretnej instancji w zwiniętym bloku (np. treść nagłówka). */
     public function itemLabel(array $state): ?string
     {
@@ -136,7 +147,12 @@ abstract class Block
                     ? $this->label().' · '.$item
                     : $this->label();
             })
-            ->schema($this->schema());
+            // Kotwica jest wspólna dla wszystkich bloków, więc dokładamy ją
+            // tutaj, a nie w schema() każdego z osobna.
+            ->schema([
+                ...$this->schema(),
+                app(BlockAnchor::class)->field($this),
+            ]);
 
         if ($icon = $this->icon()) {
             $block->icon($icon);

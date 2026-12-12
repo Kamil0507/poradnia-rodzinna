@@ -5,6 +5,7 @@
 
     &__card {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: var(--space-l);
         padding: var(--space-l);
         // Bez tego element siatki nie zwęża się poniżej swojej
@@ -22,12 +23,14 @@
 
     &__list {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: var(--space-m);
         margin: 0 0 var(--space-l);
     }
 
     &__row {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: 0.25rem;
     }
 
@@ -72,6 +75,7 @@
 
     &__map {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: var(--space-s);
         align-content: start;
     }
@@ -102,7 +106,7 @@
 
     @media (min-width: 64rem) {
         &__card {
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             align-items: start;
             padding: var(--space-xl);
         }

@@ -22,6 +22,7 @@ final class SeoBuilder
     public function __construct(
         private readonly MediaResolver $media,
         private readonly SettingsRepository $settings,
+        private readonly SearchIndexing $indexing,
     ) {}
 
     public function forPage(Page $page, bool $noindex = false): SeoData
@@ -46,6 +47,11 @@ final class SeoBuilder
 
     private function robots(Page $page, bool $noindex): string
     {
+        // Wyłączone indeksowanie serwisu nadpisuje ustawienia strony.
+        if (! $this->indexing->allowed()) {
+            return SearchIndexing::NOINDEX;
+        }
+
         // Podgląd szkicu nigdy nie trafia do wyszukiwarki, niezależnie
         // od tego, co ustawiono na stronie.
         $index = (! $noindex && $page->robots_index) ? 'index' : 'noindex';

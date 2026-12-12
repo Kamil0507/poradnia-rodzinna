@@ -137,10 +137,10 @@ final class StructuredDataTest extends TestCase
         // <details> działa z klawiatury i czytnikiem bez JavaScriptu.
         $this->assertStringContainsString('<details class="faq__item">', $html);
 
-        // Arkusz systemu projektu: tytuł panelu jest nagłówkiem, żeby
-        // trafiał do nawigacji czytnika ekranu po nagłówkach.
+        // Pytanie jest zwykłym tekstem przycisku <summary>. Nagłówek w środku
+        // tracił rolę albo zagłuszał stan „zwinięty/rozwinięty" w części czytników ekranu.
         $this->assertMatchesRegularExpression(
-            '#<summary[^>]*>\s*<h2[^>]*>Czy przyjmujecie dzieci\?</h2>\s*</summary>#',
+            '#<summary[^>]*>\s*<span[^>]*>Czy przyjmujecie dzieci\?</span>\s*</summary>#',
             $html,
         );
     }

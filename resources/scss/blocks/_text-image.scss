@@ -6,6 +6,7 @@
 
     &__inner {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: var(--space-l);
         align-items: center;
     }
@@ -47,7 +48,7 @@
 
     @media (min-width: 48rem) {
         &__inner {
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
         // Jedyna różnica między wariantami: po której stronie jest zdjęcie.

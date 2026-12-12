@@ -5,6 +5,7 @@
 
     &__card {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: var(--space-l);
         padding: var(--space-l);
         border: 1px solid var(--color-divider);
@@ -68,7 +69,7 @@
 
     @media (min-width: 64rem) {
         &__card {
-            grid-template-columns: 1.6fr 1fr;
+            grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
             align-items: center;
         }
     }

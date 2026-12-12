@@ -81,7 +81,8 @@ final class InfoStripBlock extends Block
 
                     TextInput::make('highlight')
                         ->label('Wyróżniona treść')
-                        ->helperText('Numer telefonu albo godziny. Opcjonalne.')
+                        ->helperText('Numer telefonu albo godziny. Opcjonalne. Numer telefonu '
+                            .'sam staje się odnośnikiem do zadzwonienia.')
                         ->maxLength(60),
 
                     Textarea::make('text')
@@ -104,6 +105,7 @@ final class InfoStripBlock extends Block
                     'icon' => $item->enum('icon', Icon::class, Icon::Phone),
                     'title' => $item->string('title'),
                     'highlight' => $item->string('highlight'),
+                    'highlightPhone' => PhoneNumber::find($item->string('highlight')),
                     'text' => $item->string('text'),
                     'link' => $item->link('link'),
                 ])

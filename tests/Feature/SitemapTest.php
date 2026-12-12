@@ -48,19 +48,36 @@ final class SitemapTest extends TestCase
         $this->assertCount(1, $document->url);
     }
 
-    public function test_robots_na_srodowisku_nieprodukcyjnym_blokuje_wszystko(): void
+    public function test_robots_na_srodowisku_nieprodukcyjnym_blokuje_wszystko_mimo_wlaczonego_indeksowania(): void
     {
+        config(['cms.search_indexing' => true]);
+
         $response = $this->get('/robots.txt');
 
         $response->assertOk();
         $response->assertHeader('Content-Type', 'text/plain; charset=UTF-8');
-        $response->assertSee('Disallow: /');
+        $this->assertStringContainsString("User-agent: *\nDisallow: /\n", $response->getContent());
         $response->assertDontSee('Sitemap:');
     }
 
-    public function test_robots_na_produkcji_wskazuje_sitemape_i_chroni_panel(): void
+    public function test_robots_na_produkcji_bez_wlaczonego_indeksowania_pozwala_pobrac_strony_z_noindex(): void
     {
         $this->app->detectEnvironment(fn (): string => 'production');
+        config(['cms.search_indexing' => false]);
+
+        $response = $this->get('/robots.txt');
+
+        // Robot musi pobrać stronę, żeby zobaczyć noindex i usunąć ją z wyników.
+        $response->assertOk();
+        $this->assertStringContainsString("User-agent: *\nDisallow:\n", $response->getContent());
+        $response->assertDontSee('Disallow: /');
+        $response->assertDontSee('Sitemap:');
+    }
+
+    public function test_robots_na_produkcji_z_wlaczonym_indeksowaniem_wskazuje_sitemape_i_chroni_panel(): void
+    {
+        $this->app->detectEnvironment(fn (): string => 'production');
+        config(['cms.search_indexing' => true, 'app.url' => url('/')]);
 
         $content = $this->get('/robots.txt')->assertOk()->getContent();
 

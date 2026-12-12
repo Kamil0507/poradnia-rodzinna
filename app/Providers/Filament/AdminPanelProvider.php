@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Widgets\GettingStarted;
+use App\Http\Middleware\BlockSearchIndexing;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -73,6 +74,8 @@ class AdminPanelProvider extends PanelProvider
                 fn (): string => view('cms::filament.block-previews')->render(),
             )
             ->middleware([
+                // Panel nie należy do grupy web, a robots.txt go nie blokuje.
+                BlockSearchIndexing::class,
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,

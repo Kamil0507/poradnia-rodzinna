@@ -18,6 +18,10 @@ use Symfony\Component\HttpFoundation\Response;
  *    adresu, który znów działa, nie zabiera go użytkownikom),
  *  - normalny ruch nie płaci za dodatkowe zapytanie do bazy,
  *  - łapiemy zarówno trasy niedopasowane, jak i 404 z kontrolera.
+ *
+ * Trasy niedopasowane trafiają tu dzięki Route::fallback w routes/web.php.
+ * Middleware grupy web uruchamia się tylko dla dopasowanej trasy, więc
+ * bez niej np. /category/bez-kategorii kończyło się 404 przed tym kodem.
  */
 final class HandleRedirects
 {

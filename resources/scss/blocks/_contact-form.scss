@@ -12,11 +12,13 @@
 
     &__form {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: var(--space-m);
     }
 
     &__field {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: 0.375rem;
 
         label {
@@ -36,7 +38,7 @@
 
         input[aria-invalid='true'],
         textarea[aria-invalid='true'] {
-            border-color: #b3261e;
+            border-color: var(--color-error);
         }
     }
 
@@ -47,15 +49,15 @@
 
     &__error {
         margin: 0;
-        color: #b3261e;
+        color: var(--color-error);
         font-size: 0.875rem;
     }
 
     &__errors {
         margin-bottom: var(--space-m);
         padding: var(--space-s) var(--space-m);
-        border-left: 4px solid #b3261e;
-        background: #fdecea;
+        border-left: 4px solid var(--color-error);
+        background: var(--color-error-bg);
 
         p {
             margin: 0 0 0.25rem;
@@ -70,8 +72,8 @@
 
     &__success {
         padding: var(--space-m);
-        border-left: 4px solid #0f7a5a;
-        background: #e8f5f0;
+        border-left: 4px solid var(--color-success);
+        background: var(--color-success-bg);
     }
 
     // Pułapka na boty: niewidoczna, ale nie przez display:none —

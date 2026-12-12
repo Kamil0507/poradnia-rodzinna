@@ -20,6 +20,7 @@
 
     &__list {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: var(--space-s);
         margin: 0;
         padding: 0;
@@ -54,19 +55,23 @@
         color: var(--color-accent);
     }
 
+    // min-width: 0, bo nazwa jest elementem flex i bez tego nie zwęża
+    // się poniżej najdłuższego słowa — „Endokrynologiczna" przy 320 px
+    // z powiększonym tekstem wystawała poza kartę (WCAG 1.4.10).
     &__name {
+        min-width: 0;
         font-weight: var(--weight-medium);
     }
 
     @media (min-width: 48rem) {
         &__list {
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 
     @media (min-width: 64rem) {
         &__list {
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
         }
     }
 }

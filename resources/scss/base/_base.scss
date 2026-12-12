@@ -12,6 +12,11 @@ body {
     line-height: var(--line-base);
     color: var(--color-text);
     background: var(--color-bg);
+    // Siatka bezpieczeństwa dla reflow: słowo dłuższe niż dostępne
+    // miejsce (długi adres e-mail, „międzymiesiączkowe" przy powiększonym
+    // tekście i odstępach z WCAG 1.4.12) łamie się, zamiast wypychać
+    // stronę w bok. Słów, które się mieszczą, to nie dotyczy.
+    overflow-wrap: break-word;
 }
 
 // Atrybut hidden ma wygrywać z display z komponentu. Dotyczy kontrolek,
@@ -50,8 +55,9 @@ img {
     }
 }
 
+// Kolor z tokenu, bo zależy od tła sekcji — patrz --color-focus.
 :focus-visible {
-    outline: 3px solid var(--color-accent);
+    outline: 3px solid var(--color-focus);
     outline-offset: 2px;
 }
 

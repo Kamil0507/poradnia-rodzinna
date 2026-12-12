@@ -165,6 +165,10 @@
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--color-accent);
+    // Wersaliki z rozstrzeleniem: „SPECJALISTYCZNE" przy 320 px
+    // i powiększonym tekście nie mieści się w linii (WCAG 1.4.10).
+    max-width: 100%;
+    overflow-wrap: anywhere;
 
     &::before {
         content: '';
