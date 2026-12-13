@@ -12,13 +12,15 @@
     aria-describedby i aria-invalid, a nad formularzem jest podsumowanie
     błędów z role="alert" — czytnik ekranu ogłosi je od razu po powrocie.
 --}}
-<section class="contact-form" id="{{ $anchor }}" aria-labelledby="{{ $headingId }}">
+<section class="section contact-form" id="{{ $anchor }}" aria-labelledby="{{ $headingId }}">
     <div class="container contact-form__inner">
-        <x-ui.heading :level="$level" :id="$headingId" class="contact-form__heading">{{ $heading }}</x-ui.heading>
+        <div class="section-head">
+            <x-ui.heading :level="$level" :id="$headingId" class="contact-form__heading">{{ $heading }}</x-ui.heading>
 
-        @if ($lead !== '')
-            <p class="contact-form__lead">{{ $lead }}</p>
-        @endif
+            @if ($lead !== '')
+                <p class="section-head__lead contact-form__lead">{{ $lead }}</p>
+            @endif
+        </div>
 
         @if ($sent)
             {{-- Komunikat pojawia się po przeładowaniu strony, a region
@@ -168,7 +170,7 @@
                     type="submit"
                     class="btn btn--primary"
                     @if ($privacyNote !== '' || $privacyLink) aria-describedby="contact-privacy" @endif
-                >{{ $buttonLabel }}</button>
+                ><span class="btn__label">{{ $buttonLabel }}</span></button>
             </form>
         @endif
     </div>

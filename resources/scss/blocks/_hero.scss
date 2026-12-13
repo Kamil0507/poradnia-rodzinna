@@ -155,32 +155,29 @@
 // Nadtytuł sekcji: wersaliki w bordo, poprzedzone krótką kreską.
 // Kreska jest pseudoelementem, więc nie ma jej w treści i czytnik
 // ekranu nie próbuje jej odczytać.
+//
+// display: block, a nie inline-flex: w inline-flex goły tekst był
+// anonimowym elementem o minimum = najdłuższe słowo, więc długi ciąg
+// (e-mail, URL) wystawał także powyżej 22 rem. W bloku break-word
+// łamie go normalnie. Kreska jest elementem liniowo-blokowym.
 .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.75rem;
+    display: block;
     margin: 0;
     font-size: var(--text-eyebrow);
     font-weight: 700;
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--color-accent);
-    // Wersaliki z rozstrzeleniem: „SPECJALISTYCZNE" przy 320 px
-    // i powiększonym tekście nie mieści się w linii (WCAG 1.4.10).
-    // anywhere tylko na bardzo wąskim ekranie: element jest inline-flex,
-    // a anywhere zmniejsza jego minimalną szerokość — na desktopie
-    // pozwoliłoby ścisnąć nadtytuł i łamać go w środku słowa.
     max-width: 100%;
-
-    @media (max-width: 22rem) {
-        overflow-wrap: anywhere;
-    }
+    overflow-wrap: break-word;
 
     &::before {
         content: '';
-        flex: 0 0 auto;
+        display: inline-block;
         width: 1.75rem;
         height: 1.5px;
+        margin-right: 0.75rem;
+        vertical-align: middle;
         background: currentcolor;
     }
 }

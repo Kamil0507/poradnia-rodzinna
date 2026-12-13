@@ -74,12 +74,19 @@
             gap: var(--space-l);
         }
 
-        // Przycisk nie oddaje miejsca tekstowi obok: „Zadzwoń: 84 664 22 49”
-        // łamało się w środku numeru („22 / 49”). Obok jest dość miejsca na
-        // pełny wiersz, a nagłówek i wstęp zawijają się zamiast niego.
+        // Kolumna tekstu ma minimum, poniżej którego przycisk jej nie
+        // ściśnie — inaczej długi napis przycisku łamał nagłówek co słowo.
+        &__content {
+            flex: 1 1 20rem;
+            min-width: min(100%, 20rem);
+        }
+
+        // Przycisk zawija napis po przekroczeniu 22rem. Numer telefonu
+        // zostaje w jednej linii, bo CtaBlock skleja go twardymi spacjami
+        // („22 / 49” łamało się w środku numeru).
         &__button {
-            flex: 0 0 auto;
-            white-space: nowrap;
+            flex: 0 1 auto;
+            max-width: 22rem;
         }
     }
 }

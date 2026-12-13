@@ -1,14 +1,27 @@
 // Tekst + zdjęcie. Makieta A2: zdjęcie z zaokrąglonymi rogami obok treści,
 // lista wypunktowana ze znacznikami w kolorze marki.
 
+// Odstęp sekcji z prymitywu .section. Nagłówek i treść stoją w kolumnie
+// obok zdjęcia, więc odstęp nagłówek → tekst to --lead-gap, a tekst ma
+// czytelną długość wiersza (--measure).
 .text-image {
-    padding-block: var(--space-section) 0;
-
     &__inner {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
         gap: var(--space-l);
         align-items: center;
+    }
+
+    &__content {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--lead-gap);
+        min-width: 0;
+        max-inline-size: var(--measure);
+    }
+
+    &__heading.heading {
+        margin: 0;
     }
 
     &__text {

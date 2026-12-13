@@ -1,17 +1,12 @@
 // Laboratorium partnera.
 
+// Odstęp sekcji i karta (.card--lg) pochodzą z prymitywów; tu tylko
+// siatka treść + godziny pobrań.
 .lab {
-    padding-block: var(--space-section) 0;
-
     &__card {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
         gap: var(--space-l);
-        // Token zamiast stałych 48 px: przy 320 px zostawało ok. 170 px
-        // na treść i „Laboratorium" łamało się w nagłówku.
-        padding: var(--card-padding-lg);
-        border: var(--card-border);
-        border-radius: var(--card-radius);
     }
 
     &__logo {
@@ -24,7 +19,7 @@
     &__text {
         margin: 0 0 var(--space-m);
         color: var(--color-muted);
-        max-width: 38rem;
+        max-inline-size: var(--measure);
     }
 
     &__links {
@@ -34,7 +29,13 @@
         margin: 0;
     }
 
+    // Element flexa z tekstem: min-width: 0 i break-word, żeby ciąg
+    // dłuższy niż ekran złamał się w linku zamiast go wypchnąć. Linki
+    // stoją w zawijanym rzędzie, więc zwykłe słowa się nie łamią.
     &__link {
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: break-word;
         color: var(--color-accent);
     }
 

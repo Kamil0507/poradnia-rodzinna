@@ -16,13 +16,15 @@
         // między kafelkami i rysuje jasnoszare linie podziału.
         background: var(--color-divider);
         border: 1px solid var(--color-divider);
-        border-radius: var(--radius-lg);
+        border-radius: var(--card-radius);
         box-shadow: var(--shadow-card);
         overflow: hidden;
     }
 
+    // Pasek nachodzi na hero i nie ma nagłówka sekcji, więc nie używa
+    // .section ani .card — tylko ich tokenów (padding, promień).
     &__item {
-        padding: var(--space-m);
+        padding: var(--card-padding);
         background: var(--color-card);
     }
 
@@ -53,6 +55,8 @@
 
     &__link {
         display: inline-block;
+        max-width: 100%;
+        overflow-wrap: break-word;
         margin-top: var(--space-s);
         font-size: var(--text-small);
         color: var(--color-accent);

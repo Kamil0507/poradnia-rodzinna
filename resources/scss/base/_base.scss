@@ -30,6 +30,15 @@ p {
     text-wrap: pretty;
 }
 
+// break-word na elementach tekstowych: łamie WYŁĄCZNIE ciąg dłuższy niż
+// całe pole (URL, e-mail, 64-znakowe złożenie z podglądu stresowego)
+// i nie zmienia minimalnej szerokości, więc nie ściska kolumn ani
+// przycisków. Słowa łamały się kiedyś na desktopie nie przez tę regułę,
+// tylko przez kontenery, które mogły się skurczyć poniżej słowa
+// (min-width: 0, minmax(0, …), overflow-wrap: anywhere) — system układu
+// już na to nie pozwala (kolumny z minimum dobranym do treści).
+:where(h1, h2, h3, h4, p, li, dt, dd, address, figcaption, label, td, th),
+.heading,
 a[href^='mailto:'],
 a[href^='http'] {
     overflow-wrap: break-word;

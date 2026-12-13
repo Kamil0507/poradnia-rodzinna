@@ -78,9 +78,18 @@ h4.heading {
 .section-head {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    justify-items: start;
+    // Bez justify-items: start — przy nim element miał szerokość „do treści",
+    // a jej minimum to najdłuższe słowo, więc długi ciąg wystawał z kolumny.
     gap: var(--lead-gap);
     margin-block-end: var(--section-head-gap);
+
+    // Elementy siatki z tekstem: min-width: 0, żeby ciąg dłuższy niż
+    // kolumna (URL, 64-znakowe złożenie) złamał się w niej, a nie wypchnął
+    // nagłówka poza ekran. Zwykłe słowa w kolumnie tej szerokości się
+    // mieszczą, więc niczego nie łamie.
+    > * {
+        min-width: 0;
+    }
 
     > .eyebrow {
         margin: 0 0 calc(var(--eyebrow-gap) - var(--lead-gap));
@@ -106,9 +115,18 @@ h4.heading {
 
         > :first-child {
             display: grid;
+            // Jawna kolumna: niejawna „auto" miałaby szerokość najdłuższego
+            // słowa i długi ciąg wypychałby nagłówek poza ekran.
+            grid-template-columns: minmax(0, 1fr);
             gap: var(--lead-gap);
             flex: 1 1 var(--measure-narrow);
+            min-width: 0;
             max-inline-size: var(--measure);
+
+            > .heading,
+            > .eyebrow {
+                margin: 0;
+            }
         }
     }
 }
@@ -135,6 +153,10 @@ h4.heading {
     }
 }
 
+.card--sm {
+    border-radius: var(--card-radius-sm);
+}
+
 .card--lg {
     padding: var(--card-padding-lg);
 }
@@ -154,7 +176,10 @@ h4.heading {
     color: inherit;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
-    &:hover {
+    // Klawiatura dostaje to samo wyróżnienie ramki co mysz (obok
+    // globalnego obrysu :focus-visible).
+    &:hover,
+    &:focus-visible {
         border-color: var(--color-accent);
         box-shadow: var(--shadow-card);
     }
@@ -181,6 +206,39 @@ h4.heading {
     > :not(svg, .icon) {
         min-width: 0;
         margin: 0;
+    }
+}
+
+// Siatka kart bez sierot. Liczba kolumn zależy od liczby kart — ten sam
+// wzorzec co ListCardsBlock::columns() u list-cards, ale liczony w CSS
+// (:has), więc działa dla każdego bloku bez kodu PHP:
+//   1 karta → pełna szerokość, 2 → 2, 3 → 3, 4 → 2 × 2, 5 i więcej → 3,
+//   a gdy n > 4 i n % 3 == 1 (7, 10…) → 4, żeby nie zostawał samotny kafel.
+// Telefon: jedna kolumna. Tablet (48 rem): dwie, chyba że karta jest jedna.
+.grid-balanced {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--card-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @media (min-width: 48rem) {
+        &:not(:has(> :only-child)) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (min-width: 64rem) {
+        &:has(> :nth-child(3)):not(:has(> :nth-child(4):last-child)) {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        // n > 4 i n % 3 == 1 (7, 10, 13…) — w trzech kolumnach ostatni
+        // kafel zostawałby sam. Cztery kolumny: 7 → 4 + 3, 10 → 4 + 4 + 2.
+        &:has(> :nth-child(7)):has(> :last-child:nth-child(3n + 1)) {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
     }
 }
 
@@ -225,8 +283,18 @@ h4.heading {
     max-width: 100%;
     overflow-wrap: break-word;
 
+    // Napis w <span> (x-ui.button i bloki z ikoną) może się zwęzić, więc
+    // break-word łamie ciąg dłuższy niż przycisk także powyżej 22 rem.
+    > span:not(.sr-only) {
+        min-width: 0;
+    }
+
+    // &[href] podnosi specyficzność ponad a[href^='http'] z base.
     @media (max-width: 22rem) {
-        overflow-wrap: anywhere;
+        &,
+        &[href] {
+            overflow-wrap: anywhere;
+        }
     }
 
     &--primary {

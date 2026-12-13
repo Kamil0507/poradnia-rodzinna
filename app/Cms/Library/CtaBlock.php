@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Cms\Library;
 
+use App\Blocks\PhoneNumber;
 use App\Cms\Blocks\Block;
 use App\Cms\Blocks\BlockContext;
 use App\Cms\Blocks\BlockData;
 use App\Cms\Fields\LinkField;
 use App\Cms\Library\Variants\PanelTone;
+use App\Cms\Support\LinkData;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\ToggleButtons;
@@ -74,9 +76,32 @@ class CtaBlock extends Block
         return [
             'heading' => $data->string('heading'),
             'lead' => $data->string('lead'),
-            'link' => $data->link('link'),
+            'link' => self::keepPhoneTogether($data->link('link')),
             'tone' => $data->enum('tone', PanelTone::class, PanelTone::Light),
             'level' => $context->headingLevel(),
         ];
+    }
+
+    /**
+     * Numer telefonu w napisie przycisku nie łamie się w środku.
+     *
+     * Spacje wewnątrz numeru zamieniamy na twarde (U+00A0): napis
+     * „Zadzwoń: 84 664 22 49” może zawinąć się przed numerem, ale nigdy
+     * w „22 / 49”. Reszta napisu zawija się normalnie, więc długi przycisk
+     * nie wychodzi poza ekran przy 320 px.
+     */
+    private static function keepPhoneTogether(?LinkData $link): ?LinkData
+    {
+        $phone = $link === null ? null : PhoneNumber::find($link->label);
+
+        if ($link === null || $phone === null) {
+            return $link;
+        }
+
+        return new LinkData(
+            label: $phone->before.str_replace(' ', "\u{00A0}", $phone->number).$phone->after,
+            href: $link->href,
+            newTab: $link->newTab,
+        );
     }
 }

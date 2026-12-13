@@ -1,12 +1,14 @@
 @php($anchor = App\Blocks\StepsBlock::ANCHOR)
 
-<section class="steps" id="{{ $anchor }}" aria-labelledby="{{ $headingId }}">
+<section class="section steps" id="{{ $anchor }}" aria-labelledby="{{ $headingId }}">
     <div class="container">
-        <x-ui.heading :level="$level" :id="$headingId" class="steps__heading">{{ $heading }}</x-ui.heading>
+        <div class="section-head">
+            <x-ui.heading :level="$level" :id="$headingId" class="steps__heading">{{ $heading }}</x-ui.heading>
 
-        @if ($lead !== '')
-            <p class="steps__lead">{{ $lead }}</p>
-        @endif
+            @if ($lead !== '')
+                <p class="section-head__lead steps__lead">{{ $lead }}</p>
+            @endif
+        </div>
 
         @if ($items->isNotEmpty())
             {{--
@@ -16,9 +18,9 @@
                 role="list" przywraca semantykę, którą Safari zdejmuje
                 z listy bez punktorów — tak samo w pozostałych blokach.
             --}}
-            <ol class="steps__list" role="list">
+            <ol class="grid-balanced steps__list" role="list">
                 @foreach ($items as $item)
-                    <li class="steps__item">
+                    <li class="card steps__item">
                         <x-ui.heading :level="$stepLevel" class="steps__name">{{ $item['title'] }}</x-ui.heading>
 
                         @if ($item['text'] !== '')

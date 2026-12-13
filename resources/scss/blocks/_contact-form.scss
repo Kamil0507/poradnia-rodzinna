@@ -1,16 +1,11 @@
+// Odstęp sekcji i nagłówek (.section, .section-head) z prymitywów.
 .contact-form {
-    padding-block: var(--section-space) 0;
 
     // Pełny kontener (jedna lewa krawędź z resztą strony), a szerokość
     // ogranicza się na dzieciach — wcześniej zwężony kontener był
     // wyśrodkowany osobno i formularz „pływał” pośrodku.
     &__inner > * {
         max-width: var(--measure);
-    }
-
-    &__lead {
-        margin: 0 0 var(--space-m);
-        color: var(--color-muted);
     }
 
     &__form {

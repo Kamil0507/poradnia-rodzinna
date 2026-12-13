@@ -18,5 +18,7 @@
             rel="{{ $link->rel() }}"
         @endif
         {{ $attributes->class(['btn', 'btn--'.$variant]) }}
-    >{{ $link->label }}<x-ui.new-tab-hint :target="$link->target()" /></a>
+    >{{-- Napis w <span>, żeby mógł się zwęzić (min-width: 0): goły tekst w
+         inline-flex jest anonimowym elementem o minimum = najdłuższe słowo,
+         więc długi e-mail czy URL wylewałby się z przycisku. --}}<span class="btn__label">{{ $link->label }}<x-ui.new-tab-hint :target="$link->target()" /></span></a>
 @endif

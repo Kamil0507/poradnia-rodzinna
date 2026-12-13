@@ -5,19 +5,19 @@
     bez JS-a strona nadal pokazuje wszystkie badania — po prostu bez
     przycisków. To samo dotyczy wyszukiwarek: widzą pełną treść.
 --}}
-<section class="lab-catalog" id="badania" aria-labelledby="{{ $headingId }}">
+<section class="section lab-catalog" id="badania" aria-labelledby="{{ $headingId }}">
     <div class="container">
         {{-- --popular-first: ze skryptem lista startuje od popularnych.
              CSS chowa resztę już przy pierwszym malowaniu, zamiast czekać,
              aż zrobi to skrypt — inaczej lista skracałaby się po wczytaniu
              o kilkadziesiąt pozycji (CLS). --}}
-        <div @class(['lab-catalog__card', 'lab-catalog__card--popular-first' => $showPopular]) data-lab-catalog>
-            <div class="lab-catalog__head">
+        <div @class(['card', 'card--lg', 'lab-catalog__card', 'lab-catalog__card--popular-first' => $showPopular]) data-lab-catalog>
+            <div class="section-head section-head--split lab-catalog__head">
                 <div>
                     <x-ui.heading :level="$level" :id="$headingId" class="lab-catalog__heading">{{ $heading }}</x-ui.heading>
 
                     @if ($lead !== '')
-                        <p class="lab-catalog__lead">{{ $lead }}</p>
+                        <p class="section-head__lead lab-catalog__lead">{{ $lead }}</p>
                     @endif
                 </div>
 
@@ -31,8 +31,7 @@
                         @endif
                     >
                         <x-ui.icon name="document" />
-                        {{ $priceList->label }}
-                        <x-ui.new-tab-hint :target="$priceList->target()" />
+                        <span class="lab-catalog__pricelist-label">{{ $priceList->label }}<x-ui.new-tab-hint :target="$priceList->target()" /></span>
                     </a>
                 @endif
             </div>

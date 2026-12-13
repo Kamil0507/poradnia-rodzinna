@@ -42,8 +42,15 @@
         color: var(--color-muted);
 
         svg {
+            flex: 0 0 auto;
             width: 1rem;
             height: 1rem;
+        }
+
+        // Etykieta to element flexa obok ikony; bez min-width: 0 ciąg
+        // dłuższy niż karta wypychał ją poza ekran.
+        > span {
+            min-width: 0;
         }
     }
 

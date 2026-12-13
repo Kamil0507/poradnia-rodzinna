@@ -9,7 +9,8 @@
         flex-wrap: wrap;
         align-items: center;
         gap: var(--space-l);
-        padding: var(--space-l);
+        // Token wyróżnionej karty: 24 px na telefonie, 48 px na desktopie.
+        padding: var(--card-padding-lg);
         border-radius: var(--radius-xl);
         background: var(--color-surface);
     }
@@ -63,7 +64,15 @@
         list-style: none;
     }
 
+    // Tekst plakietki w <span>, który może się zwęzić: ciąg dłuższy niż
+    // ekran łamie się w środku plakietki. Plakietki stoją w zawijanym
+    // rzędzie, więc zwykłe słowa przechodzą do nowej linii w całości.
+    &__badge > span {
+        min-width: 0;
+    }
+
     &__badge {
+        max-width: 100%;
         display: inline-flex;
         align-items: center;
         gap: 0.4375rem;
@@ -125,6 +134,21 @@
         text-align: center;
     }
 
+    // Podpisy diagramu mają stałą szerokość, więc ciąg dłuższy niż
+    // podpis łamie się w nim zamiast wystawać poza koło i ekran.
+    // max-width: 100% w kolumnie z align-items: center: podpis nie jest
+    // szerszy niż koło, a łamie się tylko ciąg dłuższy niż koło.
+    &__ring-title,
+    &__ring-name {
+        max-width: 100%;
+        overflow-wrap: break-word;
+    }
+
+    &__ring-name {
+        min-width: 0;
+        max-width: 100%;
+    }
+
     &__ring-title {
         font-size: 1.375rem;
         font-weight: 600;
@@ -144,7 +168,11 @@
         flex-direction: column;
         align-items: center;
         gap: 0.375rem;
-        width: 8.625rem;
+        // Szerokość „do treści" z limitem zamiast stałych 8,625 rem: przy
+        // stałej szerokości „Endokrynologia" łamała się w środku. Do 11 rem
+        // mieszczą się wszystkie nazwy; łamie się tylko dłuższy ciąg.
+        width: max-content;
+        max-width: 11rem;
     }
 
     &__ring-icon {

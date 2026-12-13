@@ -33,7 +33,7 @@
                                     <x-ui.icon :name="$badge['icon']->value" />
                                 @endif
 
-                                {{ $badge['text'] }}
+                                <span>{{ $badge['text'] }}</span>
                             </li>
                         @endforeach
                     </ul>

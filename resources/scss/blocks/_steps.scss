@@ -1,38 +1,21 @@
 // Kroki po kolei. Numer rysuje licznik CSS, więc po przestawieniu
 // kroków w panelu numeracja poprawia się sama.
+//
+// Odstęp sekcji, nagłówek, siatka bez sierot i karta pochodzą
+// z prymitywów. Numer jest zwykłym elementem w kolumnie karty (nad
+// tytułem), więc odstęp do tytułu daje gap karty, a nie pozycjonowanie.
 
 .steps {
-    padding-block: var(--space-section) 0;
-
-    &__lead {
-        margin: 0 0 var(--space-l);
-        color: var(--color-muted);
-        max-width: 42rem;
-    }
-
     &__list {
         counter-reset: krok;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: var(--space-m);
-        margin: 0;
-        padding: 0;
-        list-style: none;
     }
 
     &__item {
         counter-increment: krok;
-        padding: var(--space-l) var(--space-m) var(--space-m);
-        border: 1px solid var(--color-divider);
-        border-radius: var(--radius-lg);
-        background: var(--color-card);
-        position: relative;
 
         &::before {
             content: counter(krok);
-            position: absolute;
-            top: var(--space-m);
-            left: var(--space-m);
+            content: counter(krok) / '';
             display: grid;
             place-items: center;
             width: 2.25rem;
@@ -45,18 +28,12 @@
         }
     }
 
-    &__name {
-        margin: var(--space-l) 0 var(--space-s);
+    &__name.heading {
+        margin: 0;
     }
 
     &__text {
         margin: 0;
         color: var(--color-muted);
-    }
-
-    @media (min-width: 48rem) {
-        &__list {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
     }
 }

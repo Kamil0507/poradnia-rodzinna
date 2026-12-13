@@ -96,7 +96,7 @@ final class UiAccessibilityTest extends TestCase
         ]);
 
         $view->assertSee('target="_blank"', false);
-        $view->assertSee('Rejestracja online<span class="sr-only"> (otwiera się w nowej karcie)</span></a>', false);
+        $view->assertSee('Rejestracja online<span class="sr-only"> (otwiera się w nowej karcie)</span></span></a>', false);
     }
 
     public function test_przycisk_w_tej_samej_karcie_nie_ma_dopisku(): void

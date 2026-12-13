@@ -133,15 +133,17 @@ final class ListCardsBlock extends Block
 
     /**
      * Liczba kolumn na szerokim ekranie, dobrana tak, żeby nie zostawała
-     * samotna karta w ostatnim rzędzie: cztery karty to 2×2, a nie 3+1.
-     * Jedna karta zajmuje całą szerokość (jej punkty idą wtedy w dwóch
-     * kolumnach), zamiast stać w jednej trzeciej z pustką obok.
+     * samotna karta w ostatnim rzędzie: cztery karty to 2×2, a nie 3+1,
+     * siedem to 4+3, a nie 3+3+1. Jedna karta zajmuje całą szerokość (jej
+     * punkty idą wtedy w dwóch kolumnach), zamiast stać w jednej trzeciej
+     * z pustką obok. Ta sama reguła co .grid-balanced w CSS.
      */
     private static function columns(int $count): int
     {
         return match (true) {
             $count <= 1 => 1,
             $count === 2, $count === 4 => 2,
+            $count > 4 && $count % 3 === 1 => 4,
             default => 3,
         };
     }

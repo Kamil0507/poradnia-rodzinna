@@ -1,17 +1,19 @@
-<section class="locations" aria-labelledby="{{ $headingId }}">
+<section class="section locations" aria-labelledby="{{ $headingId }}">
     <div class="container">
-        <x-ui.heading :level="$level" :id="$headingId" class="locations__heading">{{ $heading }}</x-ui.heading>
+        <div class="section-head">
+            <x-ui.heading :level="$level" :id="$headingId" class="locations__heading">{{ $heading }}</x-ui.heading>
 
-        @if ($lead !== '')
-            <p class="locations__lead">{{ $lead }}</p>
-        @endif
+            @if ($lead !== '')
+                <p class="section-head__lead locations__lead">{{ $lead }}</p>
+            @endif
+        </div>
 
         @if ($items->isNotEmpty())
-            <ul class="locations__list">
+            <ul class="grid-balanced locations__list">
                 @foreach ($items as $item)
                     @php($placowkaId = $headingId.'-placowka-'.$loop->iteration)
 
-                    <li class="locations__card">
+                    <li class="card card--sm locations__card">
                         <x-ui.icon name="pin" class="locations__pin" />
 
                         <x-ui.heading :level="$cardLevel" class="locations__name">

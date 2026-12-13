@@ -92,7 +92,8 @@
 
     @media (min-width: 48rem) {
         &__list--cols-2,
-        &__list--cols-3 {
+        &__list--cols-3,
+        &__list--cols-4 {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
@@ -100,6 +101,10 @@
     @media (min-width: 64rem) {
         &__list--cols-3 {
             grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        &__list--cols-4 {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
         }
 
         // Jedna karta na całą szerokość: punkty w dwóch kolumnach, żeby

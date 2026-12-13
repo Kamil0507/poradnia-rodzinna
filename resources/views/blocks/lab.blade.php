@@ -1,6 +1,6 @@
-<section class="lab" aria-labelledby="{{ $headingId }}">
+<section class="section lab" aria-labelledby="{{ $headingId }}">
     <div class="container">
-        <div class="lab__card">
+        <div class="card card--lg lab__card">
             <div class="lab__content">
                 @if ($logo)
                     <x-ui.image :image="$logo" sizes="200px" class="lab__logo" />

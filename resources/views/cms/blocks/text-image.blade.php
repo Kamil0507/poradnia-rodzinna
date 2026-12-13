@@ -7,7 +7,7 @@
 
     $text to HtmlString po sanityzacji — dlatego {{ }}, nigdy surowe echo.
 --}}
-<section class="text-image text-image--{{ $position->modifier() }}" aria-labelledby="{{ $headingId }}">
+<section class="section text-image text-image--{{ $position->modifier() }}" aria-labelledby="{{ $headingId }}">
     <div class="container text-image__inner">
         <div class="text-image__content">
             <x-ui.heading :level="$level" :id="$headingId" class="text-image__heading">{{ $heading }}</x-ui.heading>

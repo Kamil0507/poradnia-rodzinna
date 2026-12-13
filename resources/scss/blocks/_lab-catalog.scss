@@ -1,32 +1,29 @@
 // Katalog badań: wyszukiwarka, filtry grup i lista badań.
 
+// Odstęp sekcji, karta (.card--lg) i nagłówek (.section-head--split:
+// cennik obok) pochodzą z prymitywów.
 .lab-catalog {
-    padding-block: var(--space-section) 0;
-
+    // .card to flex w kolumnie z gap — katalog ma własne odstępy
+    // między wyszukiwarką, filtrami i listą, więc wraca do bloku.
     &__card {
+        display: block;
+    }
+
+    // &[href] podnosi specyficzność ponad a[href^='http'] z base.
+    &__pricelist-label {
         min-width: 0;
-        padding: var(--space-l);
-        border: 1px solid var(--color-divider);
-        border-radius: var(--radius-lg);
-        background: var(--color-card);
-    }
-
-    &__head {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: start;
-        justify-content: space-between;
-        gap: var(--space-m);
-        margin-bottom: var(--space-l);
-    }
-
-    &__lead {
-        margin: 0;
-        color: var(--color-muted);
-        max-width: 38rem;
+        overflow-wrap: break-word;
     }
 
     &__pricelist {
+        max-width: 100%;
+
+        @media (max-width: 22rem) {
+            &[href] {
+                overflow-wrap: anywhere;
+            }
+        }
+
         display: inline-flex;
         align-items: center;
         gap: 0.625rem;

@@ -1,23 +1,9 @@
 // Karty z ikoną — rząd krótkich korzyści. Nad nimi plakietki.
+//
+// Odstęp sekcji, nagłówek (--split: plakietki obok), siatka bez sierot
+// i karta (--surface: szare tło bez ramki) pochodzą z prymitywów.
 
 .cards {
-    padding-block: var(--space-section) 0;
-
-    &__head {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: var(--space-m);
-        margin-bottom: var(--space-l);
-    }
-
-    &__lead {
-        margin: 0;
-        color: var(--color-muted);
-        max-width: 42rem;
-    }
-
     &__badges {
         display: flex;
         flex-wrap: wrap;
@@ -27,7 +13,11 @@
         list-style: none;
     }
 
+    // Plakietki w zawijanym rzędzie: zwykłe słowa przechodzą w całości,
+    // łamie się tylko ciąg dłuższy niż cały rząd.
     &__badge {
+        min-width: 0;
+        max-width: 100%;
         padding: 0.3125rem 0.75rem;
         border: 1px solid var(--color-divider);
         border-radius: var(--radius-pill);
@@ -36,33 +26,17 @@
         color: var(--color-muted);
     }
 
-    &__list {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: var(--space-m);
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    &__card {
-        padding: var(--space-m);
-        border-radius: var(--radius-lg);
-        background: var(--color-surface);
-    }
-
     &__icon {
-        width: 1.5rem;
-        height: 1.5rem;
+        width: var(--icon-size);
+        height: var(--icon-size);
         color: var(--color-accent);
-        margin-bottom: var(--space-s);
     }
 
     // .heading w selektorze celowo — jak w page-header. Gdy blok stoi
     // pierwszy, nazwy kart są h2, a h2.heading (0,1,1) przebijało
     // samo &__name (0,1,0) i karta dostawała rozmiar nagłówka sekcji.
     &__name.heading {
-        margin: 0 0 0.5rem;
+        margin: 0;
         font-size: 1.0625rem;
         font-weight: var(--weight-medium);
         letter-spacing: normal;
@@ -72,11 +46,5 @@
         margin: 0;
         font-size: var(--text-small);
         color: var(--color-muted);
-    }
-
-    @media (min-width: 48rem) {
-        &__list {
-            grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-        }
     }
 }

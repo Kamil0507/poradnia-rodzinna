@@ -146,6 +146,8 @@
     // Duży boks sekcji (opieka koordynowana, kontakt): 24 → 80 px.
     --card-padding-xl: clamp(1.5rem, -0.5rem + 6vw, 5rem);
     --card-radius: var(--radius-lg);
+    // Mniejsze kafle w siatce (poradnie, placówki) — makieta A3: ok. 12 px.
+    --card-radius-sm: 0.75rem;
     --card-border: 1px solid var(--color-divider);
     --card-gap: var(--space-m);
 

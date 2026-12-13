@@ -10,6 +10,7 @@ use App\Cms\Consent\ConsentRepository;
 use App\Cms\Console\ClearCacheCommand;
 use App\Cms\Console\ListBlocksCommand;
 use App\Cms\Console\MigrateMediaCommand;
+use App\Cms\Console\StressPreviewCommand;
 use App\Cms\Media\MediaResolver;
 use App\Cms\Media\StoreImageDimensions;
 use App\Cms\Menus\MenuNav;
@@ -116,6 +117,7 @@ final class CmsServiceProvider extends ServiceProvider
                 ClearCacheCommand::class,
                 ListBlocksCommand::class,
                 MigrateMediaCommand::class,
+                StressPreviewCommand::class,
             ]);
         }
     }
