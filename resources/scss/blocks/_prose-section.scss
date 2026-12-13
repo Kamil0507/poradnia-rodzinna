@@ -21,13 +21,15 @@
         min-width: 0;
     }
 
-    // Wąski wariant trzyma wiersz w okolicach 65–75 znaków. To nie jest
-    // upodobanie: przy dłuższych wierszach oko gubi początek następnego,
-    // a tu czyta się opisy chorób, często w stresie. Ogranicza tylko
-    // tekst — do lewej, nie do środka. Deklaracja dostępności ma klasę
-    // .prose na całym kontenerze, więc tam ograniczamy jego dzieci.
-    &--narrow &__text,
+    // Wąski wariant trzyma wiersz w okolicach 80 znaków (--measure-wide).
+    // To nie jest upodobanie: przy dłuższych wierszach oko gubi początek
+    // następnego, a tu czyta się opisy chorób, często w stresie. Przy
+    // --measure (42rem) tekst zajmował połowę kontenera i wyglądał na
+    // urwany. Ogranicza tylko tekst — do lewej, nie do środka. Deklaracja
+    // dostępności ma klasę .prose na całym kontenerze, więc tam
+    // ograniczamy jego dzieci.
+    &--narrow &__body,
     &--narrow &__inner.prose > * {
-        max-width: var(--measure);
+        max-width: var(--measure-wide);
     }
 }

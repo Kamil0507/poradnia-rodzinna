@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Blocks;
 
+use App\Cms\Support\LinkData;
+use Illuminate\Support\HtmlString;
+
 /**
  * Numer telefonu wyłuskany ze zwykłego tekstu.
  *
@@ -40,6 +43,55 @@ final readonly class PhoneNumber
             number: $number,
             after: substr($text, $offset + strlen($number)),
         );
+    }
+
+    /**
+     * Numery w tekście nie łamią się w środku wiersza.
+     *
+     * Spacje wewnątrz każdego numeru zamieniamy na twarde (U+00A0):
+     * „zadzwoń pod 84 664 22 49” może zawinąć się przed numerem, ale
+     * nigdy w „84 664 / 22 49”. Zmieniamy wyłącznie spacje między
+     * cyframi, więc tekst nie zyskuje żadnego znaku, który trzeba by
+     * escapować, a godziny i daty nie pasują do wzorca.
+     */
+    public static function keepTogether(string $text): string
+    {
+        return preg_replace_callback(
+            self::PATTERN,
+            fn (array $match): string => str_replace(' ', "\u{00A0}", $match[0]),
+            $text,
+        ) ?? $text;
+    }
+
+    /**
+     * To samo dla danych widoku bloku: tekst, HTML z edytora, odnośniki
+     * i wyłuskane numery, także w zagnieżdżonych tablicach (powtarzalne
+     * wiersze). W HTML zmieniamy tylko tekst między znacznikami —
+     * atrybuty, skrypty, style i textarea zostają nietknięte.
+     */
+    public static function keepTogetherIn(mixed $value): mixed
+    {
+        return match (true) {
+            is_string($value) => self::keepTogether($value),
+            is_array($value) => array_map(self::keepTogetherIn(...), $value),
+            $value instanceof HtmlString => new HtmlString(self::keepTogetherInHtml($value->toHtml())),
+            $value instanceof LinkData => new LinkData(self::keepTogether($value->label), $value->href, $value->newTab),
+            $value instanceof self => new self(
+                self::keepTogether($value->before),
+                self::keepTogether($value->number),
+                self::keepTogether($value->after),
+            ),
+            default => $value,
+        };
+    }
+
+    private static function keepTogetherInHtml(string $html): string
+    {
+        return preg_replace_callback(
+            '~(<(script|style|textarea)\b.*?</\2\s*>|<[^>]*>)|([^<]+)~is',
+            fn (array $part): string => isset($part[3]) ? self::keepTogether($part[3]) : $part[0],
+            $html,
+        ) ?? $html;
     }
 
     public function href(): string

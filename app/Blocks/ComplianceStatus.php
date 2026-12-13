@@ -10,10 +10,12 @@ use Filament\Support\Contracts\HasLabel;
  * Stan zgodności strony z załącznikiem do ustawy o dostępności cyfrowej.
  *
  * Zdania mają brzmienie obowiązkowe (Warunki techniczne publikacji
- * deklaracji dostępności, wersja 2.0) i muszą być odwzorowane wiernie,
- * dlatego redakcja wybiera tylko wariant, a zdanie składa kod.
- * Różnice między wariantami („ustawy o dostępności cyfrowej z dnia"
- * w dwóch pierwszych, samo „ustawy z dnia" w trzecim) pochodzą ze wzoru.
+ * deklaracji dostępności, wersja 2.0, wzór na gov.pl) i muszą być
+ * odwzorowane wiernie, dlatego redakcja wybiera tylko wariant, a zdanie
+ * składa kod. We wzorze na gov.pl wariant „częściowo zgodna” ma nazwę
+ * ustawy dwa razy („do ustawy o dostępności cyfrowej z dnia … o dostępności
+ * cyfrowej…”) — to pomyłka redakcyjna wzoru, warianty „w pełni zgodna”
+ * i „niezgodna” jej nie mają, więc wszystkie trzy piszemy jak te dwa.
  */
 enum ComplianceStatus: string implements HasLabel
 {
@@ -39,10 +41,10 @@ enum ComplianceStatus: string implements HasLabel
     {
         return match ($this) {
             self::Full => 'Ta strona internetowa jest w pełni zgodna z załącznikiem do ustawy '
-                .'o dostępności cyfrowej z dnia 4 kwietnia 2019 r. o dostępności cyfrowej '
+                .'z dnia 4 kwietnia 2019 r. o dostępności cyfrowej '
                 .'stron internetowych i aplikacji mobilnych podmiotów publicznych.',
             self::Partial => 'Ta strona internetowa jest częściowo zgodna z załącznikiem do ustawy '
-                .'o dostępności cyfrowej z dnia 4 kwietnia 2019 r. o dostępności cyfrowej '
+                .'z dnia 4 kwietnia 2019 r. o dostępności cyfrowej '
                 .'stron internetowych i aplikacji mobilnych podmiotów publicznych z powodu '
                 .$reason.' wymienionych poniżej.',
             self::None => 'Ta strona internetowa jest niezgodna z załącznikiem do ustawy '

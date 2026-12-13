@@ -71,6 +71,33 @@ h4.heading {
     max-inline-size: var(--measure-narrow);
 }
 
+// Wyśrodkowana kolumna — JEDYNY wyjątek od zasady jednej lewej krawędzi.
+// Tylko dla samodzielnego elementu interakcji (formularz), który czyta
+// się jako całość, a nie wiersz po wierszu. Nigdy dla tekstu ciągłego,
+// list ani siatek kart — te zostają przy lewej krawędzi kontenera.
+// Całe wnętrze kontenera (nagłówek sekcji + treść) staje w jednej
+// kolumnie szerokości --measure pośrodku, a nadtytuł, tytuł i wstęp są
+// wyśrodkowane nad nią. Na telefonie kolumna ma i tak pełną szerokość.
+//
+//   <section class="section section--center …">
+//       <div class="container"> <div class="section-head">…</div> <div class="card">…</div> </div>
+//   </section>
+.section--center {
+    > .container > * {
+        max-inline-size: var(--measure);
+        margin-inline: auto;
+    }
+
+    .section-head {
+        text-align: center;
+
+        > .heading,
+        &__lead {
+            margin-inline: auto;
+        }
+    }
+}
+
 // Nagłówek sekcji: nadtytuł (opcjonalny) + h2 + wstęp (opcjonalny).
 // Odstępy wewnątrz i pod spodem z tokenów, więc każda sekcja na stronie
 // ma ten sam rytm. Wariant --split stawia obok akcję (np. „Wszystkie

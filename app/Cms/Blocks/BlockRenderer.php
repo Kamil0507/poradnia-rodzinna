@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Cms\Blocks;
 
+use App\Blocks\PhoneNumber;
 use App\Cms\Media\MediaResolver;
 use App\Cms\Pages\Page;
 use App\Cms\Support\LinkResolver;
@@ -69,10 +70,13 @@ final class BlockRenderer
                     view: $this->resolveView($definition),
                     // headingId dokladamy tutaj, a nie w kazdym bloku
                     // z osobna: zalezy wylacznie od pozycji na stronie.
-                    data: [
+                    // Numery telefonów w tekstach bloków nie łamią się
+                    // w środku wiersza. Tylko dane widoku — JSON-LD
+                    // (schema) dostaje tekst bez zmian.
+                    data: PhoneNumber::keepTogetherIn([
                         ...$definition->data($data, $context),
                         'headingId' => $context->headingId(),
-                    ],
+                    ]),
                     schema: $definition->schemaOrg($data, $context),
                     anchor: $this->anchorFor($definition, $item, $usedAnchors),
                 );

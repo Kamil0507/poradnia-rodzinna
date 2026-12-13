@@ -8,34 +8,53 @@
 
     Każdy identyfikator a11y-* występuje najwyżej raz (blok ma maxItems 1).
     Treści z RichEditora to HtmlString po sanityzacji — dlatego {{ }}.
+
+    Deklaracja na początku strony (tytuł h1) ma nagłówek w wyglądzie
+    page-header: tytuł i wstęp w karcie nad treścią. Na stronie dokumentu
+    DocumentPage renderuje ten nagłówek osobno — nad kolumną tekstu i spisem
+    treści — i przekazuje tu withHeader = false.
+
+    Nagłówki sekcji mają stałe identyfikatory: prowadzi do nich spis treści
+    (lista w AccessibilityStatementBlock::outline()).
 --}}
-<section class="section prose-section prose-section--narrow a11y-statement" aria-labelledby="{{ $headingId }}">
+@php($separateHeader = $tags['title'] === 'h1')
+
+@if ($separateHeader && ($withHeader ?? true))
+    @include('blocks.partials.accessibility-statement-header')
+@endif
+
+<section class="section prose-section prose-section--narrow a11y-statement" @unless ($separateHeader) aria-labelledby="{{ $headingId }}" @endunless>
     <div class="container prose-section__inner prose">
-        <{{ $tags['title'] }} id="{{ $headingId }}" class="heading">Deklaracja dostępności</{{ $tags['title'] }}>
+        @unless ($separateHeader)
+            <{{ $tags['title'] }} id="{{ $headingId }}" class="heading">Deklaracja dostępności</{{ $tags['title'] }}>
 
-        <div id="a11y-wstep" class="prose">
-            <p><span id="a11y-podmiot">{{ $entity }}</span> zobowiązuje się zapewnić dostępność swojej <span id="a11y-zakres">strony internetowej</span> zgodnie z ustawą z dnia 4 kwietnia 2019 r. o dostępności cyfrowej stron internetowych i aplikacji mobilnych podmiotów publicznych.</p>
-            <p>Deklaracja dostępności dotyczy strony internetowej <a href="{{ $siteUrl }}" id="a11y-url">{{ $siteLabel }}</a>.</p>
-        </div>
+            @include('blocks.partials.accessibility-statement-intro')
+        @endunless
 
-        {{-- Lista tylko z datami, które są — pusta <ul> to dla czytnika
-             ekranu „lista, 0 elementów". --}}
+        {{-- Daty jako lista definicji w karcie — tylko te, które są: pusta
+             lista to dla czytnika ekranu „lista, 0 elementów". --}}
         @if ($publishedOn || $updatedOn)
-            <ul>
+            <dl class="card card--surface document-facts">
                 @if ($publishedOn)
-                    <li>Data publikacji strony internetowej: <time id="a11y-data-publikacja" datetime="{{ $publishedOn['iso'] }}">{{ $publishedOn['text'] }}</time></li>
+                    <div class="document-facts__row">
+                        <dt>Data publikacji strony internetowej</dt>
+                        <dd><time id="a11y-data-publikacja" datetime="{{ $publishedOn['iso'] }}">{{ $publishedOn['text'] }}</time></dd>
+                    </div>
                 @endif
                 @if ($updatedOn)
-                    <li>Data ostatniej istotnej aktualizacji: <time id="a11y-data-aktualizacja" datetime="{{ $updatedOn['iso'] }}">{{ $updatedOn['text'] }}</time></li>
+                    <div class="document-facts__row">
+                        <dt>Data ostatniej istotnej aktualizacji</dt>
+                        <dd><time id="a11y-data-aktualizacja" datetime="{{ $updatedOn['iso'] }}">{{ $updatedOn['text'] }}</time></dd>
+                    </div>
                 @endif
-            </ul>
+            </dl>
         @endif
 
-        <{{ $tags['section'] }} class="heading">Stan dostępności cyfrowej</{{ $tags['section'] }}>
+        <{{ $tags['section'] }} id="stan-dostepnosci" class="heading">Stan dostępności cyfrowej</{{ $tags['section'] }}>
         <p id="a11y-status">{{ $statusStatement }}</p>
 
-        @if ($status !== \App\Blocks\ComplianceStatus::Full || $nonconformities || $exclusions || $excessiveCosts !== '')
-            <{{ $tags['section'] }} class="heading">Niedostępne treści</{{ $tags['section'] }}>
+        @if ($showUnavailable)
+            <{{ $tags['section'] }} id="niedostepne-tresci" class="heading">Niedostępne treści</{{ $tags['section'] }}>
 
             @if ($nonconformities)
                 <{{ $tags['subsection'] }} class="heading">Niezgodność z załącznikiem</{{ $tags['subsection'] }}>
@@ -58,16 +77,22 @@
             @endif
         @endif
 
-        <{{ $tags['section'] }} class="heading">Przygotowanie deklaracji dostępności</{{ $tags['section'] }}>
+        <{{ $tags['section'] }} id="przygotowanie-deklaracji" class="heading">Przygotowanie deklaracji dostępności</{{ $tags['section'] }}>
         @if ($preparedOn || $reviewedOn)
-            <ul>
+            <dl class="card card--surface document-facts">
                 @if ($preparedOn)
-                    <li>Data sporządzenia deklaracji: <time id="a11y-data-sporzadzenie" datetime="{{ $preparedOn['iso'] }}">{{ $preparedOn['text'] }}</time></li>
+                    <div class="document-facts__row">
+                        <dt>Data sporządzenia deklaracji</dt>
+                        <dd><time id="a11y-data-sporzadzenie" datetime="{{ $preparedOn['iso'] }}">{{ $preparedOn['text'] }}</time></dd>
+                    </div>
                 @endif
                 @if ($reviewedOn)
-                    <li>Data ostatniego przeglądu deklaracji: <time id="a11y-data-przeglad" datetime="{{ $reviewedOn['iso'] }}">{{ $reviewedOn['text'] }}</time></li>
+                    <div class="document-facts__row">
+                        <dt>Data ostatniego przeglądu deklaracji</dt>
+                        <dd><time id="a11y-data-przeglad" datetime="{{ $reviewedOn['iso'] }}">{{ $reviewedOn['text'] }}</time></dd>
+                    </div>
                 @endif
-            </ul>
+            </dl>
         @endif
         <p>{{ $methodStatement }}</p>
         @if ($methodDetails)
@@ -78,20 +103,21 @@
         @endif
 
         @if ($extras)
-            <{{ $tags['section'] }} class="heading">Udogodnienia, ograniczenia i inne informacje</{{ $tags['section'] }}>
+            <{{ $tags['section'] }} id="udogodnienia" class="heading">Udogodnienia, ograniczenia i inne informacje</{{ $tags['section'] }}>
             <div class="prose">{{ $extras }}</div>
         @endif
 
         @if ($shortcuts !== '')
-            <{{ $tags['section'] }} class="heading">Skróty klawiszowe</{{ $tags['section'] }}>
+            <{{ $tags['section'] }} id="skroty-klawiszowe" class="heading">Skróty klawiszowe</{{ $tags['section'] }}>
             <p>{{ $shortcuts }}</p>
         @endif
 
-        <{{ $tags['section'] }} class="heading">Informacje zwrotne i dane kontaktowe</{{ $tags['section'] }}>
+        <{{ $tags['section'] }} id="informacje-zwrotne" class="heading">Informacje zwrotne i dane kontaktowe</{{ $tags['section'] }}>
         {{-- Każdy kanał kontaktu tylko wtedy, gdy jest wpisany: odnośnik
              mailto: bez adresu albo pusty znacznik z identyfikatorem wzoru
              byłby dla czytnika ekranu i walidatora gorszy niż jego brak. --}}
-        <p>
+        <div class="card card--surface a11y-statement__card">
+            <p>
             Wszystkie problemy z dostępnością cyfrową tej strony internetowej możesz zgłosić
             @if ($contactName !== '')
                 do <span id="a11y-kontakt">{{ $contactName }}</span>
@@ -107,7 +133,8 @@
                     <span id="a11y-telefon">{{ $contactPhone }}</span>.
                 @endif
             @endif
-        </p>
+            </p>
+        </div>
         <p>Każdy ma prawo wystąpić z żądaniem zapewnienia dostępności cyfrowej tej strony internetowej lub jej elementów.</p>
         <p>Zgłaszając takie żądanie podaj:</p>
         <ul>
@@ -120,7 +147,7 @@
         <p>Jeżeli ten termin będzie dla nas zbyt krótki poinformujemy Cię o tym. W tej informacji podamy nowy termin, do którego poprawimy zgłoszone przez Ciebie błędy lub przygotujemy informacje w alternatywny sposób. Ten nowy termin nie będzie dłuższy niż 2 miesiące.</p>
         <p>Jeżeli nie będziemy w stanie zapewnić dostępności cyfrowej strony internetowej lub treści, wskazanej w Twoim żądaniu, zaproponujemy Ci dostęp do nich w alternatywny sposób.</p>
 
-        <section id="a11y-procedura" class="prose" aria-labelledby="a11y-procedura-naglowek">
+        <section id="a11y-procedura" class="card card--surface prose a11y-statement__card" aria-labelledby="a11y-procedura-naglowek">
             <{{ $tags['section'] }} id="a11y-procedura-naglowek" class="heading">Obsługa wniosków i skarg związanych z dostępnością</{{ $tags['section'] }}>
             <p>Jeżeli w odpowiedzi na Twój wniosek o zapewnienie dostępności cyfrowej, odmówimy zapewnienia żądanej przez Ciebie dostępności cyfrowej, a Ty nie zgadzasz się z tą odmową, masz prawo złożyć skargę.</p>
             <p>Skargę masz prawo złożyć także, jeśli nie zgadzasz się na skorzystanie z alternatywnego sposobu dostępu, który zaproponowaliśmy Ci w odpowiedzi na Twój wniosek o zapewnienie dostępności cyfrowej.</p>
@@ -132,7 +159,7 @@
             <p>Możesz także poinformować o tej sytuacji <a href="https://bip.brpo.gov.pl/">Rzecznika Praw Obywatelskich</a> i poprosić o interwencję w Twojej sprawie.</p>
         </section>
 
-        <{{ $tags['section'] }} class="heading">Pozostałe informacje</{{ $tags['section'] }}>
+        <{{ $tags['section'] }} id="pozostale-informacje" class="heading">Pozostałe informacje</{{ $tags['section'] }}>
 
         @if ($apps->isNotEmpty())
             <section id="a11y-aplikacje" class="prose" aria-labelledby="a11y-aplikacje-naglowek">

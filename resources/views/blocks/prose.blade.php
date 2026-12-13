@@ -2,7 +2,7 @@
     Sekcja z samą treścią.
 
     Zmienne z ProseBlock::data():
-      $heading (string), $text (?HtmlString), $width ('narrow'|'wide'),
+      $heading (string), $text (?HtmlString), $width ('narrow'|'wide'), $inCard (bool),
       $level (string), $headingId (string)
 
     $text to HtmlString po sanityzacji — dlatego {{ }}, nigdy surowe echo.
@@ -16,12 +16,17 @@
     @if ($heading !== '') aria-labelledby="{{ $headingId }}" @endif
 >
     <div class="container prose-section__inner">
-        @if ($heading !== '')
-            <x-ui.heading :level="$level" :id="$headingId" class="prose-section__heading">{{ $heading }}</x-ui.heading>
-        @endif
+        {{-- „Pokaż w karcie”: nagłówek i tekst razem w karcie, żeby
+             wyróżniona część (np. dane administratora, jeden projekt)
+             była jedną całością także dla oka. --}}
+        <div @class(['prose-section__body', 'card card--surface prose-section__body--card' => $inCard ?? false])>
+            @if ($heading !== '')
+                <x-ui.heading :level="$level" :id="$headingId" class="prose-section__heading">{{ $heading }}</x-ui.heading>
+            @endif
 
-        @if ($text)
-            <div class="prose-section__text prose">{{ $text }}</div>
-        @endif
+            @if ($text)
+                <div class="prose-section__text prose">{{ $text }}</div>
+            @endif
+        </div>
     </div>
 </section>

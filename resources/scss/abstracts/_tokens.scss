@@ -125,6 +125,19 @@
     --measure: 42rem;
     --measure-narrow: 34rem;
 
+    // Tekst ciągły na całą sekcję (prose, deklaracja dostępności): ok. 80
+    // znaków w wierszu przy 19 px, zmierzone na produkcji. 42rem dawało
+    // kolumnę na połowę kontenera, a 56rem już ponad 100 znaków.
+    --measure-wide: 48rem;
+
+    // Strona dokumentu (components/_document): nagłówki i odstępy w skali
+    // jednego tekstu, a nie sekcji strony głównej (h2 tam: do 2,75rem).
+    --text-doc-h2: clamp(1.5rem, 1.25rem + 1vw, 1.75rem);
+    --text-doc-h3: 1.25rem;
+    --doc-section-space: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+    --doc-heading-gap: clamp(2rem, 1.5rem + 1.5vw, 2.75rem);
+    --toc-width: 17rem;
+
     // Odstęp między sekcjami strony: 4 rem na telefonie, 7 rem na desktopie.
     --section-space: clamp(4rem, 2.5rem + 6vw, 7rem);
 

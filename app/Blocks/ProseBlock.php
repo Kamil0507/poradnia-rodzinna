@@ -9,6 +9,7 @@ use App\Cms\Blocks\BlockContext;
 use App\Cms\Blocks\BlockData;
 use App\Cms\Fields\LimitedRichEditor;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\ToggleButtons;
 use Filament\Support\Icons\Heroicon;
 
@@ -71,6 +72,13 @@ final class ProseBlock extends Block
                 ->grouped()
                 ->required()
                 ->columnSpanFull(),
+
+            Toggle::make('in_card')
+                ->label('Pokaż w karcie')
+                ->helperText('Nagłówek i tekst w jasnej karcie. Do wyróżnienia danych, których się szuka '
+                    .'(np. administrator danych, kontakt) albo do oddzielenia równorzędnych części, np. projektów.')
+                ->default(false)
+                ->columnSpanFull(),
         ];
     }
 
@@ -85,6 +93,7 @@ final class ProseBlock extends Block
             'heading' => $data->string('heading'),
             'text' => $data->richText('text'),
             'width' => $data->string('width') === 'wide' ? 'wide' : 'narrow',
+            'inCard' => $data->bool('in_card'),
             'level' => $context->headingLevel(),
         ];
     }

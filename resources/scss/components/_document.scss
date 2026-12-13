@@ -1,0 +1,324 @@
+// Strona dokumentu (App\Blocks\DocumentPage): deklaracja dostępności,
+// polityka prywatności, RODO, prawa pacjenta, postępowania.
+//
+// Nagłówek strony zostaje jak na każdej podstronie. Pod nim kolumna
+// tekstu o długości wiersza do czytania (--measure-wide), do lewej
+// krawędzi kontenera, a na szerokim ekranie po prawej przyklejony spis
+// treści „Na tej stronie”. Bloki w kolumnie to te same widoki co
+// wszędzie — tu zmieniamy tylko skalę: dokument to jeden tekst, więc
+// nagłówki i odstępy między sekcjami są mniejsze niż na stronie głównej.
+
+.document {
+    // Tokeny nadpisane w obrębie dokumentu: h2.heading, h3.heading
+    // i nazwy kart biorą rozmiar z --text-h2 / --text-h3, a .section
+    // odstęp z --section-space — bez osobnych reguł dla każdego bloku.
+    --text-h2: var(--text-doc-h2);
+    --text-h3: var(--text-doc-h3);
+    --section-space: var(--doc-section-space);
+
+    padding-block-end: var(--space-xl);
+
+    &__layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
+    }
+
+    &__content {
+        min-width: 0;
+        max-width: var(--measure-wide);
+    }
+
+    // Bloki mają własny .container. W kolumnie dokumentu szerokość
+    // i margines boczny daje już układ, więc wewnętrzny kontener ich
+    // nie dokłada — inaczej tekst odsunąłby się od lewej krawędzi.
+    &__content .container {
+        max-width: none;
+        padding-inline: 0;
+    }
+
+    // Kotwica ze spisu treści nie dociska nagłówka do górnej krawędzi.
+    [id] {
+        scroll-margin-block-start: var(--space-m);
+    }
+
+    // --- Typografia dokumentu ---------------------------------------------
+
+    .prose {
+        > * + * {
+            margin-top: 1em;
+        }
+
+        :where(ul, ol) {
+            padding-left: 1.5rem;
+        }
+
+        li + li {
+            margin-top: 0.5em;
+        }
+
+        // Linki w tekście ciągłym wyraźne także bez koloru (WCAG 1.4.1).
+        a {
+            text-decoration-line: underline;
+            text-decoration-thickness: 0.08em;
+            text-underline-offset: 0.18em;
+
+            &:hover {
+                text-decoration-thickness: 0.14em;
+            }
+        }
+    }
+
+    .section-head {
+        margin-block-end: var(--stack-m);
+    }
+
+    // Karty z wypunktowaniem w kolumnie dokumentu: dwie kolumny tylko dla
+    // par (2 i 4 karty), reszta jedna pod drugą. Trzy karty w kolumnie
+    // 48rem miałyby po 15rem, a 3 w dwóch kolumnach zostawiłyby sierotę.
+    .list-cards .list-cards__list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    @media (min-width: 48rem) {
+        .list-cards .list-cards__list.list-cards__list--cols-2 {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    .list-cards .list-cards__list--cols-1 .list-cards__bullets {
+        columns: auto;
+    }
+
+    // --- Spis treści obok kolumny (≥ 80rem) ------------------------------
+
+    @media (min-width: 80rem) {
+        &--with-toc &__layout {
+            grid-template-columns: minmax(0, var(--measure-wide)) var(--toc-width);
+            justify-content: space-between;
+            column-gap: var(--space-l);
+        }
+
+        &--with-toc &__content {
+            grid-column: 1;
+            grid-row: 1;
+        }
+    }
+}
+
+// --- Deklaracja dostępności w układzie dokumentu --------------------------
+
+.a11y-statement {
+    // Sekcje deklaracji to nagłówki w jednym ciągu tekstu, a nie osobne
+    // bloki — odstęp przed nagłówkiem większy niż po nim, żeby było
+    // widać, do której części należy tekst.
+    .prose-section__inner > h2.heading {
+        margin-block: var(--doc-heading-gap) var(--stack-s);
+    }
+
+    :is(h3, h4, h5).heading {
+        margin-block: var(--stack-m) var(--stack-xs);
+    }
+
+    // Karty kontaktu i procedury to bloki tekstu: rytm akapitów daje
+    // .prose, a nie gap kolumny flex z .card (oba naraz dublowały odstęp,
+    // a flex rozbijał zdanie z odnośnikami na osobne wiersze).
+    &__card {
+        display: block;
+    }
+
+    &__card > .heading:first-child {
+        margin-block-start: 0;
+    }
+
+    &__header .a11y-statement__intro {
+        max-width: var(--measure-wide);
+    }
+}
+
+// Dane typu „Data publikacji: …” — lista definicji w karcie.
+.document-facts {
+    display: grid;
+    gap: var(--stack-s);
+    margin: 0;
+
+    &__row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.125rem;
+    }
+
+    dt {
+        color: var(--color-muted);
+        font-size: var(--text-small);
+    }
+
+    dd {
+        margin: 0;
+        font-weight: var(--weight-medium);
+    }
+
+    @media (min-width: 40rem) {
+        &__row {
+            grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+            gap: var(--stack-s);
+            align-items: baseline;
+        }
+    }
+}
+
+// --- Spis treści „Na tej stronie” ------------------------------------------
+
+.toc {
+    &__list {
+        display: grid;
+        gap: 0.125rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__link {
+        display: block;
+        padding: 0.5rem 0.75rem;
+        border-inline-start: 2px solid var(--color-divider);
+        color: var(--color-text);
+        font-size: var(--text-small);
+        line-height: 1.35;
+        text-decoration: none;
+
+        &:hover {
+            border-inline-start-color: var(--color-accent);
+            color: var(--color-accent);
+            text-decoration: underline;
+        }
+    }
+
+    // Telefon i tablet: zwijany spis nad treścią.
+    &--compact {
+        margin-block-start: var(--space-m);
+        border: var(--card-border);
+        border-radius: var(--card-radius-sm);
+        background: var(--color-surface);
+    }
+
+    // Własna strzałka zamiast znacznika przeglądarki: display: flex
+    // zabiera summary znacznik listy, a bez niego nie widać, że spis
+    // da się rozwinąć. currentColor — działa też w wysokim kontraście.
+    &__summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--stack-s);
+        list-style: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &::after {
+            content: '';
+            flex: 0 0 auto;
+            width: 0.5rem;
+            height: 0.5rem;
+            margin-inline-end: 0.25rem;
+            border-inline-end: 2px solid currentColor;
+            border-block-end: 2px solid currentColor;
+            transform: translateY(-25%) rotate(45deg);
+        }
+
+        [open] > &::after {
+            transform: translateY(25%) rotate(-135deg);
+        }
+        min-height: 3rem;
+        padding: var(--stack-s) var(--space-m);
+        font-weight: var(--weight-medium);
+        cursor: pointer;
+    }
+
+    &--compact &__nav {
+        padding: 0 var(--space-m) var(--space-m);
+    }
+
+    // Szeroki ekran: spis w kolumnie po prawej, przyklejony przy
+    // przewijaniu. Odstęp u góry równy odstępowi sekcji, żeby tytuł spisu
+    // stał na wysokości pierwszego nagłówka tekstu.
+    &--sticky {
+        display: none;
+    }
+
+    &__title {
+        margin: 0 0 var(--stack-s);
+        color: var(--color-muted);
+        font-size: var(--text-small);
+        font-weight: var(--weight-strong);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    @media (min-width: 80rem) {
+        .document--with-toc &--compact {
+            display: none;
+        }
+
+        .document--with-toc &--sticky {
+            display: block;
+            grid-column: 2;
+            grid-row: 1;
+            position: sticky;
+            top: var(--space-m);
+            max-height: calc(100vh - 2 * var(--space-m));
+            margin-block-start: var(--section-space);
+            overflow-y: auto;
+        }
+    }
+}
+
+// --- Druk -------------------------------------------------------------------
+//
+// Wydruk dokumentu to sam tekst: bez paska dostępności, menu, okruszków,
+// stopki, banera zgód i spisu treści. Adres linku zewnętrznego dopisany
+// po nim, bo na papierze nie da się w niego kliknąć.
+
+@media print {
+    .skip-link,
+    .topbar,
+    .site-header,
+    .breadcrumbs,
+    .site-footer,
+    .consent,
+    .preview-bar,
+    .toc {
+        display: none !important;
+    }
+
+    .document {
+        padding-block-end: 0;
+    }
+
+    .document__content {
+        max-width: none;
+    }
+
+    .document .prose a[href^='http']::after {
+        content: ' (' attr(href) ')';
+        font-size: 0.875em;
+        overflow-wrap: anywhere;
+    }
+
+    .page-header__panel,
+    .card {
+        border: 1px solid #999;
+        background: none;
+        box-shadow: none;
+    }
+
+    .card,
+    .document-facts__row {
+        break-inside: avoid;
+    }
+
+    .heading {
+        break-after: avoid;
+    }
+}

@@ -6,6 +6,7 @@
 @use 'base/base';
 @use 'components/components';
 @use 'components/consent';
+@use 'components/document';
 
 // Jeden partial na blok — tak samo jak jeden widok Blade na blok.
 @use 'blocks/hero';

@@ -1,19 +1,32 @@
 <x-layouts.app :page="$page" :preview="$preview ?? false" :blocks="$blocks">
     {{--
-        Cały frontend CMS-a w trzech linijkach.
+        Cały frontend CMS-a w kilku linijkach.
 
         Zero @if ($block['type'] === 'hero'). Renderer już rozstrzygnął,
         który widok obsługuje dany typ (z kaskadą projekt → core),
         i przygotował gotowe zmienne.
+
+        Strona dokumentu (deklaracja, polityka, RODO…) dostaje układ
+        dokumentu: nagłówek strony na całą szerokość, pod nim kolumna tekstu
+        i spis treści „Na tej stronie”. Rozstrzyga o tym DocumentPage.
     --}}
-    @foreach ($blocks as $block)
-        @if ($block->anchor === null)
-            @include($block->view, $block->data)
-        @else
-            {{-- Kotwica od redakcji trafia do <section> bloku centralnie,
-                 bez dopisywania jej w każdym widoku. Wynik widoku jest już
-                 bezpiecznym HTML-em, a kotwica przeszła walidację. --}}
-            {!! App\Cms\Blocks\BlockAnchor::apply(view($block->view, $block->data)->render(), $block->anchor) !!}
-        @endif
-    @endforeach
+    @php($document = App\Blocks\DocumentPage::from($blocks))
+
+    @if ($document === null)
+        @include('pages.partials.blocks', ['blocks' => $blocks])
+    @else
+        @include('pages.partials.blocks', ['blocks' => $document->header])
+
+        <div @class(['document', 'document--with-toc' => $document->hasOutline()])>
+            <div class="container document__layout">
+                @if ($document->hasOutline())
+                    @include('pages.partials.document-toc', ['outline' => $document->outline])
+                @endif
+
+                <div class="document__content">
+                    @include('pages.partials.blocks', ['blocks' => $document->body])
+                </div>
+            </div>
+        </div>
+    @endif
 </x-layouts.app>

@@ -28,7 +28,7 @@ final class BlockLinkNamesTest extends TestCase
         $response = $this->get('/test');
 
         $response->assertOk();
-        $response->assertSee('<a href="tel:+48846642249"><span class="sr-only">Zadzwoń: </span>84 664 22 49</a>', escape: false);
+        $response->assertSee('<a href="tel:+48846642249"><span class="sr-only">Zadzwoń: </span>'."84\u{00A0}664\u{00A0}22\u{00A0}49</a>", escape: false);
         $response->assertSee('<a href="mailto:rejestracja@example.com"><span class="sr-only">Napisz e-mail: </span>rejestracja@example.com</a>', escape: false);
     }
 

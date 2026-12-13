@@ -307,6 +307,10 @@ final class AccessibilityStatementBlock extends Block
         // na którym ją opublikowano — zamiast odnośnika z pustym href.
         $siteUrl = $this->safeUrl($data->string('site_url')) ?: url('/');
         $phone = $data->string('contact_phone');
+        $showUnavailable = $status !== ComplianceStatus::Full
+            || $data->richText('nonconformities') !== null
+            || $data->richText('exclusions') !== null
+            || $data->string('excessive_costs') !== '';
 
         return [
             'entity' => $data->string('entity'),
@@ -356,6 +360,8 @@ final class AccessibilityStatementBlock extends Block
             'communication' => $data->richText('communication'),
 
             'tags' => $this->headingTags($context),
+            'showUnavailable' => $showUnavailable,
+            'outline' => $this->outline($showUnavailable, $data->richText('extras') !== null, $data->string('shortcuts') !== ''),
         ];
     }
 
@@ -369,6 +375,27 @@ final class AccessibilityStatementBlock extends Block
      *
      * @return array{title: string, section: string, subsection: string, item: string}
      */
+    /**
+     * Sekcje deklaracji do spisu treści „Na tej stronie” — w kolejności
+     * i z warunkami widoku. Identyfikatory nagłówków są stałe; sekcja
+     * procedury ma swój identyfikator ze wzoru (a11y-procedura-naglowek).
+     *
+     * @return array<int, array{id: string, title: string}>
+     */
+    private function outline(bool $showUnavailable, bool $hasExtras, bool $hasShortcuts): array
+    {
+        return array_values(array_filter([
+            ['id' => 'stan-dostepnosci', 'title' => 'Stan dostępności cyfrowej'],
+            $showUnavailable ? ['id' => 'niedostepne-tresci', 'title' => 'Niedostępne treści'] : null,
+            ['id' => 'przygotowanie-deklaracji', 'title' => 'Przygotowanie deklaracji dostępności'],
+            $hasExtras ? ['id' => 'udogodnienia', 'title' => 'Udogodnienia, ograniczenia i inne informacje'] : null,
+            $hasShortcuts ? ['id' => 'skroty-klawiszowe', 'title' => 'Skróty klawiszowe'] : null,
+            ['id' => 'informacje-zwrotne', 'title' => 'Informacje zwrotne i dane kontaktowe'],
+            ['id' => 'a11y-procedura-naglowek', 'title' => 'Obsługa wniosków i skarg związanych z dostępnością'],
+            ['id' => 'pozostale-informacje', 'title' => 'Pozostałe informacje'],
+        ]));
+    }
+
     private function headingTags(BlockContext $context): array
     {
         $base = $context->isFirst() ? 1 : 2;

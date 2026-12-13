@@ -115,7 +115,7 @@ final class AccessibilityStatementBlockTest extends TestCase
         $this->publish([$this->statement(['status' => 'partial', 'status_reason' => 'nonconformities'])]);
 
         $this->assertSame(
-            'Ta strona internetowa jest częściowo zgodna z załącznikiem do ustawy o dostępności cyfrowej '
+            'Ta strona internetowa jest częściowo zgodna z załącznikiem do ustawy '
                 .'z dnia 4 kwietnia 2019 r. o dostępności cyfrowej stron internetowych i aplikacji mobilnych '
                 .'podmiotów publicznych z powodu niezgodności wymienionych poniżej.',
             $this->text($this->xpath(), '//p[@id="a11y-status"]'),
@@ -135,7 +135,7 @@ final class AccessibilityStatementBlockTest extends TestCase
         $xpath = $this->xpath();
 
         $this->assertSame(
-            'Ta strona internetowa jest w pełni zgodna z załącznikiem do ustawy o dostępności cyfrowej '
+            'Ta strona internetowa jest w pełni zgodna z załącznikiem do ustawy '
                 .'z dnia 4 kwietnia 2019 r. o dostępności cyfrowej stron internetowych i aplikacji mobilnych '
                 .'podmiotów publicznych.',
             $this->text($xpath, '//p[@id="a11y-status"]'),

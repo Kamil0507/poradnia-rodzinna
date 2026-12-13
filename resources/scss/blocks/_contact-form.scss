@@ -1,17 +1,30 @@
-// Odstęp sekcji i nagłówek (.section, .section-head) z prymitywów.
+// Odstęp sekcji, nagłówek i wyśrodkowana kolumna (.section,
+// .section--center, .section-head) z prymitywów. Formularz to samodzielny
+// element interakcji, więc — jako wyjątek od jednej lewej krawędzi —
+// stoi pośrodku, w karcie, z nagłówkiem wyśrodkowanym nad nią.
 .contact-form {
-
-    // Pełny kontener (jedna lewa krawędź z resztą strony), a szerokość
-    // ogranicza się na dzieciach — wcześniej zwężony kontener był
-    // wyśrodkowany osobno i formularz „pływał” pośrodku.
-    &__inner > * {
-        max-width: var(--measure);
+    // Podsumowanie błędów / podziękowanie i formularz w jednej karcie.
+    &__card {
+        gap: var(--space-m);
     }
 
     &__form {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
         gap: var(--space-m);
+
+        // Akapity w siatce: odstęp daje gap, nie marginesy przeglądarki.
+        > p {
+            margin: 0;
+        }
+
+        // Pola na całą szerokość karty, przycisk na telefonie też
+        // (łatwiej trafić), a od tabletu przy lewej krawędzi karty.
+        > .btn {
+            @media (min-width: 48rem) {
+                justify-self: start;
+            }
+        }
     }
 
     &__field {
@@ -52,7 +65,6 @@
     }
 
     &__errors {
-        margin-bottom: var(--space-m);
         padding: var(--space-s) var(--space-m);
         border-left: 4px solid var(--color-error);
         background: var(--color-error-bg);

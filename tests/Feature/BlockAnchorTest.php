@@ -67,7 +67,9 @@ final class BlockAnchorTest extends TestCase
 
         $xpath = $this->xpath();
 
-        $this->assertSame('sekcja-2-naglowek', $this->section('//section[@id="wspolna"]', $xpath)->getAttribute('aria-labelledby'));
+        // Strona to dokument (nagłówek i same teksty), więc nagłówek ma
+        // identyfikator ze sluga — kotwicę dostał tylko pierwszy blok.
+        $this->assertSame('pierwsza', $this->section('//section[@id="wspolna"]', $xpath)->getAttribute('aria-labelledby'));
         $this->assertSame(1, $xpath->query('//*[@id="main"]')->length);
         $this->assertSame(1, $xpath->query('//section[@tabindex="-1"]')->length);
     }

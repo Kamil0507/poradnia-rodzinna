@@ -31,11 +31,12 @@ final class BlockAccessibilityTest extends TestCase
         $xpath = $this->xpath();
 
         $this->assertSame(
-            'Rejestracja telefoniczna: 84 664 22 49 (pn–pt)',
+            // Spacje w numerze są twarde — numer nie łamie się w środku.
+            "Rejestracja telefoniczna: 84\u{00A0}664\u{00A0}22\u{00A0}49 (pn–pt)",
             trim($xpath->query('//p[contains(@class, "hero__note")]')->item(0)->textContent),
         );
         $this->assertSame(
-            '84 664 22 49',
+            "84\u{00A0}664\u{00A0}22\u{00A0}49",
             $xpath->query('//p[contains(@class, "hero__note")]/a[@href="tel:+48846642249"]')->item(0)?->textContent,
         );
     }
