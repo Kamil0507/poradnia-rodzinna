@@ -1,5 +1,5 @@
 .cta {
-    margin-block: var(--space-section) 0;
+    // Odstęp nad sekcją daje klasa .section w widoku.
 
     &__inner {
         display: flex;
@@ -26,9 +26,18 @@
         max-width: 100%;
     }
 
+    // Na wąskim ekranie przycisk pod tekstem, na całą szerokość — łatwo
+    // trafić kciukiem. Zawijanie zostaje dozwolone: przy 320 px i „Tekst
+    // mocno powiększony” sztywny wiersz wystawałby poza ekran (WCAG 1.4.10).
     @media (max-width: 47.9375rem) {
         &__inner {
+            align-items: stretch;
             padding: var(--space-m);
+        }
+
+        &__button {
+            justify-content: center;
+            text-align: center;
         }
     }
 
@@ -63,6 +72,14 @@
             align-items: center;
             justify-content: space-between;
             gap: var(--space-l);
+        }
+
+        // Przycisk nie oddaje miejsca tekstowi obok: „Zadzwoń: 84 664 22 49”
+        // łamało się w środku numeru („22 / 49”). Obok jest dość miejsca na
+        // pełny wiersz, a nagłówek i wstęp zawijają się zamiast niego.
+        &__button {
+            flex: 0 0 auto;
+            white-space: nowrap;
         }
     }
 }

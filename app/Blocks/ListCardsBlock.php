@@ -11,6 +11,7 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Support\Icons\Heroicon;
 
 /**
@@ -55,6 +56,13 @@ final class ListCardsBlock extends Block
                 ->label('Tekst pod nagłówkiem')
                 ->rows(2)
                 ->maxLength(300)
+                ->columnSpanFull(),
+
+            Toggle::make('as_steps')
+                ->label('Pokaż jako kolejne etapy')
+                ->helperText('Karty dostają numery 1, 2, 3… i czytnik ekranu ogłasza je jako '
+                    .'listę po kolei. Włącz, gdy kolejność ma znaczenie, np. przygotowanie do badania.')
+                ->default(false)
                 ->columnSpanFull(),
 
             Repeater::make('items')
@@ -102,21 +110,40 @@ final class ListCardsBlock extends Block
 
     public function data(BlockData $data, BlockContext $context): array
     {
+        $items = $data->items('items')
+            ->map(fn (BlockData $item): array => [
+                'icon' => $item->enum('icon', Icon::class),
+                'title' => $item->string('title'),
+                'bullets' => self::lines($item->string('bullets')),
+                'note' => $item->string('note'),
+            ])
+            ->filter(fn (array $item): bool => $item['title'] !== '')
+            ->values();
+
         return [
             'heading' => $data->string('heading'),
             'lead' => $data->string('lead'),
-            'items' => $data->items('items')
-                ->map(fn (BlockData $item): array => [
-                    'icon' => $item->enum('icon', Icon::class),
-                    'title' => $item->string('title'),
-                    'bullets' => self::lines($item->string('bullets')),
-                    'note' => $item->string('note'),
-                ])
-                ->filter(fn (array $item): bool => $item['title'] !== '')
-                ->values(),
+            'items' => $items,
+            'asSteps' => $data->bool('as_steps'),
+            'columns' => self::columns($items->count()),
             'level' => $context->headingLevel(),
             'cardLevel' => $context->subHeadingLevel(),
         ];
+    }
+
+    /**
+     * Liczba kolumn na szerokim ekranie, dobrana tak, żeby nie zostawała
+     * samotna karta w ostatnim rzędzie: cztery karty to 2×2, a nie 3+1.
+     * Jedna karta zajmuje całą szerokość (jej punkty idą wtedy w dwóch
+     * kolumnach), zamiast stać w jednej trzeciej z pustką obok.
+     */
+    private static function columns(int $count): int
+    {
+        return match (true) {
+            $count <= 1 => 1,
+            $count === 2, $count === 4 => 2,
+            default => 3,
+        };
     }
 
     /**

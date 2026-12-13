@@ -7,9 +7,11 @@
         display: grid;
         grid-template-columns: minmax(0, 1fr);
         gap: var(--space-l);
-        padding: var(--space-l);
-        border: 1px solid var(--color-divider);
-        border-radius: var(--radius-lg);
+        // Token zamiast stałych 48 px: przy 320 px zostawało ok. 170 px
+        // na treść i „Laboratorium" łamało się w nagłówku.
+        padding: var(--card-padding-lg);
+        border: var(--card-border);
+        border-radius: var(--card-radius);
     }
 
     &__logo {

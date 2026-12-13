@@ -1,20 +1,22 @@
+// Mapa strony: karty (.card) według treści w zrównoważonej siatce.
+//
+// Odstęp sekcji, nagłówek i karta pochodzą z prymitywów (.section,
+// .section-head, .card, .icon-row). Tu zostaje tylko to, czego prymitywy
+// nie robią: rozkład kart, długa karta na dwie kolumny i wiersze listy
+// z celem dotykowym ≥ 44 px.
+
 .site-map {
-    padding-block: var(--space-section) 0;
-
-    &__heading {
-        margin-bottom: var(--space-l);
-    }
-
-    // Kafle grup. Jedna kolumna na telefonie, dwie od tabletu, trzy na
-    // szerokim ekranie. minmax(0, 1fr), a nie samo 1fr: długi wyraz
-    // („Pulmonologiczna”) nie rozpycha wtedy kolumny poza ekran.
-    // align-items: start — kafel z dziewięcioma poradniami jest wyższy
-    // od reszty i nie powinien rozciągać sąsiadów w wierszu.
-    &__groups {
+    // Siatka zamiast kolumn CSS: długa karta (np. dziewięć poradni) może
+    // zająć dwie kolumny i rozłożyć listę na dwie, a grid-auto-flow: dense
+    // dosuwa krótsze karty w wolne miejsca — bez pustej kolumny obok.
+    // align-items: start, żeby krótka karta nie rozciągała się do wysokości
+    // sąsiadki. minmax(0, 1fr): długie nazwy nie rozpychają kolumn.
+    &__grid {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
-        gap: var(--space-m);
+        grid-auto-flow: row dense;
         align-items: start;
+        gap: var(--card-gap);
 
         @media (min-width: 48rem) {
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -25,53 +27,86 @@
         }
     }
 
-    &__group {
-        padding: var(--space-m);
-        border-radius: var(--radius-lg);
-        background: var(--color-surface);
-    }
-
-    // .heading w selektorze jak w cards: gdy blok stoi pierwszy, grupy są
-    // h2, a h2.heading przebijałoby rozmiar ustawiony samą klasą.
-    &__group-heading.heading {
-        margin: 0 0 var(--space-s);
-        font-size: 1.125rem;
-        font-weight: var(--weight-strong);
-        letter-spacing: normal;
-    }
-
-    &__list {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-2xs);
-        list-style: none;
-        margin: 0;
-        padding: 0;
-
-        // Hierarchia widoczna także bez czytnika: wcięcie i linia
-        // prowadząca po lewej, jak gałąź drzewa.
-        &--nested {
-            margin-top: var(--space-2xs);
-            margin-left: 0.25rem;
-            padding-left: var(--space-s);
-            border-left: 2px solid var(--color-divider);
-            font-size: var(--text-small);
+    &__card--wide {
+        @media (min-width: 48rem) {
+            grid-column: span 2;
         }
     }
 
-    &__link {
-        color: var(--color-text);
+    // Ikona do pierwszej linii tytułu (prymityw .icon-row).
+    &__title {
+        --icon-line: calc(1.125rem * 1.3);
+    }
+
+    // .heading w selektorze: gdy blok stoi pierwszy, karty są h2,
+    // a h2.heading przebijałoby rozmiar ustawiony samą klasą.
+    &__card-heading.heading {
+        font-size: 1.125rem;
+        font-weight: var(--weight-strong);
+        line-height: 1.3;
+        letter-spacing: normal;
+    }
+
+    &__card-link {
+        color: inherit;
         text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
         text-underline-offset: 0.2em;
-        overflow-wrap: anywhere;
 
         &:hover {
             color: var(--color-accent);
             text-decoration-color: currentColor;
         }
+    }
 
-        &[aria-current='page'] {
-            font-weight: 600;
+    &__list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        // Dwie kolumny listy tylko w szerokiej karcie i tylko wtedy, gdy
+        // karta faktycznie ma dwie kolumny siatki. Kolejność czytania:
+        // w dół pierwszej kolumny, potem drugiej — jak w zwykłej liście.
+        &--split {
+            @media (min-width: 48rem) {
+                column-count: 2;
+                column-gap: var(--card-gap);
+            }
         }
+
+        // Hierarchia widoczna także bez czytnika: wcięcie i linia
+        // prowadząca po lewej, jak gałąź drzewa.
+        &--nested {
+            margin-inline-start: 0.25rem;
+            padding-inline-start: var(--space-s);
+            border-inline-start: 2px solid var(--color-divider);
+            font-size: var(--text-small);
+        }
+    }
+
+    &__item {
+        break-inside: avoid;
+    }
+
+    // Cały wiersz jest celem kliknięcia: min. 44 px wysokości (WCAG 2.5.8
+    // z zapasem do 2.5.5). Podkreślenie zostaje — odnośnik ma się
+    // odróżniać od tekstu nie tylko kolorem (WCAG 1.4.1).
+    &__link {
+        display: flex;
+        align-items: center;
+        min-block-size: 2.75rem;
+        padding-block: 0.25rem;
+        color: var(--color-text);
+        text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+        text-underline-offset: 0.2em;
+
+        &:hover {
+            color: var(--color-accent);
+            text-decoration-color: currentColor;
+        }
+    }
+
+    &__link[aria-current='page'],
+    &__card-link[aria-current='page'] {
+        font-weight: var(--weight-strong);
     }
 }

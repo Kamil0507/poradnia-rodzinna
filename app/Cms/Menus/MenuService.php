@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Cms\Menus;
 
+use App\Cms\Pages\PageHierarchy;
 use App\Cms\Support\CmsCache;
 use App\Cms\Support\LinkResolver;
 use Illuminate\Support\Collection;
@@ -27,6 +28,7 @@ final class MenuService
     public function __construct(
         private readonly LinkResolver $links,
         private readonly CmsCache $cache,
+        private readonly PageHierarchy $hierarchy,
     ) {}
 
     /**
@@ -41,7 +43,14 @@ final class MenuService
      */
     public function get(string $handle): Collection
     {
-        return $this->nodes($this->tree($handle));
+        // Ścieżki stron nadrzędnych wobec bieżącej (np. poradnie-specjalistyczne
+        // na stronie poradni). Liczone na każde żądanie, jak „bieżąca strona”.
+        $current = trim(request()->path(), '/');
+        $ancestors = $current === ''
+            ? []
+            : array_column($this->hierarchy->ancestors($current), 'slug');
+
+        return $this->nodes($this->tree($handle), $ancestors);
     }
 
     /**
@@ -92,36 +101,41 @@ final class MenuService
 
     /**
      * @param  array<int, array<string, mixed>>  $items
+     * @param  array<int, string>  $ancestors  ścieżki stron nadrzędnych wobec bieżącej
      * @return Collection<int, MenuNode>
      */
-    private function nodes(array $items): Collection
+    private function nodes(array $items, array $ancestors): Collection
     {
         return collect($items)
-            ->map(fn (array $item): MenuNode => new MenuNode(
-                label: (string) $item['label'],
-                href: (string) $item['href'],
-                newTab: (bool) $item['new_tab'],
-                isActive: $this->isActive((string) $item['href']),
-                children: $this->nodes((array) $item['children'])->all(),
-            ))
+            ->map(function (array $item) use ($ancestors): MenuNode {
+                $path = $this->localPath((string) $item['href']);
+
+                return new MenuNode(
+                    label: (string) $item['label'],
+                    href: (string) $item['href'],
+                    newTab: (bool) $item['new_tab'],
+                    isActive: $path !== null && $path === trim(request()->path(), '/'),
+                    children: $this->nodes((array) $item['children'], $ancestors)->all(),
+                    isAncestor: $path !== null && in_array($path, $ancestors, true),
+                );
+            })
             ->values();
     }
 
     /**
-     * Czy adres wskazuje na stronę, którą właśnie oglądamy.
+     * Ścieżka strony w tym serwisie, na którą prowadzi adres, albo null.
      *
      * Żądanie pobieramy w momencie wywołania, a nie przez konstruktor:
      * serwis jest scoped i jego instancja potrafi przeżyć żądanie,
      * a wtedy wstrzyknięty Request pokazywałby poprzedni adres.
      */
-    private function isActive(string $href): bool
+    private function localPath(string $href): ?string
     {
-        $request = request();
         $parts = parse_url($href);
 
         // Link zewnętrzny nigdy nie jest „bieżącą stroną”.
-        if (isset($parts['host']) && $parts['host'] !== $request->getHost()) {
-            return false;
+        if (isset($parts['host']) && $parts['host'] !== request()->getHost()) {
+            return null;
         }
 
         // Sam odnośnik do kotwicy („#kontakt”) to skok w obrębie tej samej
@@ -129,12 +143,9 @@ final class MenuService
         // złożone z kotwic ma aria-current="page" na każdej pozycji —
         // czytnik ekranu zapowiada wtedy osiem „bieżących stron”.
         if (! isset($parts['path'])) {
-            return false;
+            return null;
         }
 
-        $target = trim($parts['path'], '/');
-        $current = trim($request->path(), '/');
-
-        return $target === $current;
+        return trim($parts['path'], '/');
     }
 }

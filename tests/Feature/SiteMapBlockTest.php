@@ -30,9 +30,9 @@ final class SiteMapBlockTest extends TestCase
 
         $this->assertSame(
             ['Poradnia Kardiologiczna'],
-            $this->texts($xpath, '//nav//li[a[.="Poradnie specjalistyczne"]]/ul[contains(@class, "site-map__list--nested")]/li/a'),
+            $this->texts($xpath, '//nav[.//h3/a[normalize-space(.)="Poradnie specjalistyczne"]]/ul/li/a'),
         );
-        $this->assertSame(0, $xpath->query('//nav[.//h3[.="Pozostałe strony"]]//a[.="Poradnia Kardiologiczna"]')->length);
+        $this->assertSame(0, $xpath->query('//nav[.//h3[normalize-space(.)="Pozostałe strony"]]//a[.="Poradnia Kardiologiczna"]')->length);
     }
 
     public function test_kazda_strona_wystepuje_w_mapie_raz(): void
@@ -63,7 +63,7 @@ final class SiteMapBlockTest extends TestCase
 
         $xpath = $this->xpath();
 
-        $this->assertSame(1, $xpath->query('//nav[.//h3[.="Pozostałe strony"]]//a[.="Poradnia Kardiologiczna"]')->length);
+        $this->assertSame(1, $xpath->query('//nav[.//h3[normalize-space(.)="Pozostałe strony"]]//a[.="Poradnia Kardiologiczna"]')->length);
     }
 
     public function test_szkic_nie_pojawia_sie_nigdzie_a_po_publikacji_pojawia_sie_sam(): void
@@ -81,7 +81,7 @@ final class SiteMapBlockTest extends TestCase
         $xpath = $this->xpath();
 
         $this->assertSame(1, $xpath->query('//main//a[.="Klauzula RODO"]')->length);
-        $this->assertSame(1, $xpath->query('//li[a[.="Poradnie specjalistyczne"]]/ul/li/a[.="Tekst łatwy do czytania"]')->length);
+        $this->assertSame(1, $xpath->query('//nav[.//h3/a[normalize-space(.)="Poradnie specjalistyczne"]]/ul/li/a[.="Tekst łatwy do czytania"]')->length);
     }
 
     /**
@@ -99,14 +99,14 @@ final class SiteMapBlockTest extends TestCase
         $first = $this->xpath();
 
         $this->assertSame(1, $first->query('//section[contains(@class, "site-map")]//h1')->length);
-        $this->assertSame(['Menu główne', 'Pozostałe strony'], $this->texts($first, '//section[contains(@class, "site-map")]//h2'));
+        $this->assertSame(['Poradnie specjalistyczne', 'Pozostałe strony'], $this->texts($first, '//section[contains(@class, "site-map")]//h2'));
         $this->assertSame(0, $first->query('//section[contains(@class, "site-map")]//h3|//section[contains(@class, "site-map")]//ul//h2')->length);
 
         $this->siteMap(attach: $attach, withHeader: true);
         $second = $this->xpath();
 
         $this->assertSame(['Wszystkie strony'], $this->texts($second, '//section[contains(@class, "site-map")]//h2'));
-        $this->assertSame(['Menu główne', 'Pozostałe strony'], $this->texts($second, '//section[contains(@class, "site-map")]//h3'));
+        $this->assertSame(['Poradnie specjalistyczne', 'Pozostałe strony'], $this->texts($second, '//section[contains(@class, "site-map")]//h3'));
     }
 
     public function test_sama_mapa_jest_oznaczona_jako_biezaca_strona(): void
@@ -117,6 +117,53 @@ final class SiteMapBlockTest extends TestCase
         $xpath = $this->xpath();
 
         $this->assertSame(['Mapa strony'], $this->texts($xpath, '//main//a[@aria-current="page"]'));
+    }
+
+    /**
+     * Strona z podstronami dostaje własną kartę z tytułem-odnośnikiem,
+     * a pozycje bez podstron zostają razem w karcie z tytułem z panelu.
+     */
+    public function test_strona_z_podstronami_ma_wlasna_karte_a_reszta_zostaje_w_grupie(): void
+    {
+        $poradnie = $this->page('poradnie-specjalistyczne', 'Poradnie specjalistyczne');
+        $kardio = $this->page('poradnia-kardiologiczna', 'Poradnia Kardiologiczna');
+        $kontakt = $this->page('kontakt', 'Kontakt');
+        $this->menu('main', [$this->pageItem($poradnie, 'Poradnie specjalistyczne'), $this->pageItem($kontakt, 'Kontakt')]);
+        $this->siteMap(
+            groups: [['menu' => 'main', 'title' => 'Najważniejsze strony', 'icon' => 'heart']],
+            attach: [['parent' => $poradnie->id, 'pages' => [$kardio->id], 'icon' => 'stethoscope']],
+        );
+
+        $xpath = $this->xpath();
+
+        $this->assertSame(['Kontakt'], $this->texts($xpath, '//nav[.//h3[normalize-space(.)="Najważniejsze strony"]]/ul/li/a'));
+        $this->assertSame(
+            url('/poradnie-specjalistyczne'),
+            $xpath->query('//nav[contains(@class, "site-map__card")]//h3/a[normalize-space(.)="Poradnie specjalistyczne"]')->item(0)?->getAttribute('href'),
+        );
+        $this->assertSame(0, $xpath->query('//nav[contains(@class, "site-map__card")]//li/a[normalize-space(.)="Poradnie specjalistyczne"]')->length);
+        $this->assertSame(1, $xpath->query('//nav[.//h3/a[normalize-space(.)="Poradnie specjalistyczne"]]//*[name()="svg" and contains(@class, "icon")]')->length);
+    }
+
+    public function test_dluga_karta_zajmuje_dwie_kolumny_z_lista_na_dwie(): void
+    {
+        $poradnie = $this->page('poradnie-specjalistyczne', 'Poradnie specjalistyczne');
+        $ids = collect(range(1, 8))->map(fn (int $i): int => $this->page('poradnia-'.$i, 'Poradnia '.$i)->id)->all();
+        $this->menu('main', [$this->pageItem($poradnie, 'Poradnie specjalistyczne')]);
+        $this->siteMap(attach: [['parent' => $poradnie->id, 'pages' => $ids]]);
+
+        $card = $this->xpath()->query('//nav[.//h3/a[normalize-space(.)="Poradnie specjalistyczne"]]')->item(0);
+
+        $this->assertStringContainsString('site-map__card--wide', (string) $card?->getAttribute('class'));
+        $this->assertStringContainsString('site-map__list--split', (string) $card?->getElementsByTagName('ul')->item(0)?->getAttribute('class'));
+    }
+
+    public function test_tytul_grupy_pozostalych_stron_pochodzi_z_panelu(): void
+    {
+        $this->menu('main', []);
+        $this->siteMap(restTitle: 'Inne strony');
+
+        $this->assertSame(['Inne strony'], $this->texts($this->xpath(), '//section[contains(@class, "site-map")]//h3'));
     }
 
     /** @param array<int, array<string, mixed>> $items */
@@ -152,7 +199,7 @@ final class SiteMapBlockTest extends TestCase
      * @param  array<int, array<string, string>>|null  $groups
      * @param  array<int, array<string, mixed>>  $attach
      */
-    private function siteMap(?array $groups = null, array $attach = [], bool $withHeader = true): void
+    private function siteMap(?array $groups = null, array $attach = [], bool $withHeader = true, ?string $restTitle = null): void
     {
         $content = [
             ...($withHeader ? [['type' => 'page-header', 'data' => ['heading' => 'Mapa strony']]] : []),
@@ -161,6 +208,7 @@ final class SiteMapBlockTest extends TestCase
                 'groups' => $groups ?? [['menu' => 'main', 'title' => 'Menu główne']],
                 'attach' => $attach,
                 'rest' => true,
+                'rest_title' => $restTitle,
             ]],
         ];
 

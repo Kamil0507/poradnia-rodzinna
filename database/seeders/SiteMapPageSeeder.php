@@ -66,18 +66,23 @@ class SiteMapPageSeeder extends Seeder
     {
         return $this->block('site-map', [
             'heading' => 'Wszystkie strony serwisu',
+            // Tytuły dla pacjenta, nie nazwy menu z panelu. Pozycje z podstronami
+            // (Poradnie specjalistyczne, Dla pacjenta) dostają w mapie własne karty.
             'groups' => [
                 [
                     'menu' => 'main',
-                    'title' => 'Menu główne',
+                    'title' => 'Najważniejsze strony',
+                    'icon' => 'heart',
                 ],
                 [
                     'menu' => 'footer-informacje',
-                    'title' => 'Informacje',
+                    'title' => 'O poradni i dokumenty',
+                    'icon' => 'document',
                 ],
                 [
                     'menu' => 'pasek-dostepnosci',
                     'title' => 'Dostępność',
+                    'icon' => 'accessibility',
                 ],
             ],
             // Model stron jest płaski, więc hierarchię wskazujemy wprost —
@@ -93,10 +98,11 @@ class SiteMapPageSeeder extends Seeder
                     'poradnia-chorob-pluc',
                     'poradnia-logopedyczna',
                     'poradnia-medycyny-sportowej',
-                ]),
-                $this->attach(PatientInfoPageSeeder::SLUG, [UltrasoundPrepPageSeeder::SLUG]),
+                ], 'stethoscope'),
+                $this->attach(PatientInfoPageSeeder::SLUG, [UltrasoundPrepPageSeeder::SLUG], 'clipboard'),
             ])),
             'rest' => true,
+            'rest_title' => 'Pozostałe strony',
         ]);
     }
 
@@ -104,9 +110,9 @@ class SiteMapPageSeeder extends Seeder
      * Przypięcie w formacie bloku albo null, gdy strony nadrzędnej nie ma.
      *
      * @param  array<int, string>  $slugs
-     * @return array{parent: int, pages: array<int, int>}|null
+     * @return array{parent: int, pages: array<int, int>, icon: string}|null
      */
-    private function attach(string $parentSlug, array $slugs): ?array
+    private function attach(string $parentSlug, array $slugs, string $icon): ?array
     {
         $ids = Page::query()->whereIn('slug', [$parentSlug, ...$slugs])->pluck('id', 'slug');
 
@@ -121,6 +127,7 @@ class SiteMapPageSeeder extends Seeder
                 ->map(fn (string $slug): int => (int) $ids[$slug])
                 ->values()
                 ->all(),
+            'icon' => $icon,
         ];
     }
 }

@@ -1,46 +1,25 @@
 // Karty z wypunktowaniem — obszar i lista rzeczy, które obejmuje.
 
+//
+// Odstęp sekcji, nagłówek ze wstępem, karta i ikona przy tytule to
+// prymitywy z components/_components (.section, .section-head, .card,
+// .icon-row) — tu zostaje tylko to, co jest tego bloku.
+
 .list-cards {
-    padding-block: var(--space-section) 0;
-
-    &__lead {
-        margin: 0 0 var(--space-l);
-        color: var(--color-muted);
-        max-width: 42rem;
-    }
-
     &__list {
         display: grid;
         // Jawna kolumna minmax(0, 1fr): niejawna kolumna „auto" rosła do
         // najdłuższego słowa i karty wystawały przy 320 px (WCAG 1.4.10).
         grid-template-columns: minmax(0, 1fr);
-        gap: var(--space-m);
+        gap: var(--card-gap);
         margin: 0;
         padding: 0;
         list-style: none;
     }
 
-    &__card {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-s);
-        padding: var(--space-m);
-        border: 1px solid var(--color-divider);
-        border-radius: var(--radius-lg);
-        background: var(--color-card);
-    }
-
+    // Wysokość linii nazwy karty — do niej .icon-row wyrównuje ikonę.
     &__title {
-        display: flex;
-        align-items: center;
-        gap: 0.625rem;
-    }
-
-    &__icon {
-        flex: 0 0 auto;
-        width: 1.5rem;
-        height: 1.5rem;
-        color: var(--color-accent);
+        --icon-line: calc(var(--text-h3) * 1.3);
     }
 
     // .heading w selektorze celowo — jak w page-header. Gdy blok stoi
@@ -50,40 +29,88 @@
         margin: 0;
         font-size: var(--text-h3);
         font-weight: var(--weight-medium);
+        line-height: 1.3;
         letter-spacing: normal;
-        // Długie nazwy poradni nie mogą rozpychać karty przy 320 px.
-        overflow-wrap: anywhere;
     }
 
+    // Bez flex: 1 — lista zajmowała całą wolną wysokość karty i dociskała
+    // notę do dołu, a przy nierównych kartach nad notą zostawała dziura.
     &__bullets {
-        flex: 1;
         margin: 0;
         padding-left: 1.125rem;
         color: var(--color-muted);
         font-size: var(--text-small);
 
+        li {
+            break-inside: avoid;
+        }
+
         li + li {
-            margin-top: 0.375rem;
+            margin-top: var(--stack-xs);
         }
     }
 
     &__note {
         margin: 0;
-        padding: var(--space-s);
+        padding: var(--stack-s);
         border-radius: var(--radius);
         background: var(--color-surface);
         font-size: var(--text-small);
     }
 
+    // --- Kolejne etapy: numer przy tytule z licznika listy ---------------
+
+    &__list--steps {
+        counter-reset: etap;
+    }
+
+    &__list--steps &__card {
+        counter-increment: etap;
+    }
+
+    &__list--steps &__title::before {
+        // Numer jest dla oka — kolejność ogłasza czytnikowi samo <ol>,
+        // więc tekst alternatywny po ukośniku jest pusty.
+        content: counter(etap);
+        content: counter(etap) / '';
+        flex: 0 0 auto;
+        display: grid;
+        place-items: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: 50%;
+        background: var(--color-accent);
+        color: var(--color-accent-contrast);
+        font-weight: var(--weight-strong);
+    }
+
+    // --- Kolumny według liczby kart (ListCardsBlock::columns()) ----------
+    //
+    // Selektory zaczynają się od .list-cards, żeby przebić ogólną siatkę
+    // strony ETR (.page--etr main .list-cards__list, max 2 kolumny):
+    // tam też jedna karta ma zająć całą szerokość.
+
     @media (min-width: 48rem) {
-        &__list {
+        &__list--cols-2,
+        &__list--cols-3 {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 
     @media (min-width: 64rem) {
-        &__list {
+        &__list--cols-3 {
             grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        // Jedna karta na całą szerokość: punkty w dwóch kolumnach, żeby
+        // wiersz nie miał 150 znaków.
+        & &__list.list-cards__list--cols-1 {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        &__list--cols-1 &__bullets {
+            columns: 2;
+            column-gap: var(--stack-l);
         }
     }
 }

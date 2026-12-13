@@ -9,10 +9,8 @@
     // dzielenie, którego nie będzie, dobieramy dolną granicę clamp() tak,
     // żeby najdłuższy realny wyraz mieścił się przy 320 px.
     //
-    // To działa przy domyślnym rozmiarze. Przy „Tekst mocno powiększony"
-    // i odstępach z WCAG 1.4.12 „Ginekologiczna" czy „Laboratorium" i tak
-    // nie mieszczą się w 320 px — wtedy, i tylko wtedy, wyraz się łamie.
-    overflow-wrap: break-word;
+    // Przy „Tekst mocno powiększony" na 320 px łamanie wyrazu dziedziczy
+    // z body (tylko ≤ 22 rem) — patrz zasady łamania w base/_base.
 }
 
 // Po uwagach z 11.11: pogrubienie zostaje tylko w H1 i H2.
@@ -35,6 +33,176 @@ h4.heading {
     font-weight: var(--weight-medium);
 }
 
+// === PRYMITYWY UKŁADU ===================================================
+//
+// Wspólne klasy dla wszystkich bloków. Wartości są w abstracts/_tokens
+// (sekcja „SYSTEM UKŁADU"). Blok używa klas w widoku Blade albo tokenów
+// w swoim SCSS — nigdy własnych liczb dla tych samych rzeczy.
+//
+// Wzorzec bloku:
+//
+//   <section class="section moj-blok" aria-labelledby="…">
+//       <div class="container">
+//           <header class="section-head">            ← albo <div>
+//               <p class="eyebrow">Nadtytuł</p>      ← opcjonalnie
+//               <h2 class="heading" id="…">Tytuł</h2>
+//               <p class="section-head__lead">Wstęp.</p>   ← opcjonalnie
+//           </header>
+//           <ul class="moj-blok__list">
+//               <li class="card">…</li>
+//           </ul>
+//       </div>
+//   </section>
+
+// Odstęp nad sekcją. Bloki mają dziś własne `padding-block:
+// var(--space-section) 0` — przy przepinaniu zamieniamy na tę klasę
+// albo na `padding-block: var(--section-space) 0`.
+.section {
+    padding-block: var(--section-space) 0;
+}
+
+// Zawężenie TEKSTU do czytelnej długości wiersza. Zawsze do lewej —
+// lewa krawędź tekstu zgadza się z krawędzią kontenera i innych sekcji.
+.measure {
+    max-inline-size: var(--measure);
+}
+
+.measure--narrow {
+    max-inline-size: var(--measure-narrow);
+}
+
+// Nagłówek sekcji: nadtytuł (opcjonalny) + h2 + wstęp (opcjonalny).
+// Odstępy wewnątrz i pod spodem z tokenów, więc każda sekcja na stronie
+// ma ten sam rytm. Wariant --split stawia obok akcję (np. „Wszystkie
+// poradnie") i zawija ją pod spód, gdy brakuje miejsca.
+.section-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: var(--lead-gap);
+    margin-block-end: var(--section-head-gap);
+
+    > .eyebrow {
+        margin: 0 0 calc(var(--eyebrow-gap) - var(--lead-gap));
+    }
+
+    > .heading {
+        margin: 0;
+        max-inline-size: var(--measure);
+    }
+
+    &__lead {
+        margin: 0;
+        max-inline-size: var(--measure);
+        color: var(--color-muted);
+    }
+
+    &--split {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        justify-content: space-between;
+        gap: var(--space-m);
+
+        > :first-child {
+            display: grid;
+            gap: var(--lead-gap);
+            flex: 1 1 var(--measure-narrow);
+            max-inline-size: var(--measure);
+        }
+    }
+}
+
+// Karta: jeden wygląd dla kafli, kart poradni, kroków i kontaktu.
+// Wariant --surface (szare tło bez ramki) dla wyróżnionych boksów,
+// --interactive dla kart, które w całości są odnośnikiem (ramka
+// o kontraście 3:1 — WCAG 1.4.11 — i podświetlenie przy najechaniu).
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-s);
+    min-width: 0;
+    padding: var(--card-padding);
+    border: var(--card-border);
+    border-radius: var(--card-radius);
+    background: var(--color-card);
+    // W układzie kolumnowym (columns, masonry) karta nie dzieli się
+    // między kolumny.
+    break-inside: avoid;
+
+    > :where(h2, h3, h4, p, ul, ol) {
+        margin: 0;
+    }
+}
+
+.card--lg {
+    padding: var(--card-padding-lg);
+}
+
+.card--xl {
+    padding: var(--card-padding-xl);
+}
+
+.card--surface {
+    border-color: transparent;
+    background: var(--color-surface);
+}
+
+.card--interactive {
+    border-color: var(--color-border);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+    &:hover {
+        border-color: var(--color-accent);
+        box-shadow: var(--shadow-card);
+    }
+}
+
+// Ikona przy tytule, wyrównana do PIERWSZEJ linii tytułu (nie do środka
+// dwóch linii). Blok podaje wysokość linii tytułu w --icon-line, np.:
+//   .moj-blok__title { --icon-line: calc(var(--text-h3) * 1.3); }
+// Domyślnie 1lh, czyli wysokość linii samego wiersza.
+.icon-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+
+    > .icon,
+    > svg {
+        flex: 0 0 auto;
+        width: var(--icon-size);
+        height: var(--icon-size);
+        margin-block-start: max(0px, calc((var(--icon-line, 1lh) - var(--icon-size)) / 2));
+        color: var(--color-accent);
+    }
+
+    > :not(svg, .icon) {
+        min-width: 0;
+        margin: 0;
+    }
+}
+
+// Stos pionowy z równym odstępem (akapity, punkty, elementy karty).
+.stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--stack-s);
+
+    > * {
+        margin: 0;
+    }
+}
+
+.stack--m {
+    gap: var(--stack-m);
+}
+
+.stack--l {
+    gap: var(--stack-l);
+}
+
 .btn {
     display: inline-flex;
     align-items: center;
@@ -50,10 +218,16 @@ h4.heading {
     line-height: 1.2;
     text-decoration: none;
     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-    // Przycisk nie szerszy niż kolumna. Napis łamie się dopiero wtedy,
-    // gdy słowo samo nie mieści się w linii (320 px, A++ i odstępy 1.4.12).
+    // Przycisk nie szerszy niż kolumna. break-word, a nie anywhere: przy
+    // anywhere przycisk w rzędzie flex mógł się skurczyć poniżej słowa
+    // i łamać napis w środku także na desktopie. Łamanie w dowolnym
+    // miejscu zostaje tylko na bardzo wąskim ekranie (niżej).
     max-width: 100%;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+
+    @media (max-width: 22rem) {
+        overflow-wrap: anywhere;
+    }
 
     &--primary {
         background: var(--color-accent);
@@ -82,22 +256,24 @@ h4.heading {
 
 // Treść z RichEditora. Lista dozwolonych tagów jest krótka,
 // bo toolbar w panelu jest krótki.
+//
+// Zerowanie marginesów w :where() (specyficzność 0) i PRZED regułą
+// rytmu: wcześniej `.prose p { margin: 0 }` (0,1,1) przebijało
+// `.prose > * + *` (0,1,0) i akapity były sklejone.
 .prose {
-    > * + * {
-        margin-top: var(--space-s);
+    :where(p, ul, ol) {
+        margin: 0;
     }
 
-    p {
-        margin: 0;
+    > * + * {
+        margin-top: var(--space-s);
     }
 
     a {
         color: var(--color-accent);
     }
 
-    ul,
-    ol {
-        margin: 0;
+    :where(ul, ol) {
         padding-left: 1.25rem;
     }
 }
@@ -543,11 +719,22 @@ h4.heading {
         gap: var(--space-l);
     }
 
-    // Długi adres e-mail nie ma dzielenia na sylaby, więc bez tego
-    // wypychał kolumnę poza ekran przy 320 px i powiększonym tekście.
+    // Długi adres e-mail nie ma dzielenia na sylaby. Na desktopie kolumny
+    // mają minimum „auto" i mieszczą go w całości; łamanie w dowolnym
+    // miejscu tylko na bardzo wąskim ekranie, gdzie inaczej by wystawał.
     &__col {
-        min-width: 0;
-        overflow-wrap: anywhere;
+        overflow-wrap: break-word;
+
+        // Na telefonie kolumna jedna i może się zwęzić poniżej adresu
+        // e-mail; na desktopie min-width: auto pozwala jej urosnąć do
+        // jego długości (inaczej grid liczyłby minimum jako 0).
+        @media (max-width: 63.9375rem) {
+            min-width: 0;
+        }
+
+        @media (max-width: 22rem) {
+            overflow-wrap: anywhere;
+        }
     }
 
     &__brand {
@@ -687,7 +874,9 @@ h4.heading {
 
     @media (min-width: 64rem) {
         &__inner {
-            grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr);
+            // Minimum „auto" (gołe fr): kolumna z adresem e-mail rośnie do
+            // jego długości, zamiast łamać go w środku.
+            grid-template-columns: 1.4fr 1fr 1fr 1.1fr;
         }
     }
 }

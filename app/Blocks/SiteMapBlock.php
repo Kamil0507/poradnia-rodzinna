@@ -17,6 +17,7 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Collection;
 
@@ -43,6 +44,9 @@ use Illuminate\Support\Collection;
  */
 final class SiteMapBlock extends Block
 {
+    /** Od tylu pozycji karta zajmuje dwie kolumny siatki, a lista łamie się na dwie. */
+    private const WIDE_CARD_ITEMS = 8;
+
     public function __construct(
         private readonly MenuService $menus,
         private readonly LinkResolver $links,
@@ -98,9 +102,17 @@ final class SiteMapBlock extends Block
 
                     TextInput::make('title')
                         ->label('Tytuł grupy')
+                        ->helperText('Nazwa dla pacjenta, nie nazwa menu w panelu: '
+                            .'„Najważniejsze strony”, a nie „Menu główne”.')
                         ->required()
                         ->maxLength(120),
+
+                    Select::make('icon')
+                        ->label('Ikona grupy')
+                        ->options(Icon::class)
+                        ->default(Icon::Document->value),
                 ])
+                ->columns(3)
                 ->columnSpanFull(),
 
             Repeater::make('attach')
@@ -125,6 +137,12 @@ final class SiteMapBlock extends Block
                         ->multiple()
                         ->searchable()
                         ->required(),
+
+                    Select::make('icon')
+                        ->label('Ikona karty tej strony')
+                        ->helperText('Strona z przypiętymi podstronami dostaje w mapie własną kartę.')
+                        ->options(Icon::class)
+                        ->default(Icon::Document->value),
                 ])
                 ->columnSpanFull(),
 
@@ -133,6 +151,14 @@ final class SiteMapBlock extends Block
                 ->helperText('Strony, których nie ma w żadnym z wybranych menu ani wśród '
                     .'przypiętych. Bez tego mapa pomijałaby część serwisu.')
                 ->default(true)
+                ->live()
+                ->columnSpanFull(),
+
+            TextInput::make('rest_title')
+                ->label('Tytuł grupy pozostałych stron')
+                ->placeholder('Pozostałe strony')
+                ->maxLength(120)
+                ->visible(fn (Get $get): bool => (bool) $get('rest'))
                 ->columnSpanFull(),
         ];
     }
@@ -147,6 +173,7 @@ final class SiteMapBlock extends Block
         $groups = $data->items('groups')
             ->map(fn (BlockData $group): array => [
                 'title' => $group->string('title'),
+                'icon' => $group->enum('icon', Icon::class, Icon::Document),
                 'items' => $this->menus->get($group->string('menu')),
             ])
             ->values();
@@ -172,22 +199,98 @@ final class SiteMapBlock extends Block
         // Zwykła pętla, nie map(): $seen musi przechodzić z grupy do grupy,
         // a funkcja strzałkowa dostałaby jego kopię.
         $seen = [];
-        $placed = [];
+        $cards = [];
+        $restGroup = [
+            'title' => $data->string('rest_title', 'Pozostałe strony'),
+            'icon' => Icon::Document,
+            'items' => $rest,
+        ];
+        $icons = $this->attachmentIcons($data);
 
-        foreach ([...$groups->all(), ['title' => 'Pozostałe strony', 'items' => $rest]] as $group) {
+        foreach ([...$groups->all(), $restGroup] as $group) {
             $items = $this->place($group['items']->all(), $attached, $reserved, $seen);
 
-            if ($items !== []) {
-                $placed[] = ['title' => $group['title'], 'items' => $items];
-            }
+            array_push($cards, ...$this->cards($group, $items, $icons));
         }
 
         return [
             'heading' => $data->string('heading'),
-            'groups' => collect($placed),
+            'cards' => $cards,
             'level' => $context->headingLevel(),
             'groupLevel' => $context->subHeadingLevel(),
         ];
+    }
+
+    /**
+     * Karty mapy z jednej grupy, według treści, a nie według menu.
+     *
+     * Pozycja, która ma podstrony (np. „Poradnie specjalistyczne” z dziewięcioma
+     * poradniami), dostaje własną kartę, a jej tytuł jest odnośnikiem do niej.
+     * Pozostałe pozycje grupy zostają razem w karcie z tytułem grupy z panelu.
+     * Dzięki temu jedna karta nie rośnie na całą wysokość strony.
+     *
+     * @param  array{title: string, icon: Icon}  $group
+     * @param  array<int, MenuNode>  $items
+     * @param  array<string, Icon>  $icons  klucz adresu strony nadrzędnej => ikona
+     * @return array<int, array{title: string, href: ?string, current: bool, icon: Icon, items: array<int, MenuNode>, wide: bool}>
+     */
+    private function cards(array $group, array $items, array $icons): array
+    {
+        $flat = array_values(array_filter($items, fn (MenuNode $item): bool => ! $item->hasChildren()));
+        $sections = array_values(array_filter($items, fn (MenuNode $item): bool => $item->hasChildren()));
+        $cards = [];
+
+        if ($flat !== []) {
+            $cards[] = $this->card($group['title'], null, false, $group['icon'], $flat);
+        }
+
+        foreach ($sections as $section) {
+            $cards[] = $this->card(
+                $section->label,
+                $section->href,
+                $section->isActive,
+                $icons[self::key($section->href)] ?? $group['icon'],
+                $section->children,
+            );
+        }
+
+        return $cards;
+    }
+
+    /**
+     * @param  array<int, MenuNode>  $items
+     * @return array{title: string, href: ?string, current: bool, icon: Icon, items: array<int, MenuNode>, wide: bool}
+     */
+    private function card(string $title, ?string $href, bool $current, Icon $icon, array $items): array
+    {
+        return [
+            'title' => $title,
+            'href' => $href,
+            'current' => $current,
+            'icon' => $icon,
+            'items' => $items,
+            'wide' => count($items) >= self::WIDE_CARD_ITEMS,
+        ];
+    }
+
+    /**
+     * Ikony kart stron nadrzędnych z przypięć.
+     *
+     * @return array<string, Icon>
+     */
+    private function attachmentIcons(BlockData $data): array
+    {
+        $icons = [];
+
+        foreach ($data->items('attach') as $item) {
+            $parent = $this->node($item->int('parent'));
+
+            if ($parent !== null) {
+                $icons[self::key($parent->href)] ??= $item->enum('icon', Icon::class, Icon::Document);
+            }
+        }
+
+        return $icons;
     }
 
     /**

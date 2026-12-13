@@ -42,7 +42,9 @@
     // specyficzność (0,1,1). Samo &__heading (0,1,0) by przegrało
     // i nagłówek trzymałby 40 px także przy 320 px.
     &__heading.heading {
-        font-size: clamp(1.875rem, 4vw, 3.625rem);
+        // Dolna granica 1,75 rem: „specjalistyczne" (ok. 207 px) mieści się
+        // w panelu przy 320 px; przy 1,875 rem brakowało 5 px.
+        font-size: clamp(1.75rem, 4vw, 3.625rem);
         line-height: 1.08;
     }
 

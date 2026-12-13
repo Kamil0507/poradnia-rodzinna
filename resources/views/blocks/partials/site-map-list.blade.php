@@ -7,8 +7,15 @@
     aria-current="page", tak jak w menu serwisu. Zamiana na zwykły tekst
     zmieniałaby liczbę i kolejność pozycji między stronami, a osoba
     nawigująca po odnośnikach straciłaby punkt odniesienia „tu jestem”.
+
+    $split: długa lista (np. dziewięć poradni) łamie się na dwie kolumny
+    na szerokim ekranie. Kolejność czytania zostaje ta sama.
 --}}
-<ul @class(['site-map__list', 'site-map__list--nested' => $nested ?? false])>
+<ul @class([
+    'site-map__list',
+    'site-map__list--nested' => $nested ?? false,
+    'site-map__list--split' => $split ?? false,
+])>
     @foreach ($items as $item)
         <li class="site-map__item">
             <a
@@ -22,7 +29,7 @@
             >{{ $item->label }}<x-ui.new-tab-hint :target="$item->target()" /></a>
 
             @if ($item->hasChildren())
-                @include('blocks.partials.site-map-list', ['items' => $item->children, 'nested' => true])
+                @include('blocks.partials.site-map-list', ['items' => $item->children, 'nested' => true, 'split' => false])
             @endif
         </li>
     @endforeach

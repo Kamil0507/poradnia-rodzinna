@@ -167,8 +167,14 @@
     color: var(--color-accent);
     // Wersaliki z rozstrzeleniem: „SPECJALISTYCZNE" przy 320 px
     // i powiększonym tekście nie mieści się w linii (WCAG 1.4.10).
+    // anywhere tylko na bardzo wąskim ekranie: element jest inline-flex,
+    // a anywhere zmniejsza jego minimalną szerokość — na desktopie
+    // pozwoliłoby ścisnąć nadtytuł i łamać go w środku słowa.
     max-width: 100%;
-    overflow-wrap: anywhere;
+
+    @media (max-width: 22rem) {
+        overflow-wrap: anywhere;
+    }
 
     &::before {
         content: '';

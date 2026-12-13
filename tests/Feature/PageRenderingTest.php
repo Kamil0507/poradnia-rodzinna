@@ -62,7 +62,8 @@ final class PageRenderingTest extends TestCase
         // Kolejność bloków wynika z JSON, nie z kodu widoku.
         $hero = strpos($html, 'class="hero');
         $textImage = strpos($html, 'class="text-image');
-        $cta = strpos($html, 'class="cta');
+        // Sekcja CTA ma przed nazwą bloku wspólną klasę .section.
+        $cta = strpos($html, 'cta cta--');
 
         $this->assertNotFalse($hero);
         $this->assertNotFalse($textImage);

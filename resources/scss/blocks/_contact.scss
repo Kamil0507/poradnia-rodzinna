@@ -1,13 +1,13 @@
 // Dane kontaktowe z mapą dojazdu.
 
 .contact {
-    padding-block: var(--space-section) 0;
+    padding-block: var(--section-space) 0;
 
     &__card {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
         gap: var(--space-l);
-        padding: var(--space-l);
+        padding: var(--card-padding-xl);
         // Bez tego element siatki nie zwęża się poniżej swojej
         // najdłuższej niepodzielnej treści — a taką jest adres e-mail.
         min-width: 0;
@@ -114,18 +114,43 @@
         border-radius: var(--radius);
     }
 
-    // Na telefonie 48 px marginesu z każdej strony zjada połowę ekranu.
-    @media (max-width: 30rem) {
-        &__card {
-            padding: var(--space-m);
-        }
-    }
-
+    // Desktop: mapa sięga od góry do dołu lewej kolumny (jak na makiecie
+    // A3), zamiast kończyć się w połowie karty obok długiej listy danych.
+    // Przycisk „Wyznacz trasę" zostaje pod mapą.
     @media (min-width: 64rem) {
         &__card {
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            align-items: start;
-            padding: var(--space-xl);
+            align-items: stretch;
+        }
+
+        &__map {
+            grid-template-rows: minmax(0, 1fr);
+            grid-auto-rows: auto;
+            align-content: stretch;
+
+            > picture,
+            > .contact__map-frame,
+            > .contact__map-placeholder {
+                min-height: 20rem;
+            }
+
+            > picture {
+                display: block;
+            }
+        }
+
+        &__map-frame,
+        &__map-image {
+            height: 100%;
+            aspect-ratio: auto;
+        }
+
+        &__map-image {
+            object-fit: cover;
+        }
+
+        &__map-placeholder {
+            align-content: center;
         }
     }
 }

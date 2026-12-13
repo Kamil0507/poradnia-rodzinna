@@ -19,6 +19,7 @@ final readonly class MenuNode
         public bool $newTab,
         public bool $isActive,
         public array $children = [],
+        public bool $isAncestor = false,
     ) {}
 
     public function hasChildren(): bool
@@ -26,10 +27,13 @@ final readonly class MenuNode
         return $this->children !== [];
     }
 
-    /** Czy pozycja prowadzi do bieżącej strony albo zawiera taką pozycję. */
+    /**
+     * Czy pozycja prowadzi do bieżącej strony, do strony nadrzędnej wobec
+     * niej (PageHierarchy) albo zawiera taką pozycję.
+     */
     public function isCurrentTrail(): bool
     {
-        if ($this->isActive) {
+        if ($this->isActive || $this->isAncestor) {
             return true;
         }
 

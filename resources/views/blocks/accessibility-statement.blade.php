@@ -9,7 +9,7 @@
     Każdy identyfikator a11y-* występuje najwyżej raz (blok ma maxItems 1).
     Treści z RichEditora to HtmlString po sanityzacji — dlatego {{ }}.
 --}}
-<section class="prose-section prose-section--narrow a11y-statement" aria-labelledby="{{ $headingId }}">
+<section class="section prose-section prose-section--narrow a11y-statement" aria-labelledby="{{ $headingId }}">
     <div class="container prose-section__inner prose">
         <{{ $tags['title'] }} id="{{ $headingId }}" class="heading">Deklaracja dostępności</{{ $tags['title'] }}>
 

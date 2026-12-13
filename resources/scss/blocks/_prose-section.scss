@@ -2,18 +2,16 @@
 //
 // Odstęp u góry i zero u dołu — tak samo jak .list-cards i .cards.
 // Dzięki temu dwie sekcje pod sobą nie sumują marginesów.
+//
+// Kontener ma pełną szerokość jak w każdym bloku, więc nagłówek i tekst
+// zaczynają się od tej samej lewej krawędzi co nagłówek strony i karty.
+// Wcześniej wąski wariant zwężał cały kontener do 42rem i centrował go
+// osobno — kolumna „pływała” pośrodku, a nagłówek łamał się bez potrzeby.
 .prose-section {
-    padding-block: var(--space-section) 0;
+    // Odstęp nad sekcją daje klasa .section w widoku.
 
-    // Wąski wariant trzyma wiersz w okolicach 65 znaków. To nie jest
-    // upodobanie: przy dłuższych wierszach oko gubi początek następnego,
-    // a tu czyta się opisy chorób, często w stresie.
-    &--narrow &__inner {
-        max-width: 42rem;
-    }
-
-    &__heading {
-        margin-bottom: var(--space-m);
+    &__heading.heading {
+        margin: 0 0 var(--stack-m);
     }
 
     // Kolumna tekstu w gridzie lub flexie nie może kurczyć się poniżej
@@ -21,5 +19,15 @@
     // pasek przewijania (WCAG 1.4.10).
     &__text {
         min-width: 0;
+    }
+
+    // Wąski wariant trzyma wiersz w okolicach 65–75 znaków. To nie jest
+    // upodobanie: przy dłuższych wierszach oko gubi początek następnego,
+    // a tu czyta się opisy chorób, często w stresie. Ogranicza tylko
+    // tekst — do lewej, nie do środka. Deklaracja dostępności ma klasę
+    // .prose na całym kontenerze, więc tam ograniczamy jego dzieci.
+    &--narrow &__text,
+    &--narrow &__inner.prose > * {
+        max-width: var(--measure);
     }
 }

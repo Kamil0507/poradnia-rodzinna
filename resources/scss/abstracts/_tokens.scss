@@ -106,6 +106,52 @@
     --control-height: 3.375rem;
 
     --shadow-card: 0 1px 2px rgb(23 50 77 / 6%), 0 8px 24px rgb(23 50 77 / 8%);
+
+    // --- SYSTEM UKŁADU ----------------------------------------------------
+    //
+    // Zasady dla wszystkich bloków (szczegóły i klasy w components/_components):
+    //
+    // 1. JEDNA lewa krawędź. Każdy blok stoi w .container (ta sama szerokość
+    //    wszędzie). Blok NIE nadaje kontenerowi własnego max-width ani
+    //    marginesów. Zawężamy tylko tekst — klasą .measure albo tokenem
+    //    --measure — i zawsze do lewej (bez margin-inline: auto).
+    // 2. Rytm pionowy tylko z tokenów niżej. Żadnych „var(--space-l) bo tak
+    //    wyglądało" w nagłówkach sekcji.
+    // 3. Nagłówek sekcji to zawsze .section-head (nadtytuł? + h2 + wstęp?).
+    // 4. Karta to zawsze .card (padding, promień, ramka z tokenów).
+
+    // Długość wiersza tekstu ciągłego: ok. 65–75 znaków przy 19 px.
+    // Węższa miara dla wstępów obok zdjęcia lub w kolumnie.
+    --measure: 42rem;
+    --measure-narrow: 34rem;
+
+    // Odstęp między sekcjami strony: 4 rem na telefonie, 7 rem na desktopie.
+    --section-space: clamp(4rem, 2.5rem + 6vw, 7rem);
+
+    // Nadtytuł → nagłówek, nagłówek → wstęp, cały nagłówek sekcji → treść.
+    --eyebrow-gap: var(--space-s);
+    --lead-gap: var(--space-s);
+    --section-head-gap: clamp(1.75rem, 1.25rem + 2vw, 3rem);
+
+    // Odstępy w pionowych stosach: punkty listy, akapity, elementy karty.
+    --stack-xs: 0.375rem;
+    --stack-s: var(--space-s);
+    --stack-m: var(--space-m);
+    --stack-l: var(--space-l);
+
+    // Karta: jeden wygląd dla kafli, kart poradni, kroków, kontaktu.
+    --card-padding: clamp(1.25rem, 0.75rem + 2vw, 2rem);
+    // Wyróżniona karta (laboratorium, nagłówek podstrony, ETR): 24 → 48 px.
+    --card-padding-lg: clamp(1.5rem, 0.5rem + 3.5vw, 3rem);
+    // Duży boks sekcji (opieka koordynowana, kontakt): 24 → 80 px.
+    --card-padding-xl: clamp(1.5rem, -0.5rem + 6vw, 5rem);
+    --card-radius: var(--radius-lg);
+    --card-border: 1px solid var(--color-divider);
+    --card-gap: var(--space-m);
+
+    // Ikona przy tytule: rozmiar i wysokość linii tytułu, do której ją
+    // wyrównujemy (patrz .icon-row).
+    --icon-size: 1.5rem;
 }
 
 // Powiększanie tekstu z paska dostępności.

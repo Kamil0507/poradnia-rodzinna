@@ -1,46 +1,86 @@
-.faq {
-    padding-block: var(--space-section) 0;
+// Pytania i odpowiedzi.
+//
+// Pełna szerokość kontenera, jak każda sekcja: nagłówek i lista mają tę
+// samą lewą krawędź co nagłówek strony i karty nad nimi. Wcześniej
+// kolumna 48rem była wyśrodkowana osobno i jej krawędź „skakała"
+// względem reszty strony. Długość wiersza ogranicza sama odpowiedź.
 
-    &__inner {
-        max-width: 48rem;
-    }
+.faq {
+    // Odstęp sekcji i nagłówka dają .section i .section-head.
 
     &__list {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
-        gap: 0.5rem;
+        gap: var(--space-s);
     }
 
     &__item {
         border: 1px solid var(--color-border);
         border-radius: var(--radius);
-        padding: var(--space-s) var(--space-m);
+        background: var(--color-card);
 
         &[open] {
+            border-color: var(--color-accent);
             background: var(--color-surface);
         }
     }
 
+    // Padding siedzi na <summary>, a nie na <details>: cała linia pytania
+    // jest wtedy polem kliknięcia, a nie tylko tekst w jej środku.
     &__question {
+        display: flex;
+        align-items: baseline;
+        gap: 0.75rem;
+        padding: var(--space-s) var(--space-m);
         cursor: pointer;
+        list-style: none;
 
-        // Treść pytania to <span> w <summary> (zwykły tekst, nie nagłówek),
-        // więc ma płynąć obok znacznika rozwijania, a nie stać nad nim.
+        // Safari rysuje własny znacznik obok list-style.
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        // Własny znacznik zamiast domyślnego trójkąta: ten sam kształt,
+        // ale obraca się przy rozwinięciu, więc stan widać bez czytania.
+        // Dla czytnika ekranu stan ogłasza samo <details>.
+        &::before {
+            content: '';
+            flex: 0 0 auto;
+            width: 0;
+            height: 0;
+            border-block: 0.35em solid transparent;
+            border-inline-start: 0.55em solid var(--color-accent);
+            transition: transform 0.15s ease;
+        }
+
+        &:hover &-text {
+            color: var(--color-accent);
+        }
+
+        // Treść pytania to <span> w <summary> (zwykły tekst, nie nagłówek).
         &-text {
-            display: inline;
+            min-width: 0;
             margin: 0;
             font-size: inherit;
             font-weight: 700;
-        }
-
-        // Domyślny trójkąt zostaje — jest czytelnym sygnałem rozwijania
-        // i nie wymaga ikony, którą trzeba by opisywać dla czytników.
-        &::marker {
-            color: var(--color-accent);
+            overflow-wrap: anywhere;
         }
     }
 
+    &__item[open] &__question::before {
+        transform: rotate(90deg);
+    }
+
     &__answer {
-        margin-top: var(--space-s);
+        // Wiersz odpowiedzi trzymamy w okolicach 70 znaków — pełna szerokość
+        // kontenera to przy 1920 px ponad 150 znaków w linii.
+        max-width: var(--measure);
+        padding: 0 var(--space-m) var(--space-m) calc(var(--space-m) + 0.55em + 0.75rem);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &__question::before {
+            transition: none;
+        }
     }
 }

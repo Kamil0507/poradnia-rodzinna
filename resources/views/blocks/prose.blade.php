@@ -12,7 +12,7 @@
     obszarem bez nazwy, a to gorzej niż zwykły pojemnik.
 --}}
 <section
-    class="prose-section prose-section--{{ $width }}"
+    class="section prose-section prose-section--{{ $width }}"
     @if ($heading !== '') aria-labelledby="{{ $headingId }}" @endif
 >
     <div class="container prose-section__inner">

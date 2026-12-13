@@ -1,8 +1,11 @@
 .contact-form {
-    padding-block: var(--space-section) 0;
+    padding-block: var(--section-space) 0;
 
-    &__inner {
-        max-width: 42rem;
+    // Pełny kontener (jedna lewa krawędź z resztą strony), a szerokość
+    // ogranicza się na dzieciach — wcześniej zwężony kontener był
+    // wyśrodkowany osobno i formularz „pływał” pośrodku.
+    &__inner > * {
+        max-width: var(--measure);
     }
 
     &__lead {

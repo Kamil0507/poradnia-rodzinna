@@ -12,7 +12,7 @@
 @endphp
 
 <x-layouts.app :title="$title">
-    <section class="prose-section prose-section--narrow error-page" aria-labelledby="blad-naglowek">
+    <section class="section prose-section prose-section--narrow error-page" aria-labelledby="blad-naglowek">
         <div class="container prose-section__inner">
             <x-ui.heading level="h1" id="blad-naglowek" class="prose-section__heading">{{ $title }}</x-ui.heading>
 

@@ -14,6 +14,8 @@ use App\Cms\Media\MediaResolver;
 use App\Cms\Media\StoreImageDimensions;
 use App\Cms\Menus\MenuNav;
 use App\Cms\Menus\MenuService;
+use App\Cms\Pages\Page;
+use App\Cms\Pages\PageHierarchy;
 use App\Cms\Seo\SchemaOrg;
 use App\Cms\Seo\SeoMeta;
 use App\Cms\Settings\SettingsRepository;
@@ -77,8 +79,14 @@ final class CmsServiceProvider extends ServiceProvider
         // gotowe ImageData, a nie wołać resolvera mediów.
         View::composer('components.layouts.app', function ($view): void {
             $settings = app(SettingsRepository::class)->current();
+            $page = $view->getData()['page'] ?? null;
 
             $view->with([
+                // Strony nadrzędne do okruszków (PageHierarchy — to samo
+                // źródło co BreadcrumbList w danych strukturalnych).
+                'breadcrumbAncestors' => $page instanceof Page && ! $page->isHome()
+                    ? app(PageHierarchy::class)->ancestors($page->slug)
+                    : [],
                 'site' => $settings,
                 'footerStripImage' => $settings->footerStripImageId === null
                     ? null

@@ -1,26 +1,43 @@
 {{--
-    Mapa strony: każda grupa to osobny kafel z nagłówkiem i własnym
-    obszarem nawigacji (nav + aria-labelledby), więc czytnik ekranu
-    pozwala przeskakiwać między grupami tak samo jak między sekcjami.
-    Poziomy nagłówków przychodzą z kontekstu: nagłówek bloku, a grupy
-    o jeden niżej — bez przeskoków niezależnie od miejsca bloku.
+    Mapa strony: karty według treści. Strona z podstronami (np. Poradnie
+    specjalistyczne) ma własną kartę z tytułem-odnośnikiem, reszta pozycji
+    grupy siedzi w karcie z tytułem z panelu.
+
+    Każda karta to osobny obszar nawigacji (nav + aria-labelledby), więc
+    czytnik ekranu przeskakuje między nimi jak między sekcjami. Poziomy
+    nagłówków z kontekstu: nagłówek bloku, a karty o jeden niżej.
 --}}
-<section class="site-map" aria-labelledby="{{ $headingId }}">
-    <div class="container site-map__inner">
-        <x-ui.heading :level="$level" :id="$headingId" class="site-map__heading">{{ $heading }}</x-ui.heading>
+<section class="section site-map" aria-labelledby="{{ $headingId }}">
+    <div class="container">
+        <div class="section-head">
+            <x-ui.heading :level="$level" :id="$headingId">{{ $heading }}</x-ui.heading>
+        </div>
 
-        <div class="site-map__groups">
-            @foreach ($groups as $group)
-                @php($grupaId = $headingId.'-grupa-'.$loop->iteration)
+        <div class="site-map__grid">
+            @foreach ($cards as $card)
+                @php($kartaId = $headingId.'-grupa-'.$loop->iteration)
 
-                <nav class="site-map__group" aria-labelledby="{{ $grupaId }}">
-                    <x-ui.heading
-                        :level="$groupLevel"
-                        :id="$grupaId"
-                        class="site-map__group-heading"
-                    >{{ $group['title'] }}</x-ui.heading>
+                <nav
+                    @class(['card', 'site-map__card', 'site-map__card--wide' => $card['wide']])
+                    aria-labelledby="{{ $kartaId }}"
+                >
+                    <div class="icon-row site-map__title">
+                        <x-ui.icon :name="$card['icon']->value" />
 
-                    @include('blocks.partials.site-map-list', ['items' => $group['items']])
+                        <x-ui.heading :level="$groupLevel" :id="$kartaId" class="site-map__card-heading">
+                            @if ($card['href'])
+                                <a
+                                    href="{{ $card['href'] }}"
+                                    class="site-map__card-link"
+                                    @if ($card['current']) aria-current="page" @endif
+                                >{{ $card['title'] }}</a>
+                            @else
+                                {{ $card['title'] }}
+                            @endif
+                        </x-ui.heading>
+                    </div>
+
+                    @include('blocks.partials.site-map-list', ['items' => $card['items'], 'split' => $card['wide']])
                 </nav>
             @endforeach
         </div>

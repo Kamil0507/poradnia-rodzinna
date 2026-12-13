@@ -12,11 +12,33 @@ body {
     line-height: var(--line-base);
     color: var(--color-text);
     background: var(--color-bg);
-    // Siatka bezpieczeństwa dla reflow: słowo dłuższe niż dostępne
-    // miejsce (długi adres e-mail, „międzymiesiączkowe" przy powiększonym
-    // tekście i odstępach z WCAG 1.4.12) łamie się, zamiast wypychać
-    // stronę w bok. Słów, które się mieszczą, to nie dotyczy.
+}
+
+// --- Łamanie słów -------------------------------------------------------
+//
+// Słowo NIGDY nie łamie się w środku na desktopie. Zasady:
+// - akapity: text-wrap: pretty (bez sierot), nagłówki: balance (.heading);
+// - adresy e-mail i URL-e to jedyne realne ryzyko na każdej szerokości:
+//   break-word (łamie tylko, gdy ciąg nie mieści się w linii; nie zmienia
+//   minimalnej szerokości kolumny, więc siatka nie ściska go na desktopie);
+// - na bardzo wąskim ekranie (≤ 22 rem, czyli 320–352 px, także z A++)
+//   długie polskie słowa w dużym tekście mogą się nie mieścić — tam
+//   i tylko tam łamiemy je zamiast przewijać stronę w bok (WCAG 1.4.10).
+// Nie używamy hyphens: auto: Chromium nie ma słownika dzielenia dla
+// polskiego i zachowuje się jak hyphens: none.
+p {
+    text-wrap: pretty;
+}
+
+a[href^='mailto:'],
+a[href^='http'] {
     overflow-wrap: break-word;
+}
+
+@media (max-width: 22rem) {
+    body {
+        overflow-wrap: break-word;
+    }
 }
 
 // Kontrolki działające tylko ze skryptem. Klasę „js" na <html> ustawia

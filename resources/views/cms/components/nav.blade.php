@@ -11,7 +11,10 @@
                     <a
                         href="{{ $item->href }}"
                         @class(['nav__link', 'is-current' => $item->isCurrentTrail()])
-                        @if ($current && $item->isActive) aria-current="page" @endif
+                        {{-- "page" tylko dla bieżącej strony; rodzic z hierarchii
+                             (np. Poradnie specjalistyczne na stronie poradni)
+                             dostaje "true": „tu jesteś w tej sekcji”. --}}
+                        @if ($current && $item->isActive) aria-current="page" @elseif ($current && $item->isAncestor) aria-current="true" @endif
                         @if ($item->target())
                             target="{{ $item->target() }}"
                             rel="{{ $item->rel() }}"

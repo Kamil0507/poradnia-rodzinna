@@ -9,6 +9,7 @@ use App\Cms\Blocks\RenderedBlock;
 use App\Cms\Library\StructuredDataBlock;
 use App\Cms\Media\MediaResolver;
 use App\Cms\Pages\Page;
+use App\Cms\Pages\PageHierarchy;
 use App\Cms\Settings\SettingsRepository;
 use App\Cms\Settings\SiteSettings;
 use App\Cms\Settings\StructuredDataSettings;
@@ -42,6 +43,7 @@ final class StructuredData
         private readonly SettingsRepository $settings,
         private readonly MediaResolver $media,
         private readonly ClinicPages $clinics,
+        private readonly PageHierarchy $hierarchy,
     ) {}
 
     /**
@@ -223,7 +225,9 @@ final class StructuredData
     }
 
     /**
-     * Ta sama ścieżka co widoczne okruszki w layoucie: strona główna i bieżąca.
+     * Ta sama ścieżka co widoczne okruszki w layoucie: strona główna,
+     * strony nadrzędne z PageHierarchy i bieżąca strona. Każda pozycja ma
+     * nazwę i pełny adres — ListItem bez item to dla Google błąd.
      *
      * @return array<string, mixed>|null
      */
@@ -233,13 +237,23 @@ final class StructuredData
             return null;
         }
 
+        $trail = [
+            ['name' => 'Strona główna', 'item' => url('/')],
+            ...array_map(
+                static fn (array $ancestor): array => ['name' => $ancestor['label'], 'item' => $ancestor['url']],
+                $this->hierarchy->ancestors($page->slug),
+            ),
+            ['name' => $page->title, 'item' => $page->url()],
+        ];
+
         return [
             '@type' => 'BreadcrumbList',
             '@id' => $page->url().'#breadcrumb',
-            'itemListElement' => [
-                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Strona główna', 'item' => url('/')],
-                ['@type' => 'ListItem', 'position' => 2, 'name' => $page->title, 'item' => $page->url()],
-            ],
+            'itemListElement' => array_map(
+                static fn (array $item, int $index): array => ['@type' => 'ListItem', 'position' => $index + 1, ...$item],
+                $trail,
+                array_keys($trail),
+            ),
         ];
     }
 
