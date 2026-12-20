@@ -496,6 +496,19 @@ h4.heading {
 
         &__tools {
             justify-content: flex-end;
+            gap: var(--space-s) 1rem;
+        }
+
+        // Pasek ma się zmieścić w jednym wierszu. Napis „Rozmiar tekstu”
+        // zostaje dla czytnika ekranu (nazwa grupy przycisków), na ekranie
+        // trzy litery A różnej wielkości mówią same za siebie.
+        .a11y__label {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
         }
     }
 }
