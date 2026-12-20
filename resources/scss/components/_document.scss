@@ -32,7 +32,9 @@
     // Bloki mają własny .container. W kolumnie dokumentu szerokość
     // i margines boczny daje już układ, więc wewnętrzny kontener ich
     // nie dokłada — inaczej tekst odsunąłby się od lewej krawędzi.
-    &__content .container {
+    // Wyjątek: CTA to pudełko z tłem, jego padding jest wewnętrznym
+    // odstępem treści od krawędzi tła, więc zostaje.
+    &__content .container:not(.cta__inner) {
         max-width: none;
         padding-inline: 0;
     }
