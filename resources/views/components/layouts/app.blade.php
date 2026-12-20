@@ -10,6 +10,7 @@
     // tel:+48… — wspólny helper z blokami, żeby numer działał też
     // z zagranicznej karty SIM.
     $phoneHref = \App\Blocks\PhoneNumber::telHref((string) $site->contactPhone);
+    $phoneAltHref = \App\Blocks\PhoneNumber::telHref((string) $site->contactPhoneAlt);
 @endphp
 
 <!DOCTYPE html>
@@ -116,11 +117,17 @@
             <div class="container topbar__inner">
                 <ul class="topbar__contact">
                     @if ($phoneHref)
-                        <li>
-                            <a href="{{ $phoneHref }}">
-                                <x-ui.icon name="phone" />
-                                Rejestracja: {{ $site->contactPhone }}
-                            </a>
+                        {{-- Napis „Rejestracja” tylko dla czytnika: w wąskim pasku
+                             liczy się miejsce, a ikona telefonu mówi to samo. --}}
+                        <li class="topbar__phones">
+                            <x-ui.icon name="phone" />
+                            <span class="sr-only">Rejestracja:</span>
+                            <a href="{{ $phoneHref }}">{{ $site->contactPhone }}</a>
+                            @if ($phoneAltHref)
+                                <span aria-hidden="true">·</span>
+                                <span class="sr-only">lub</span>
+                                <a href="{{ $phoneAltHref }}">{{ $site->contactPhoneAlt }}</a>
+                            @endif
                         </li>
                     @endif
 
@@ -270,6 +277,12 @@
                     @if ($phoneHref)
                         <p class="site-footer__phone">
                             <a href="{{ $phoneHref }}">{{ $site->contactPhone }}</a>
+                        </p>
+                    @endif
+
+                    @if ($phoneAltHref)
+                        <p class="site-footer__phone">
+                            <a href="{{ $phoneAltHref }}">{{ $site->contactPhoneAlt }}</a>
                         </p>
                     @endif
 

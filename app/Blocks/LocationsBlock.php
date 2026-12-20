@@ -66,6 +66,12 @@ final class LocationsBlock extends Block
                 ->maxLength(40)
                 ->columnSpanFull(),
 
+            TextInput::make('branch_badge_label')
+                ->label('Napis na plakietce pozostałych placówek')
+                ->helperText('Np. „Filia”. Puste = bez plakietki.')
+                ->maxLength(40)
+                ->columnSpanFull(),
+
             Repeater::make('items')
                 ->label('Placówki')
                 ->addActionLabel('Dodaj placówkę')
@@ -100,6 +106,11 @@ final class LocationsBlock extends Block
                         ->required()
                         ->maxLength(40),
 
+                    TextInput::make('phone_alt')
+                        ->label('Drugi telefon')
+                        ->tel()
+                        ->maxLength(40),
+
                     LinkField::make('map', 'Odnośnik do mapy'),
                 ])
                 ->columnSpanFull(),
@@ -117,6 +128,7 @@ final class LocationsBlock extends Block
             'heading' => $data->string('heading'),
             'lead' => $data->string('lead'),
             'badgeLabel' => $data->string('badge_label', 'Siedziba główna'),
+            'branchBadgeLabel' => $data->string('branch_badge_label'),
             'items' => $data->items('items')
                 ->map(fn (BlockData $item): array => [
                     'name' => $item->string('name'),
@@ -124,6 +136,8 @@ final class LocationsBlock extends Block
                     'address' => $item->string('address'),
                     'phone' => $item->string('phone'),
                     'phoneHref' => PhoneNumber::telHref($item->string('phone')),
+                    'phoneAlt' => $item->string('phone_alt'),
+                    'phoneAltHref' => PhoneNumber::telHref($item->string('phone_alt')),
                     'map' => $item->link('map'),
                 ])
                 ->map(fn (array $item): array => [

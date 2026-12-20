@@ -86,6 +86,11 @@ final class ContactDetailsBlock extends Block
                 ->tel()
                 ->maxLength(40),
 
+            TextInput::make('phone_alt')
+                ->label('Drugi telefon')
+                ->tel()
+                ->maxLength(40),
+
             TextInput::make('email')
                 ->label('E-mail')
                 ->email()
@@ -191,6 +196,8 @@ final class ContactDetailsBlock extends Block
             'address' => $data->string('address'),
             'phone' => $phone,
             'phoneHref' => PhoneNumber::telHref($phone),
+            'phoneAlt' => $data->string('phone_alt'),
+            'phoneAltHref' => PhoneNumber::telHref($data->string('phone_alt')),
             'email' => $data->string('email'),
             'hours' => $data->string('hours'),
             'accessibility' => $data->string('accessibility'),

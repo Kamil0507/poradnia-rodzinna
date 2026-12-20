@@ -19,7 +19,12 @@
                             <dt><x-ui.icon name="phone" /><span>{{ $labels['phone'] }}</span></dt>
                             {{-- Dopisek dla czytnika ekranu: na liście odnośników
                                  sam numer nie mówi, co się stanie po kliknięciu. --}}
-                            <dd><a href="{{ $phoneHref }}"><span class="sr-only">Zadzwoń: </span>{{ $phone }}</a></dd>
+                            <dd>
+                                <a href="{{ $phoneHref }}"><span class="sr-only">Zadzwoń: </span>{{ $phone }}</a>
+                                @if ($phoneAlt !== '' && $phoneAltHref)
+                                    <br><a href="{{ $phoneAltHref }}"><span class="sr-only">Zadzwoń: </span>{{ $phoneAlt }}</a>
+                                @endif
+                            </dd>
                         </div>
                     @endif
 

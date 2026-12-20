@@ -39,6 +39,8 @@ final readonly class SiteSettings
         public ?string $defaultDescription = null,
         public bool $aiBotsAllowed = true,
         public ?string $llmsIntro = null,
+        // Drugi numer rejestracji (np. komórkowy), pokazywany obok pierwszego.
+        public ?string $contactPhoneAlt = null,
     ) {}
 
     /** @param array<string, mixed> $values */
@@ -74,6 +76,7 @@ final readonly class SiteSettings
             // asystentów AI tak samo jak dla wyszukiwarek.
             aiBotsAllowed: ! in_array($values['ai_bots_allowed'] ?? true, [false, 0, '0'], true),
             llmsIntro: self::text($values, 'llms_intro'),
+            contactPhoneAlt: self::text($values, 'contact_phone_alt'),
         );
     }
 

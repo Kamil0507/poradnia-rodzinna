@@ -416,6 +416,18 @@ h4.heading {
         gap: var(--space-s) var(--space-m);
     }
 
+    // Oba numery w jednym wierszu: numer łamany w pół („84 664 22 / 49”)
+    // jest nieczytelny.
+    &__phones {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4375rem;
+    }
+
+    &__contact li {
+        white-space: nowrap;
+    }
+
     a {
         display: inline-flex;
         align-items: center;
@@ -469,11 +481,21 @@ h4.heading {
         }
     }
 
+    // Na komputerze kontakt i narzędzia w jednym wierszu: kontakt bierze
+    // tyle, ile potrzebuje, narzędzia dosuwają się do prawej.
     @media (min-width: 64rem) {
         &__inner {
-            grid-template-columns: minmax(0, 1fr) auto;
+            grid-template-columns: auto minmax(0, 1fr);
             align-items: center;
             gap: var(--space-m);
+        }
+
+        &__contact {
+            flex-wrap: nowrap;
+        }
+
+        &__tools {
+            justify-content: flex-end;
         }
     }
 }

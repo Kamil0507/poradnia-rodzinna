@@ -76,16 +76,19 @@
         margin: 0;
     }
 
+    // Cały nagłówek w kolorze marki (prośba Zamawiającego z 20.12:
+    // dwukolorowy napis gryzł się z czerwonym logo).
     &__heading {
         line-height: 1.06;
         font-weight: 700;
         letter-spacing: -0.02em;
+        color: var(--color-accent);
     }
 
-    // Druga część nagłówka w kolorze marki. Redakcja wpisuje ją w osobnym
-    // polu, więc nie da się tędy wstawić do nagłówka dowolnego HTML-a.
+    // Druga część nagłówka z osobnego pola. Redakcja nie wstawi tędy
+    // do nagłówka dowolnego HTML-a.
     &__accent {
-        color: var(--color-accent);
+        color: inherit;
     }
 
     &__lead {

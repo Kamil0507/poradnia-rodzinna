@@ -21,6 +21,8 @@
 
                             @if ($item['primary'])
                                 <span class="locations__badge">{{ $badgeLabel }}</span>
+                            @elseif ($branchBadgeLabel !== '')
+                                <span class="locations__badge">{{ $branchBadgeLabel }}</span>
                             @endif
                         </x-ui.heading>
 
@@ -34,6 +36,13 @@
                             <a href="{{ $item['phoneHref'] }}" class="locations__phone">
                                 <x-ui.icon name="phone" />
                                 <span class="sr-only">Zadzwoń: </span>{{ $item['phone'] }}
+                            </a>
+                        @endif
+
+                        @if ($item['phoneAlt'] !== '' && $item['phoneAltHref'])
+                            <a href="{{ $item['phoneAltHref'] }}" class="locations__phone">
+                                <x-ui.icon name="phone" />
+                                <span class="sr-only">Zadzwoń: </span>{{ $item['phoneAlt'] }}
                             </a>
                         @endif
 

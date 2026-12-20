@@ -195,6 +195,12 @@ class ManageSettings extends Page
                             ->tel()
                             ->maxLength(40),
 
+                        TextInput::make('contact_phone_alt')
+                            ->label('Drugi telefon')
+                            ->helperText('Pokazuje się obok pierwszego w pasku nad nagłówkiem i w stopce. Przycisk „Zadzwoń” wybiera pierwszy numer.')
+                            ->tel()
+                            ->maxLength(40),
+
                         Textarea::make('address')
                             ->label('Adres')
                             ->rows(3)
