@@ -19,7 +19,7 @@ final readonly class SiteSettings
 
     /**
      * @param  array<int, array{platform: string, url: string}>  $socials
-     * @param  array{url: string, label: string}|null  $footerStripLink
+     * @param  list<FundingItem>  $fundingItems
      */
     public function __construct(
         public string $siteName,
@@ -34,9 +34,7 @@ final readonly class SiteSettings
         public ?int $defaultOgImageId,
         public ?string $analyticsId,
         public ?string $footerNote,
-        public ?string $footerStripText,
-        public ?array $footerStripLink,
-        public ?int $footerStripImageId,
+        public array $fundingItems,
         public string $titlePattern = self::DEFAULT_TITLE_PATTERN,
         public ?string $defaultDescription = null,
         public bool $aiBotsAllowed = true,
@@ -69,9 +67,7 @@ final readonly class SiteSettings
             defaultOgImageId: self::id($values, 'default_og_image_id'),
             analyticsId: self::analyticsId(self::text($values, 'analytics_id')),
             footerNote: self::text($values, 'footer_note'),
-            footerStripText: self::text($values, 'footer_strip_text'),
-            footerStripLink: self::stripLink($values),
-            footerStripImageId: self::id($values, 'footer_strip_image_id'),
+            fundingItems: self::fundingItems($values),
             titlePattern: self::titlePattern(self::text($values, 'seo_title_pattern')),
             defaultDescription: self::text($values, 'seo_default_description'),
             // Brak wartości = zgoda: domyślnie serwis jest widoczny dla
@@ -107,31 +103,44 @@ final readonly class SiteSettings
     }
 
     /**
-     * Odnośnik w pasie pod stopką.
+     * Projekty unijne w pasie nad stopką.
      *
-     * Bez etykiety albo bez adresu nie ma czego renderować, więc zwracamy
-     * null zamiast linku z pustym tekstem — taki link jest dla czytnika
-     * ekranu pozycją bez nazwy.
+     * Lista `funding_items` z panelu ma pierwszeństwo, także pusta: redakcja
+     * mogła świadomie usunąć wszystkie pozycje. Dopiero gdy klucza nie ma
+     * wcale, bierzemy stare pojedyncze pola footer_strip_*, zapisane przed
+     * zamianą pasa na listę.
      *
      * @param  array<string, mixed>  $values
-     * @return array{url: string, label: string}|null
+     * @return list<FundingItem>
      */
-    private static function stripLink(array $values): ?array
+    public static function fundingItems(array $values): array
     {
-        $url = self::text($values, 'footer_strip_link');
-        $label = self::text($values, 'footer_strip_link_label');
+        if (! array_key_exists('funding_items', $values)) {
+            $item = FundingItem::make(
+                $values['footer_strip_text'] ?? null,
+                $values['footer_strip_link'] ?? null,
+                $values['footer_strip_link_label'] ?? null,
+                $values['footer_strip_image_id'] ?? null,
+            );
 
-        if ($url === null || $label === null) {
-            return null;
+            return $item === null ? [] : [$item];
         }
 
-        // Ta sama whitelista schematów co w treści: bez niej pole w panelu
-        // byłoby miejscem na javascript: w każdej podstronie.
-        if (preg_match('#^(https?://|/|\#)#i', $url) !== 1) {
-            return null;
+        $items = [];
+
+        foreach (is_array($values['funding_items']) ? $values['funding_items'] : [] as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+
+            $item = FundingItem::make($row['text'] ?? null, $row['link'] ?? null, $row['link_label'] ?? null, $row['image_id'] ?? null);
+
+            if ($item !== null) {
+                $items[] = $item;
+            }
         }
 
-        return ['url' => $url, 'label' => $label];
+        return $items;
     }
 
     /**

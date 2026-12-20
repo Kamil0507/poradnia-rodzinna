@@ -312,27 +312,31 @@
             </div>
         </div>
 
-        @if ($site->footerStripText || $footerStripImage)
-            {{-- Pas pod stopką: informacja o dofinansowaniu, logotypy
-                 partnerów, certyfikaty. Osobna, biała sekcja, bo
-                 zestawienie znaków UE ma zasady użycia i nie wolno
-                 go kłaść na ciemnym tle. --}}
+        @if ($fundingItems !== [])
+            {{-- Pas projektów unijnych: zestawienie znaków, klauzula
+                 i odnośnik, po jednej pozycji na projekt. Osobna, biała
+                 sekcja, bo zestawienia znaków UE nie wolno kłaść na
+                 ciemnym tle. --}}
             <div class="funding">
-                <div class="container">
-                    @if ($site->footerStripText)
-                        <p class="funding__note">
-                            {{ $site->footerStripText }}
-
-                            @if ($site->footerStripLink)
-                                <a href="{{ $site->footerStripLink['url'] }}">{{ $site->footerStripLink['label'] }}</a>
+                <ul class="container funding__list" role="list">
+                    @foreach ($fundingItems as $funding)
+                        <li class="funding__item">
+                            @if ($funding['image'])
+                                <x-ui.image :image="$funding['image']" sizes="(min-width: 48rem) 48rem, 100vw" class="funding__logos" />
                             @endif
-                        </p>
-                    @endif
 
-                    @if ($footerStripImage)
-                        <x-ui.image :image="$footerStripImage" sizes="(min-width: 48rem) 42rem, 100vw" class="funding__logos" />
-                    @endif
-                </div>
+                            @if ($funding['item']->text || $funding['item']->link)
+                                <p class="funding__note">
+                                    {{ $funding['item']->text }}
+
+                                    @if ($funding['item']->link)
+                                        <a href="{{ $funding['item']->link['url'] }}">{{ $funding['item']->link['label'] }}</a>
+                                    @endif
+                                </p>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
             </div>
         @endif
     </footer>

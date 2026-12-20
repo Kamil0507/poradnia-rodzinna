@@ -19,6 +19,7 @@ use App\Cms\Pages\Page;
 use App\Cms\Pages\PageHierarchy;
 use App\Cms\Seo\SchemaOrg;
 use App\Cms\Seo\SeoMeta;
+use App\Cms\Settings\FundingItem;
 use App\Cms\Settings\SettingsRepository;
 use App\Cms\Support\CmsCache;
 use App\Cms\Support\LinkResolver;
@@ -89,12 +90,17 @@ final class CmsServiceProvider extends ServiceProvider
                     ? app(PageHierarchy::class)->ancestors($page->slug)
                     : [],
                 'site' => $settings,
-                'footerStripImage' => $settings->footerStripImageId === null
-                    ? null
-                    : app(MediaResolver::class)->resolve([
-                        'media_id' => $settings->footerStripImageId,
-                        'decorative' => false,
-                    ]),
+                // Pas projektów unijnych nad stopką: każdy projekt z gotowym
+                // obrazem zestawienia znaków (ALT z biblioteki mediów).
+                'fundingItems' => array_map(static fn (FundingItem $item): array => [
+                    'item' => $item,
+                    'image' => $item->imageId === null
+                        ? null
+                        : app(MediaResolver::class)->resolve([
+                            'media_id' => $item->imageId,
+                            'decorative' => false,
+                        ]),
+                ], $settings->fundingItems),
                 // Skrypty śledzące i baner zgód (Ustawienia → Skrypty i zgody).
                 'consent' => app(ConsentRepository::class)->current(),
             ]);

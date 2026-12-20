@@ -197,7 +197,7 @@ final class SettingsTest extends TestCase
 
         // Pole w ustawieniach obowiązuje ta sama whitelista schematów
         // co treść — inaczej byłoby to wstrzyknięcie JS-a w każdą podstronę.
-        $this->assertNull(app(SettingsRepository::class)->current()->footerStripLink);
+        $this->assertNull(app(SettingsRepository::class)->current()->fundingItems[0]->link);
 
         $this->settings([
             'footer_strip_text' => 'Informacja o projekcie.',
@@ -205,7 +205,48 @@ final class SettingsTest extends TestCase
         ]);
 
         // Adres bez etykiety to dla czytnika ekranu odnośnik bez nazwy.
-        $this->assertNull(app(SettingsRepository::class)->current()->footerStripLink);
+        $this->assertNull(app(SettingsRepository::class)->current()->fundingItems[0]->link);
+    }
+
+    public function test_pas_pokazuje_kazdy_projekt_unijny_z_logotypami_klauzula_i_linkiem(): void
+    {
+        $fers = $this->mediaItem(alt: 'Zestawienie znaków FERS');
+        $feniks = $this->mediaItem(alt: 'Zestawienie znaków FEnIKS');
+
+        $this->settings([
+            // Dawne pole zostaje w bazie, ale lista ma pierwszeństwo.
+            'footer_strip_text' => 'Stary pas.',
+            'funding_items' => [
+                ['text' => 'Projekt Dostępność Plus dla AOS.', 'link' => '/postepowania-i-projekty', 'link_label' => 'Więcej o projekcie', 'image_id' => $fers->id],
+                ['text' => 'Projekt Wsparcie POZ.', 'link' => '', 'link_label' => '', 'image_id' => $feniks->id],
+                ['text' => '', 'link' => '', 'link_label' => '', 'image_id' => null],
+            ],
+        ]);
+        $this->page();
+
+        $html = $this->get('/o-nas')->assertOk()->getContent();
+
+        $this->assertSame(2, substr_count($html, 'class="funding__item"'));
+        $this->assertStringContainsString('alt="Zestawienie znaków FERS"', $html);
+        $this->assertStringContainsString('alt="Zestawienie znaków FEnIKS"', $html);
+        $this->assertStringContainsString('Projekt Wsparcie POZ.', $html);
+        $this->assertStringContainsString('href="/postepowania-i-projekty">Więcej o projekcie</a>', $html);
+        $this->assertStringNotContainsString('Stary pas.', $html);
+    }
+
+    public function test_pas_z_samych_dawnych_pol_dziala_dopoki_nie_ma_listy(): void
+    {
+        $this->settings(['footer_strip_text' => 'Projekt współfinansowany ze środków UE.']);
+
+        $items = app(SettingsRepository::class)->current()->fundingItems;
+
+        $this->assertCount(1, $items);
+        $this->assertSame('Projekt współfinansowany ze środków UE.', $items[0]->text);
+
+        // Pusta lista zapisana w panelu to świadome usunięcie pasa.
+        $this->settings(['footer_strip_text' => 'Projekt współfinansowany ze środków UE.', 'funding_items' => []]);
+
+        $this->assertSame([], app(SettingsRepository::class)->current()->fundingItems);
     }
 
     /**

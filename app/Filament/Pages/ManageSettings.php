@@ -24,6 +24,7 @@ use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Str;
 
 /**
  * Ustawienia globalne serwisu.
@@ -70,6 +71,9 @@ class ManageSettings extends Page
         $this->form->fill([
             'ai_bots_allowed' => true,
             'org_type' => 'MedicalClinic',
+            // Pas sprzed zamiany na listę: dawne pola footer_strip_* jako
+            // pierwsza pozycja, żeby redakcja zobaczyła to, co jest na stronie.
+            'funding_items' => self::legacyFundingItems($settings->values()),
             ...$settings->values(),
         ]);
     }
@@ -166,44 +170,62 @@ class ManageSettings extends Page
                             ->columnSpanFull(),
                     ]),
 
-                Section::make('Pas pod stopką')
-                    ->description('Informacja o dofinansowaniu, logotypy partnerów, certyfikaty. '
-                        .'Puste pola = pasa nie ma.')
-                    ->columns(2)
+                Section::make('Projekty unijne (pas nad stopką)')
+                    ->description('Zestawienie znaków, klauzula i odnośnik do opisu projektu. '
+                        .'Każdy projekt to osobna pozycja, pokazana na wszystkich stronach. '
+                        .'Brak pozycji = pasa nie ma.')
                     ->schema([
-                        Textarea::make('footer_strip_text')
-                            ->label('Tekst')
-                            ->rows(2)
-                            ->maxLength(300)
-                            ->columnSpanFull(),
+                        Repeater::make('funding_items')
+                            ->hiddenLabel()
+                            ->addActionLabel('Dodaj projekt')
+                            ->itemLabel(fn (array $state): ?string => filled($state['text'] ?? null)
+                                ? Str::limit((string) $state['text'], 60)
+                                : null)
+                            ->reorderableWithDragAndDrop()
+                            ->collapsible()
+                            ->defaultItems(0)
+                            ->columns(2)
+                            ->schema([
+                                ImageField::picker('image_id', 'Zestawienie logotypów')
+                                    ->helperText('Jeden plik z całym zestawieniem znaków (np. FE + barwy RP + UE) '
+                                        .'w oryginalnych kolorach: tak są publikowane i tylko tak wolno ich używać. '
+                                        .'Opis alternatywny bierzemy z biblioteki mediów.')
+                                    ->columnSpanFull(),
 
-                        TextInput::make('footer_strip_link')
-                            ->label('Adres odnośnika')
-                            ->placeholder('https://…')
-                            ->helperText('Dozwolone są adresy http(s), ścieżki od / oraz kotwice #.')
-                            // Reguła jako domknięcie, nie 'regex:…': walidator
-                            // rozbija reguły tekstowe po |, a nasze wyrażenie
-                            // ma w środku alternatywę. Domknięcie zwraca regułę, bo
-                            // domknięcie podane wprost Filament wywołuje sam i nie
-                            // umie wstrzyknąć mu $attribute — zapis kończył się błędem.
-                            ->rule(static fn (): Closure => static function (string $attribute, mixed $value, Closure $fail): void {
-                                if (blank($value)) {
-                                    return;
-                                }
+                                Textarea::make('text')
+                                    ->label('Opis projektu')
+                                    ->helperText('Klauzula i krótki opis, np. „… jest Grantobiorcą projektu …”. '
+                                        .'Nowa linia w polu = nowa linia na stronie.')
+                                    ->rows(5)
+                                    ->autosize()
+                                    ->maxLength(2000)
+                                    ->columnSpanFull(),
 
-                                if (preg_match('#^(https?://|/|\#)#i', (string) $value) !== 1) {
-                                    $fail('Adres musi zaczynać się od https://, / albo #.');
-                                }
-                            })
-                            ->maxLength(255),
+                                TextInput::make('link')
+                                    ->label('Adres odnośnika')
+                                    ->placeholder('/postepowania-i-projekty')
+                                    ->helperText('Dozwolone są adresy http(s), ścieżki od / oraz kotwice #.')
+                                    // Reguła jako domknięcie, nie 'regex:…': walidator
+                                    // rozbija reguły tekstowe po |, a nasze wyrażenie
+                                    // ma w środku alternatywę. Domknięcie zwraca regułę, bo
+                                    // domknięcie podane wprost Filament wywołuje sam i nie
+                                    // umie wstrzyknąć mu $attribute — zapis kończył się błędem.
+                                    ->rule(static fn (): Closure => static function (string $attribute, mixed $value, Closure $fail): void {
+                                        if (blank($value)) {
+                                            return;
+                                        }
 
-                        TextInput::make('footer_strip_link_label')
-                            ->label('Tekst odnośnika')
-                            ->maxLength(120),
+                                        if (preg_match('#^(https?://|/|\#)#i', (string) $value) !== 1) {
+                                            $fail('Adres musi zaczynać się od https://, / albo #.');
+                                        }
+                                    })
+                                    ->maxLength(255),
 
-                        ImageField::picker('footer_strip_image_id', 'Zestawienie logotypów')
-                            ->helperText('Jeden plik z całym zestawieniem znaków — tak są publikowane '
-                                .'i tylko tak wolno ich używać.')
+                                TextInput::make('link_label')
+                                    ->label('Tekst odnośnika')
+                                    ->placeholder('Więcej o projekcie')
+                                    ->maxLength(120),
+                            ])
                             ->columnSpanFull(),
                     ]),
 
@@ -503,6 +525,29 @@ class ManageSettings extends Page
             ->title('Ustawienia zapisane')
             ->success()
             ->send();
+    }
+
+    /**
+     * Dawny pojedynczy pas (footer_strip_*) jako pierwsza pozycja listy.
+     *
+     * @param  array<string, mixed>  $values
+     * @return list<array{text: string, link: string, link_label: string, image_id: int|null}>
+     */
+    private static function legacyFundingItems(array $values): array
+    {
+        $text = trim((string) ($values['footer_strip_text'] ?? ''));
+        $image = is_numeric($values['footer_strip_image_id'] ?? null) ? (int) $values['footer_strip_image_id'] : null;
+
+        if ($text === '' && $image === null) {
+            return [];
+        }
+
+        return [[
+            'text' => $text,
+            'link' => (string) ($values['footer_strip_link'] ?? ''),
+            'link_label' => (string) ($values['footer_strip_link_label'] ?? ''),
+            'image_id' => $image,
+        ]];
     }
 
     /**

@@ -983,18 +983,49 @@ h4.heading {
     background: var(--color-bg);
     color: var(--color-text);
 
+    &__list {
+        display: grid;
+        gap: var(--space-m);
+        margin-block: 0;
+        list-style: none;
+    }
+
+    // Belka i opis wyśrodkowane, jak na dotychczasowej stronie Poradni.
+    &__item {
+        text-align: center;
+    }
+
+    // Kolejne projekty oddziela cienka linia, żeby klauzula jednego
+    // nie czytała się jako podpis pod logotypami następnego.
+    &__item + &__item {
+        padding-top: var(--space-m);
+        border-top: 1px solid var(--color-divider);
+    }
+
+    // Opis z panelu może mieć kilka akapitów: przejścia do nowej linii
+    // z pola tekstowego zostają, bez wpisywania HTML-a.
     &__note {
-        margin: 0 0 var(--space-s);
+        margin: var(--space-s) auto 0;
+        max-width: var(--measure-wide);
         font-size: var(--text-small);
+        white-space: pre-line;
+
+        &:first-child {
+            margin-top: 0;
+        }
 
         a {
             color: var(--color-accent);
         }
     }
 
+    // Zestawienie znaków to jeden obraz: skalujemy go w całości, bez
+    // przycinania i bez rozciągania ponad naturalną szerokość.
     &__logos {
-        max-width: 42rem;
-        width: 100%;
+        display: block;
+        margin-inline: auto;
+        max-width: min(100%, 48rem);
+        height: auto;
     }
 }
 
