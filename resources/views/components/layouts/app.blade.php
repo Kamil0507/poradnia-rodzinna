@@ -170,8 +170,7 @@
         <div class="site-header">
             <div class="container site-header__top">
                 <a class="site-header__logo" href="{{ url('/') }}">
-                    <x-ui.logo />
-                    <span class="site-header__wordmark">{{ $site->siteName }}</span>
+                    <x-ui.logo :alt="$site->siteName.', strona główna'" />
                 </a>
 
                 @if ($site->address)
@@ -241,9 +240,9 @@
         <div class="site-footer__main">
             <div class="container site-footer__inner">
                 <div class="site-footer__col">
+                    {{-- Czerwone logo na granacie ginie, więc stoi na białej plakietce. --}}
                     <span class="site-footer__brand">
-                        <x-ui.logo />
-                        <span class="site-footer__name">{{ $site->siteName }}</span>
+                        <x-ui.logo :alt="$site->siteName" />
                     </span>
 
                     @if ($site->legalName)

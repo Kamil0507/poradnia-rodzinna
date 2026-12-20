@@ -561,24 +561,11 @@ h4.heading {
         color: var(--color-accent);
     }
 
-    .logo-mark {
-        width: 2.125rem;
-        height: auto;
-        flex: 0 0 auto;
-    }
-
-    &__wordmark {
-        font-size: 0.9375rem;
-        font-weight: 700;
-        line-height: 1.15;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        // Nazwa łamie się na dwie linijki jak na makiecie, bez <br>
-        // wpisanego w treść — tę szerokość dyktuje layout, nie redakcja.
-        max-width: 7ch;
-        // 7ch jest celowo węższe niż „PORADNIA” w wersalikach. Globalne
-        // łamanie długich słów (body) cięłoby nazwę w środku wyrazu.
-        overflow-wrap: normal;
+    // Oryginalne logo z napisem: wysokość jak dawny znak z nazwą obok.
+    .logo {
+        display: block;
+        width: auto;
+        height: 3rem;
     }
 
     &__address {
@@ -832,27 +819,19 @@ h4.heading {
         }
     }
 
+    // Czerwone logo na granacie ginie: biała plakietka pod logo.
     &__brand {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.625rem;
+        display: inline-block;
         margin-bottom: var(--space-m);
-        color: #fff;
+        padding: 0.5rem 0.75rem;
+        background: #fff;
+        border-radius: var(--radius);
     }
 
-    .logo-mark {
-        width: 2rem;
-        height: auto;
-    }
-
-    &__name {
-        font-size: 0.9375rem;
-        font-weight: 700;
-        line-height: 1.15;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        max-width: 7ch;
-        overflow-wrap: normal;
+    .logo {
+        display: block;
+        width: auto;
+        height: 2.5rem;
     }
 
     &__legal {
