@@ -325,14 +325,12 @@
                                 <x-ui.image :image="$funding['image']" sizes="(min-width: 48rem) 48rem, 100vw" class="funding__logos" />
                             @endif
 
-                            @if ($funding['item']->text || $funding['item']->link)
-                                <p class="funding__note">
-                                    {{ $funding['item']->text }}
+                            @if ($funding['item']->text)
+                                <p class="funding__note">{{ $funding['item']->text }}</p>
+                            @endif
 
-                                    @if ($funding['item']->link)
-                                        <a href="{{ $funding['item']->link['url'] }}">{{ $funding['item']->link['label'] }}</a>
-                                    @endif
-                                </p>
+                            @if ($funding['item']->link)
+                                <p class="funding__more"><a href="{{ $funding['item']->link['url'] }}">{{ $funding['item']->link['label'] }}</a></p>
                             @endif
                         </li>
                     @endforeach

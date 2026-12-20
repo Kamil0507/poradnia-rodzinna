@@ -991,7 +991,12 @@ h4.heading {
     }
 
     // Belka i opis wyśrodkowane, jak na dotychczasowej stronie Poradni.
+    // Flex w kolumnie, bo sam text-align nie centruje akapitu z max-width.
     &__item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-s);
         text-align: center;
     }
 
@@ -1004,19 +1009,20 @@ h4.heading {
 
     // Opis z panelu może mieć kilka akapitów: przejścia do nowej linii
     // z pola tekstowego zostają, bez wpisywania HTML-a.
-    &__note {
-        margin: var(--space-s) auto 0;
+    &__note,
+    &__more {
+        margin: 0;
+        width: 100%;
         max-width: var(--measure-wide);
         font-size: var(--text-small);
+    }
+
+    &__note {
         white-space: pre-line;
+    }
 
-        &:first-child {
-            margin-top: 0;
-        }
-
-        a {
-            color: var(--color-accent);
-        }
+    &__more a {
+        color: var(--color-accent);
     }
 
     // Zestawienie znaków to jeden obraz: skalujemy go w całości, bez
