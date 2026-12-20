@@ -67,6 +67,7 @@ final class ConsentRepository
                 ...$this->scripts($values['tracking_head'] ?? []),
             ],
             bodyScripts: $this->scripts($values['tracking_body'] ?? []),
+            mapsRequired: (bool) ($values['consent_maps_required'] ?? false),
         );
     }
 

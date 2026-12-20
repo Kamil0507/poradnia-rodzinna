@@ -216,7 +216,8 @@ final class ContactDetailsBlock extends Block
             // Przy włączonym banerze zgód ramka Google czeka na zgodę na
             // „zewnętrzne media”. Do tego czasu jest zastępnik z odnośnikiem,
             // który działa bez zgody i bez JavaScriptu.
-            'mapConsent' => $this->consent->current()->gates(ConsentCategory::Media)
+            // Wyjątek: mapa oznaczona w panelu jako niezbędna ładuje się zawsze.
+            'mapConsent' => $this->consent->current()->gatesMaps()
                 ? ConsentCategory::Media->value
                 : null,
             'mapOpenUrl' => self::mapOpenUrl($data),

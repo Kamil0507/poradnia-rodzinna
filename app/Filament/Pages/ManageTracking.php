@@ -93,6 +93,12 @@ class ManageTracking extends Page
                                 .'się wtedy jak dotąd.')
                             ->columnSpanFull(),
 
+                        Toggle::make('consent_maps_required')
+                            ->label('Mapa Google zawsze włączona (niezbędne)')
+                            ->helperText('Mapa ładuje się od razu, bez czekania na zgodę, i jest opisana w kategorii '
+                                .'„Niezbędne”. Kategoria „Zewnętrzne media” znika wtedy z banera.')
+                            ->columnSpanFull(),
+
                         TextInput::make('consent_version')
                             ->label('Wersja zgody')
                             ->helperText('Zmień (np. na dzisiejszą datę) po dodaniu nowego skryptu albo zmianie '

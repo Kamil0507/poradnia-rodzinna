@@ -115,7 +115,52 @@ final class ConsentBannerTest extends TestCase
         $this->assertTrue($button->hasAttribute('hidden'), 'Bez skryptu przycisk nie miałby czego otworzyć.');
     }
 
-    private function enableConsent(): void
+    public function test_baner_pomija_kategorie_bez_zadnego_skryptu(): void
+    {
+        $this->enableConsent(['tracking_head' => []]);
+
+        $config = json_decode($this->single($this->xpath($this->pageHtml()), '//script[@id="consent-config"]')->textContent, true);
+
+        // Bez statystyk i reklam zostają tylko niezbędne i mapa (media).
+        $this->assertSame(['necessary', 'media'], array_column($config['categories'], 'key'));
+    }
+
+    public function test_mapa_jako_niezbedna_znika_z_mediow_i_jest_opisana_w_niezbednych(): void
+    {
+        $this->enableConsent(['tracking_head' => [], 'consent_maps_required' => true, 'consent_descriptions' => []]);
+
+        $xpath = $this->xpath($this->pageHtml());
+        $config = json_decode($this->single($xpath, '//script[@id="consent-config"]')->textContent, true);
+
+        $this->assertSame(['necessary'], array_column($config['categories'], 'key'));
+        $this->assertStringContainsString(
+            'mapę dojazdu Google',
+            $this->single($xpath, '//form[@data-consent-settings]')->textContent,
+        );
+    }
+
+    public function test_mapa_jako_niezbedna_laduje_sie_bez_czekania_na_zgode(): void
+    {
+        $this->enableConsent(['consent_maps_required' => true]);
+
+        $html = $this->contactHtml();
+
+        $this->assertStringContainsString('src="https://www.google.com/maps/embed?pb=abc"', $html);
+        $this->assertStringNotContainsString('data-consent-placeholder', $html);
+    }
+
+    public function test_bez_przelacznika_mapa_czeka_na_zgode_na_media(): void
+    {
+        $this->enableConsent();
+
+        $html = $this->contactHtml();
+
+        $this->assertStringContainsString('data-src="https://www.google.com/maps/embed?pb=abc"', $html);
+        $this->assertStringContainsString('data-consent-placeholder="media"', $html);
+    }
+
+    /** @param array<string, mixed> $overrides */
+    private function enableConsent(array $overrides = []): void
     {
         app(SettingsRepository::class)->save([
             'consent_enabled' => true,
@@ -126,7 +171,29 @@ final class ConsentBannerTest extends TestCase
                 'necessary' => 'Działanie strony.',
                 'analytics' => 'Liczenie odwiedzin.',
             ],
+            // Kategoria pokazuje się w banerze tylko wtedy, gdy coś w niej działa.
+            'tracking_head' => [
+                ['name' => 'Statystyki', 'category' => 'analytics', 'active' => true, 'code' => '<script>statystyki()</script>'],
+                ['name' => 'Reklamy', 'category' => 'marketing', 'active' => true, 'code' => '<script>reklamy()</script>'],
+            ],
+            ...$overrides,
         ]);
+    }
+
+    private function contactHtml(): string
+    {
+        Page::query()->create([
+            'title' => 'Kontakt',
+            'slug' => 'kontakt',
+            'status' => PageStatus::Published,
+            'published_at' => now()->subDay(),
+            'content' => [['type' => 'contact-details', 'data' => [
+                'heading' => 'Dane kontaktowe',
+                'map_embed' => 'https://www.google.com/maps/embed?pb=abc',
+            ]]],
+        ]);
+
+        return $this->get('/kontakt')->assertOk()->getContent();
     }
 
     private function pageHtml(): string
