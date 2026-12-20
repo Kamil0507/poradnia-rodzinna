@@ -117,10 +117,12 @@
                                     </div>
                                 @endif
 
-                                <div>
-                                    <dt>Cena bez skierowania</dt>
-                                    <dd class="lab-catalog__price">{{ $test->priceLabel() }}</dd>
-                                </div>
+                                @if ($test->price !== null)
+                                    <div>
+                                        <dt>Cena bez skierowania</dt>
+                                        <dd class="lab-catalog__price">{{ $test->priceLabel() }}</dd>
+                                    </div>
+                                @endif
                             </dl>
                         </li>
                     @endforeach

@@ -255,6 +255,26 @@ final class SubPagesTest extends TestCase
         $this->assertSame('42,50 zł', $test->refresh()->priceLabel());
     }
 
+    public function test_katalog_nie_pokazuje_wiersza_ceny_gdy_cena_jest_pusta(): void
+    {
+        $this->seed(LabPageSeeder::class);
+
+        LabTest::query()->update(['price' => null]);
+
+        // Poradnia nie publikuje cen: pusta cena chowa cały wiersz.
+        $this->get('/'.LabPageSeeder::SLUG)
+            ->assertOk()
+            ->assertDontSee('Cena bez skierowania')
+            ->assertDontSee('cena wkrótce');
+
+        LabTest::query()->firstOrFail()->update(['price' => 42.5]);
+
+        $this->get('/'.LabPageSeeder::SLUG)
+            ->assertOk()
+            ->assertSee('Cena bez skierowania')
+            ->assertSee('42,50 zł');
+    }
+
     public function test_filtry_katalogu_pokazuja_tylko_niepuste_grupy(): void
     {
         $this->seed(LabPageSeeder::class);
