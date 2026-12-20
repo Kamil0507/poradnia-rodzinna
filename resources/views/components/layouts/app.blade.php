@@ -131,14 +131,9 @@
                         </li>
                     @endif
 
-                    @if ($site->contactEmail)
-                        <li>
-                            <a href="mailto:{{ $site->contactEmail }}">
-                                <x-ui.icon name="mail" />
-                                {{ $site->contactEmail }}
-                            </a>
-                        </li>
-                    @endif
+                    {{-- E-mail nie mieści się w jednym wierszu z narzędziami
+                         dostępności (prośba Zamawiającego o niższy pasek).
+                         Jest w stopce i w bloku Kontakt. --}}
                 </ul>
 
                 <div class="topbar__tools">
