@@ -561,11 +561,16 @@ h4.heading {
         color: var(--color-accent);
     }
 
-    // Oryginalne logo z napisem: wysokość jak dawny znak z nazwą obok.
+    // Oryginalne logo z napisem. Napis w logo jest drobny, więc na
+    // szerszym ekranie logo rośnie, żeby nazwa była czytelna.
     .logo {
         display: block;
         width: auto;
         height: 3rem;
+
+        @media (min-width: 48rem) {
+            height: 4rem;
+        }
     }
 
     &__address {
@@ -831,7 +836,7 @@ h4.heading {
     .logo {
         display: block;
         width: auto;
-        height: 2.5rem;
+        height: 3rem;
     }
 
     &__legal {
