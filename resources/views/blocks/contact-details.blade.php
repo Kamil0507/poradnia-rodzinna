@@ -31,7 +31,7 @@
                     @if ($email !== '')
                         <div class="contact__row">
                             <dt><x-ui.icon name="mail" /><span>{{ $labels['email'] }}</span></dt>
-                            <dd><a href="mailto:{{ $email }}"><span class="sr-only">Napisz e-mail: </span>{{ $email }}</a></dd>
+                            <dd><a href="mailto:{{ $email }}"><span class="sr-only">Napisz e-mail: </span>{!! str_replace('@', '@<wbr>', e($email)) !!}</a></dd>
                         </div>
                     @endif
 
