@@ -160,7 +160,11 @@
                     <div class="a11y js-only" data-a11y-controls>
                         <button type="button" class="a11y__btn a11y__btn--wide" data-contrast-toggle aria-pressed="false">
                             <x-ui.icon name="contrast" />
-                            Wysoki kontrast
+                            {{-- Na małym laptopie widać krótkie „Kontrast”, żeby pasek
+                                 zmieścił się w jednym wierszu; czytnik ekranu zawsze
+                                 czyta pełną nazwę. --}}
+                            <span class="a11y__full">Wysoki kontrast</span>
+                            <span class="a11y__short" aria-hidden="true">Kontrast</span>
                         </button>
                     </div>
 

@@ -511,6 +511,33 @@ h4.heading {
             white-space: nowrap;
         }
     }
+
+    // Mały laptop (1024–1199 px): pełny pasek brakowało ok. 50 px do
+    // jednego wiersza. Ciaśniejsze odstępy i krótki napis „Kontrast”;
+    // pełna nazwa zostaje dla czytnika ekranu.
+    @media (min-width: 64rem) and (width < 75rem) {
+        &__inner {
+            gap: 1rem;
+        }
+
+        &__tools,
+        .nav__list {
+            gap: var(--space-s) 0.875rem;
+        }
+
+        .a11y__full {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+        }
+
+        .a11y__short {
+            display: inline;
+        }
+    }
 }
 
 // Przełączniki w pasku: rozmiar tekstu i wysoki kontrast.
@@ -561,6 +588,11 @@ h4.heading {
 
     &__btn--wide {
         padding-inline: 0.75rem;
+    }
+
+    // Krótka wersja napisu tylko na małym laptopie (zob. .topbar).
+    &__short {
+        display: none;
     }
 
     svg {
