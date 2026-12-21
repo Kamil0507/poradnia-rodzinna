@@ -77,6 +77,13 @@ final class PhoneNumberKeptTogetherTest extends TestCase
         );
     }
 
+    public function test_numer_w_wierszach_kolekcji_ma_twarde_spacje(): void
+    {
+        $result = PhoneNumber::keepTogetherIn(['items' => collect([['text' => 'także 660 945 008.']])]);
+
+        $this->assertSame("także 660\u{00A0}945\u{00A0}008.", $result['items'][0]['text']);
+    }
+
     /** @param list<array<string, mixed>> $content */
     private function publish(array $content): void
     {

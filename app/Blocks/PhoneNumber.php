@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Blocks;
 
 use App\Cms\Support\LinkData;
+use Illuminate\Support\Enumerable;
 use Illuminate\Support\HtmlString;
 
 /**
@@ -74,6 +75,8 @@ final readonly class PhoneNumber
         return match (true) {
             is_string($value) => self::keepTogether($value),
             is_array($value) => array_map(self::keepTogetherIn(...), $value),
+            // Wiersze bloków (kafelki, karty, placówki) przychodzą jako kolekcje.
+            $value instanceof Enumerable => $value->map(self::keepTogetherIn(...)),
             $value instanceof HtmlString => new HtmlString(self::keepTogetherInHtml($value->toHtml())),
             $value instanceof LinkData => new LinkData(self::keepTogether($value->label), $value->href, $value->newTab),
             $value instanceof self => new self(

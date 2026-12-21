@@ -49,11 +49,12 @@
         object-position: 72% center;
     }
 
-    // Plakietka na zdjęciu — biała pigułka w rogu fotografii.
+    // Plakietka na zdjęciu — biała pigułka w prawym górnym rogu. Dolny
+    // róg zasłaniają kafelki pod hero (wsuwają się na zdjęcie).
     &__caption {
         position: absolute;
         right: var(--gutter);
-        bottom: var(--gutter);
+        top: var(--gutter);
         z-index: 1;
         margin: 0;
         padding: 0.375rem 0.875rem;
