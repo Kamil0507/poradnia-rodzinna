@@ -29,7 +29,7 @@
     // Na wąskim ekranie przycisk pod tekstem, na całą szerokość — łatwo
     // trafić kciukiem. Zawijanie zostaje dozwolone: przy 320 px i „Tekst
     // mocno powiększony” sztywny wiersz wystawałby poza ekran (WCAG 1.4.10).
-    @media (max-width: 47.9375rem) {
+    @media (width < 48rem) {
         &__inner {
             align-items: stretch;
             padding: var(--space-m);

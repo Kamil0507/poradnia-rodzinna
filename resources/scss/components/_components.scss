@@ -475,7 +475,7 @@ h4.heading {
 
     // Na telefonie w pasku zostają same narzędzia: numer telefonu jest
     // tuż niżej, jako okrągły przycisk w nagłówku.
-    @media (max-width: 63.9375rem) {
+    @media (width < 64rem) {
         &__contact {
             display: none;
         }
@@ -700,10 +700,16 @@ h4.heading {
         display: block;
     }
 
-    // Ze skryptem menu mobilne jest zwinięte od pierwszego malowania,
+    // Ze skryptem menu zwijane jest zwinięte od pierwszego malowania,
     // a rozwija je dopiero przycisk (is-expanded). Bez skryptu zostaje
     // rozwinięte dzięki is-open z HTML-a.
-    @media (max-width: 63.9375rem) {
+    //
+    // Osiem pozycji menu w jednym wierszu potrzebuje ok. 1120 px, więc
+    // poziome menu zaczyna się od 75rem (1200 px). Na małym laptopie
+    // (1024–1199 px, także 1366 px przy skalowaniu 125%) menu łamało się
+    // na dwa wiersze z samotnym „Kontakt” — tam zostaje przycisk „Menu”,
+    // a adres i „Zadzwoń do rejestracji” są widoczne już od 64rem.
+    @media (width < 75rem) {
         .js &__nav {
             display: none;
         }
@@ -722,7 +728,12 @@ h4.heading {
             display: inline-flex;
         }
 
-        &__call,
+        &__call {
+            display: none;
+        }
+    }
+
+    @media (min-width: 75rem) {
         &__toggle {
             display: none;
         }
@@ -796,7 +807,8 @@ h4.heading {
         display: flex;
     }
 
-    @media (max-width: 63.9375rem) {
+    // Pionowe menu tak długo, jak w nagłówku jest przycisk „Menu” (75rem).
+    @media (width < 75rem) {
         &__list {
             flex-direction: column;
             gap: 0;
@@ -850,7 +862,7 @@ h4.heading {
         // Na telefonie kolumna jedna i może się zwęzić poniżej adresu
         // e-mail; na desktopie min-width: auto pozwala jej urosnąć do
         // jego długości (inaczej grid liczyłby minimum jako 0).
-        @media (max-width: 63.9375rem) {
+        @media (width < 64rem) {
             min-width: 0;
         }
 
@@ -1090,7 +1102,7 @@ h4.heading {
 // granacie ma 1,2:1, dlatego stan bieżący i hover idą na biało, a od
 // zwykłego linku odróżnia je pasek i pogrubienie, nie kolor. Obrys
 // fokusu w obu obszarach jest biały. Desktop zostaje bez zmian.
-@media (max-width: 63.9375rem) {
+@media (width < 64rem) {
     .topbar {
         --color-focus: #fff;
 

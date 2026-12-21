@@ -79,7 +79,7 @@
     }
 
     // Na telefonie hero kończy się zdjęciem, więc nachodzenie nie ma sensu.
-    @media (max-width: 47.9375rem) {
+    @media (width < 48rem) {
         margin-top: 0;
     }
 }

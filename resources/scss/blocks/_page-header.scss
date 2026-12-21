@@ -204,7 +204,7 @@
     // Na wąskim ekranie koło z podpisami nachodzi samo na siebie.
     // Zamiast je ściskać, chowamy diagram — jego treść i tak jest
     // w opisie alternatywnym i w sekcjach niżej.
-    @media (max-width: 47.9375rem) {
+    @media (width < 48rem) {
         &__panel {
             padding: var(--space-m);
         }

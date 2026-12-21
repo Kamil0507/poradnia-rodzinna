@@ -121,7 +121,7 @@
     // Na wąskich ekranach zdjęcie idzie NAD treścią, w proporcji 4:3,
     // a tekst siada pod nim na białym. Litery na małej fotografii są
     // nieczytelne niezależnie od welonu.
-    @media (max-width: 47.9375rem) {
+    @media (width < 48rem) {
         display: block;
         min-height: 0;
         padding-block: 0 var(--space-l);
