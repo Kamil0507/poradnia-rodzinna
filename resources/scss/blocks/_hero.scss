@@ -12,7 +12,9 @@
     background: var(--color-bg);
     color: var(--color-text);
     padding-block: var(--space-xl);
-    min-height: 43.75rem;
+    // Nie wyżej niż okno minus pasek i nagłówek (ok. 10rem): na laptopie
+    // z oknem 600–700 px przyciski hero mają być widoczne bez przewijania.
+    min-height: min(43.75rem, calc(100svh - 10rem));
     display: flex;
     align-items: center;
 
