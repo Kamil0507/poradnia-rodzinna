@@ -183,6 +183,29 @@
     font-size: 125%;
 }
 
+// Laptop 13–15" (1024–1599 px: 1280 przy skalowaniu 150%, 1366, 1536
+// przy 125%). Pełna skala (tekst 19 px, H1 66 px, hero 700 px) zajmowała
+// tam cały ekran — hero bez przycisków nad zgięciem. Zmniejszamy korzeń
+// o 12,5%, więc proporcjonalnie maleje wszystko, co jest w rem-ach.
+// Przyciski powiększania tekstu dalej działają, tylko od tej bazy.
+// Kontener zostaje 1200 px — inaczej skurczyłby się do 1050 px.
+// Media queries w rem liczą się od domyślnych 16 px, więc progi się
+// nie przesuwają.
+@media (min-width: 64rem) and (width < 100rem) {
+    :root {
+        font-size: 87.5%;
+        --container: 85.75rem;
+    }
+
+    :root[data-text-size='large'] {
+        font-size: 98.4375%;
+    }
+
+    :root[data-text-size='largest'] {
+        font-size: 109.375%;
+    }
+}
+
 // Tryb wysokiego kontrastu.
 //
 // Czarne tło i żółty tekst to układ, którego osoby słabowidzące szukają

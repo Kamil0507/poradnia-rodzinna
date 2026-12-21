@@ -736,12 +736,11 @@ h4.heading {
     // a rozwija je dopiero przycisk (is-expanded). Bez skryptu zostaje
     // rozwinięte dzięki is-open z HTML-a.
     //
-    // Osiem pozycji menu w jednym wierszu potrzebuje ok. 1120 px, więc
-    // poziome menu zaczyna się od 75rem (1200 px). Na małym laptopie
-    // (1024–1199 px, także 1366 px przy skalowaniu 125%) menu łamało się
-    // na dwa wiersze z samotnym „Kontakt” — tam zostaje przycisk „Menu”,
+    // Osiem pozycji menu w jednym wierszu potrzebuje ok. 980 px przy
+    // laptopowej skali (korzeń 87,5%, zob. _tokens.scss), więc poziome
+    // menu zaczyna się od 66rem (1056 px). Węższe okno: przycisk „Menu”,
     // a adres i „Zadzwoń do rejestracji” są widoczne już od 64rem.
-    @media (width < 75rem) {
+    @media (width < 66rem) {
         .js &__nav {
             display: none;
         }
@@ -765,7 +764,7 @@ h4.heading {
         }
     }
 
-    @media (min-width: 75rem) {
+    @media (min-width: 66rem) {
         &__toggle {
             display: none;
         }
@@ -839,8 +838,8 @@ h4.heading {
         display: flex;
     }
 
-    // Pionowe menu tak długo, jak w nagłówku jest przycisk „Menu” (75rem).
-    @media (width < 75rem) {
+    // Pionowe menu tak długo, jak w nagłówku jest przycisk „Menu” (66rem).
+    @media (width < 66rem) {
         &__list {
             flex-direction: column;
             gap: 0;
