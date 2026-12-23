@@ -12,11 +12,24 @@
         height: 100%;
     }
 
+    // Ikona na jasnym kwadracie. Po najechaniu kwadrat wypełnia się kolorem
+    // akcentu, a ikona robi się biała (razem z uniesieniem karty).
     &__icon {
+        box-sizing: content-box;
         flex: 0 0 auto;
         width: var(--icon-size);
         height: var(--icon-size);
+        padding: 0.5rem;
+        border-radius: var(--card-radius-sm);
+        background: color-mix(in srgb, var(--color-accent) 8%, transparent);
         color: var(--color-accent);
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    &__card:hover &__icon,
+    &__card:focus-visible &__icon {
+        background: var(--color-accent);
+        color: var(--color-accent-contrast);
     }
 
     // min-width: 0, bo nazwa jest elementem flex i bez tego nie zwęża
