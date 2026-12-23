@@ -89,7 +89,8 @@ final class BlockLinkNamesTest extends TestCase
 
         $this->get('/test')
             ->assertOk()
-            ->assertSee('<span class="sr-only">Zadzwoń: </span>84 000 00 00', escape: false);
+            // Numer z twardymi spacjami (PhoneNumber::keepTogether), żeby się nie łamał.
+            ->assertSee("<span class=\"sr-only\">Zadzwoń: </span>84\u{00A0}000\u{00A0}00\u{00A0}00", escape: false);
     }
 
     public function test_odnosnik_otwierany_w_nowej_karcie_zapowiada_to(): void

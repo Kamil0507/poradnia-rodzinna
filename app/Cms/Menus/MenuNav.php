@@ -47,6 +47,16 @@ final class MenuNav extends Component
         public bool $current = true,
     ) {
         $this->items = $menus->get($handle);
+
+        // Tytuł kolumny w stopce = nazwa menu z panelu (pole „Nazwa”),
+        // a etykieta z szablonu zostaje tylko jako zapas.
+        if ($variant === 'column') {
+            $name = Menu::query()->where('handle', $handle)->value('name');
+
+            if (is_string($name) && trim($name) !== '') {
+                $this->label = trim($name);
+            }
+        }
     }
 
     public function render(): View

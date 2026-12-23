@@ -13,6 +13,7 @@ use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Js;
 
 class PagesTable
 {
@@ -75,6 +76,14 @@ class PagesTable
                     ->icon('heroicon-m-eye')
                     ->url(fn (Page $record): string => $record->previewUrl())
                     ->openUrlInNewTab(),
+
+                // Link do szkicu dla kogoś bez konta (ważny jak zwykły podgląd).
+                Action::make('copyPreview')
+                    ->label('Kopiuj link do podglądu')
+                    ->icon('heroicon-m-link')
+                    ->alpineClickHandler(fn (Page $record): string => 'navigator.clipboard.writeText('
+                        .Js::from($record->previewUrl())
+                        .'); $tooltip('.Js::from('Skopiowano link').', { timeout: 2000 })'),
 
                 EditAction::make(),
             ])

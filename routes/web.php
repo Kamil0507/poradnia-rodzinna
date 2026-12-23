@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\ContactFormController;
+use App\Http\Controllers\LivePreviewController;
 use App\Http\Controllers\LlmsTxtController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PagePreviewController;
@@ -19,6 +20,13 @@ Route::get('/llms.txt', LlmsTxtController::class)->name('cms.llms');
 Route::post('/formularz-kontaktowy/{page}', ContactFormController::class)
     ->middleware('throttle:cms-contact')
     ->name('cms.contact.store');
+
+// Podgląd na żywo w panelu: niezapisany stan formularza z cache (token
+// z ekranu edycji). Też podpisany, przed catch-all.
+Route::get('/_preview/{page}/live/{token}', LivePreviewController::class)
+    ->middleware('signed')
+    ->where('token', '[A-Za-z0-9]{40}')
+    ->name('cms.preview.live');
 
 // Podgląd szkicu. Musi być PRZED catch-all i wymaga poprawnego podpisu.
 Route::get('/_preview/{page}', PagePreviewController::class)

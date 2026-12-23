@@ -217,6 +217,21 @@ final class MenuTest extends TestCase
         $this->assertStringContainsString('>Poradnie</a>', $html);
     }
 
+    public function test_tytul_kolumny_w_stopce_to_nazwa_menu_z_panelu(): void
+    {
+        $about = $this->page('o-nas');
+
+        Menu::query()->create([
+            'name' => 'Szybkie linki',
+            'handle' => 'footer-skroty',
+            'items' => [['link' => $this->link('Poradnie', $about)]],
+        ]);
+
+        $html = $this->get('/o-nas')->assertOk()->getContent();
+
+        $this->assertStringContainsString('id="nav-footer-skroty-tytul">Szybkie linki<', $html);
+    }
+
     /**
      * Nazwa landmarku pochodzi z widocznego tytułu, a nie z kopii
      * w aria-label, która mogłaby się z nim rozjechać.

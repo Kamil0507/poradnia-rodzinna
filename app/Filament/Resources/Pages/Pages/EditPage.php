@@ -6,12 +6,20 @@ namespace App\Filament\Resources\Pages\Pages;
 
 use App\Cms\Pages\Page;
 use App\Filament\Resources\Pages\PageResource;
+use App\Http\Controllers\LivePreviewController;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\Renderless;
+use Throwable;
 
 /**
  * Edycja strony.
@@ -25,6 +33,57 @@ use Filament\Support\Icons\Heroicon;
 class EditPage extends EditRecord
 {
     protected static string $resource = PageResource::class;
+
+    /** Token podglądu na żywo tej karty edycji (klucz w cache). */
+    #[Locked]
+    public string $livePreviewToken = '';
+
+    public function mount(int|string $record): void
+    {
+        parent::mount($record);
+
+        $this->livePreviewToken = Str::random(40);
+    }
+
+    /**
+     * Odkłada niezapisany stan treści do cache dla ramki podglądu.
+     *
+     * Bez walidacji: w trakcie pisania pola bywają niekompletne, a podgląd
+     * ma pokazywać to, co jest, a nie błędy. Gdy stanu nie da się złożyć,
+     * ramka pokaże zapisany szkic.
+     */
+    #[Renderless]
+    public function storeLivePreview(): void
+    {
+        try {
+            $content = $this->form->getStateSnapshot()['content'] ?? null;
+        } catch (Throwable) {
+            return;
+        }
+
+        if (is_array($content)) {
+            Cache::put(
+                LivePreviewController::cacheKey($this->record, $this->livePreviewToken),
+                array_values($content),
+                now()->addHours(2),
+            );
+        }
+    }
+
+    public function getLivePreviewUrl(): string
+    {
+        return URL::temporarySignedRoute(
+            'cms.preview.live',
+            now()->addHours(8),
+            ['page' => $this->record->getKey(), 'token' => $this->livePreviewToken],
+        );
+    }
+
+    /** Panel podglądu na żywo (domyślnie schowany, przycisk w nagłówku). */
+    public function getFooter(): ?View
+    {
+        return view('filament.pages.live-preview', ['url' => $this->getLivePreviewUrl()]);
+    }
 
     /**
      * Ekran edycji na całą szerokość okna.
@@ -41,6 +100,11 @@ class EditPage extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('livePreview')
+                ->label('Podgląd na żywo')
+                ->icon(Heroicon::OutlinedComputerDesktop)
+                ->color('gray')
+                ->alpineClickHandler('$dispatch(\'cms-live-preview-toggle\')'),
             Action::make('preview')
                 ->label('Podgląd szkicu')
                 ->icon(Heroicon::OutlinedEye)
